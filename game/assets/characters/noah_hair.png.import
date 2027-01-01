@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://p7ni2k4l3ibo"
-path="res://.godot/imported/noah_hair.png-dc4994ffe7f3e5afc89d06bffe25347c.ctex"
+path.s3tc="res://.godot/imported/noah_hair.png-dc4994ffe7f3e5afc89d06bffe25347c.s3tc.ctex"
+path.etc2="res://.godot/imported/noah_hair.png-dc4994ffe7f3e5afc89d06bffe25347c.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "de701b042fe46a5c6329dadc2e368cd7"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/noah_hair.png"
-dest_files=["res://.godot/imported/noah_hair.png-dc4994ffe7f3e5afc89d06bffe25347c.ctex"]
+dest_files=["res://.godot/imported/noah_hair.png-dc4994ffe7f3e5afc89d06bffe25347c.s3tc.ctex", "res://.godot/imported/noah_hair.png-dc4994ffe7f3e5afc89d06bffe25347c.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

@@ -52,6 +52,8 @@ func _ready() -> void:
 			if ix > m._ix("run"):
 				j = 6
 				z = -786.0
+				e = [City.bend(-788.0) + 8.0, 3.45, -788.0, PI * 0.62]
+				n = [400.9, 0.0, -25.5, 0.35]
 			var c := [City.bend(z) + 1.9, 0.0, z if ix >= m._ix("run") else 19.0, PI]
 			var who: String = st.who
 			var w: float = [0.0, 0.5, 0.72, 1.0][0 if ix < 3 else (1 if ix < 5 else (2 if ix < m._ix("vault") else 3))]
@@ -71,6 +73,7 @@ func _ready() -> void:
 		while t < secs:
 			await get_tree().process_frame
 			t += get_process_delta_time()
+			Controls.press("act", id == "rack")
 			if id == "run":
 				g.steer_along(g.resp, 20.0, -2000.0)
 				Controls.bot_move = Vector2(g.resp.turn, 0)

@@ -20,6 +20,7 @@ var rain: Node3D
 var lamps: Array[OmniLight3D] = []
 var lamp_points: PackedVector3Array = []
 var weather := 0.0
+var settle := 8
 var target_weather := 0.0
 var weather_speed := 0.03
 var sky_clock := 0.0
@@ -253,8 +254,8 @@ func _quality() -> void:
 	v.scaling_3d_scale = [0.62, 0.78, 1.0][q]
 	v.mesh_lod_threshold = [4.0, 2.0, 1.0][q]
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
-	sun.directional_shadow_max_distance = [45.0, 80.0, 130.0][q]
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	sun.directional_shadow_max_distance = [40.0, 60.0, 130.0][q]
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	for m: MeshInstance3D in find_children("detail*", "MeshInstance3D", true, false):
 		m.visibility_range_end = [90.0, 170.0, 320.0][q]
 	rain.get_child(2).visible = q > 0
@@ -281,6 +282,9 @@ func _apply() -> void:
 	var yaw := 203.0
 	sun.rotation_degrees = Vector3(f.call("pitch"), yaw, 0)
 	sun.light_color = f.call("sun")
+	# by full night the sky is too dark to cast shadows, so fade them out and save that whole drawing pass
+	sun.shadow_opacity = clampf((0.88 - weather) / 0.15, 0.0, 1.0)
+	sun.shadow_enabled = weather < 0.88
 	sun.light_energy = f.call("sun_e")
 	env.fog_light_color = f.call("fog")
 	env.fog_density = f.call("fog_d")
@@ -314,6 +318,10 @@ func _apply() -> void:
 
 
 func _process(delta: float) -> void:
+	# values set before the first drawn frame can be lost, so say them again once drawing has started
+	if settle > 0:
+		settle -= 1
+		_apply()
 	if absf(weather - target_weather) > 0.0001:
 		weather = move_toward(weather, target_weather, weather_speed * delta)
 		_apply()

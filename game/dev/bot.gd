@@ -1,5 +1,5 @@
 extends Node
-## Plays the real game through its real controls. Args: --test=full|switch|save|retry|drive|early --speed=6 --seed=1
+## Plays the real game through its real controls. Args: --test=full|listen|switch|save|retry|drive|early --speed=6 --seed=1
 ## It only sees what a player sees: the marker, the button, the choices and the board.
 
 var g: Game
@@ -22,6 +22,7 @@ var fails := 0
 var states := {}
 var lazy := false
 var reloads := 0
+var reopened := {}
 var shot_n := 0
 var shot_wait := 0.0
 
@@ -96,14 +97,14 @@ func _physics_process(delta: float) -> void:
 	if m.step.get("cine", false) or m.phase == "failed":
 		if m.step.type == "choice" and g.hud.choices.get_child_count() > 0 and step_clock > 1.0:
 			(g.hud.choices.get_child(randi() % 3) as Button).pressed.emit()
-		elif cool < 0.0 and m.line_t > 0.5 and not lazy:
+		elif cool < 0.0 and m.line_t > 0.5 and not lazy and a.test != "listen":
 			cool = 0.3
 			tap("act")
 		return
 	if a.test == "switch" and cool < 0.0 and g.hud.can_switch and randf() < 0.25 and switches < 90:
 		_do_switch()
 		return
-	if a.test == "save" and cool < 0.0 and randf() < 0.02 and m.phase == "main":
+	if a.test == "save" and cool < 0.0 and randf() < 0.02 and m.phase == "main" and reopened.get(step_id, 0) < 2:
 		_reopen()
 		return
 	if m._who() != g.active:
@@ -181,7 +182,7 @@ func _to(who: Actor, p: Vector3, delta: float) -> void:
 	g.rig.yaw = atan2(d.x, d.z)
 	var f := g.rig.forward()
 	Controls.bot_move = Vector2(dir.dot(Vector3(-f.z, 0, f.x)), -dir.dot(f))
-	Controls.bot_run = d.length() > 3.0
+	Controls.bot_run = d.length() > 3.0 and a.test != "listen"
 
 
 func _direct(m: Mission) -> void:
@@ -230,6 +231,7 @@ func _do_switch() -> void:
 func _reopen() -> void:
 	cool = 6.0
 	reloads += 1
+	reopened[step_id] = reopened.get(step_id, 0) + 1
 	var m := g.mission
 	m.save()
 	var before := [g.active, m.step.id, g.person(g.active).global_position, g.hud.objective.text, snappedf(g.city.weather, 0.01), m.vars.duplicate(true)]
@@ -248,7 +250,7 @@ func _reopen() -> void:
 	var n := fresh.mission
 	var after := [fresh.active, n.step.id, fresh.person(fresh.active).global_position, fresh.hud.objective.text, snappedf(fresh.city.weather, 0.01), n.vars.duplicate(true)]
 	for k in [0, 1, 3, 4, 5]:
-		if str(before[k]) != str(after[k]) and not (k == 4 and absf(before[4] - after[4]) < 0.03):
+		if JSON.stringify(JSON.parse_string(JSON.stringify(before[k], "", true))) != JSON.stringify(JSON.parse_string(JSON.stringify(after[k], "", true))) and not (k == 4 and absf(before[4] - after[4]) < 0.03):
 			problems.append("reopen in %s changed %s to %s" % [before[1], before[k], after[k]])
 	if (before[2] as Vector3).distance_to(after[2]) > 0.3:
 		problems.append("reopen in %s moved %s by %.1f" % [before[1], before[0], (before[2] as Vector3).distance_to(after[2])])

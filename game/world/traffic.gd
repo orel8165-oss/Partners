@@ -99,7 +99,7 @@ func queue_crossing() -> void:
 	go = [true, false]
 	patience = [0.0, 0.0]
 	for l in 4:
-		var s := -14.5
+		var s := -16.5
 		for i in 5:
 			_join(l, s)
 			s -= rng.randf_range(6.3, 7.4)

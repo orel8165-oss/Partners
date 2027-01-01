@@ -308,7 +308,8 @@ func after_restore() -> void:
 		ethan.solid = false
 	if amb.visible and amb_follow:
 		_start_trail()
-	_follow()
+	if not mission.step.get("cine", false):
+		_follow()
 	hud.fader.color.a = 1.0
 	hud.fade(0.0, 1.2)
 
@@ -340,11 +341,7 @@ func fx(e: Array, now: bool) -> void:
 			steam.visible = true
 			steam.emitting = true
 			steam.position = Vector3(8.5, 1.1, -29.4)
-			luis.visible = true
-			luis.solid = false
-			luis.act("sit")
-			luis.put(Vector3(6.55, 0.55, -28.4), PI - 0.55)
-			luis.gaze.looking = true
+			luis.put(Vector3(7.2, 0.55, -28.2), PI - 0.55)
 			if not now:
 				Sfx.play_at("skid", Vector3(6, 1, -24), 0.9)
 				get_tree().create_timer(0.5, false).timeout.connect(func() -> void:
@@ -369,6 +366,7 @@ func fx(e: Array, now: bool) -> void:
 			teen.solid = false
 		"free_luis":
 			Sfx.play("door", 0.0 if now else 0.9)
+			luis.visible = true
 			luis.put(Vector3(8.4, 0.16, -23.6), -PI * 0.5)
 			luis.act("sit")
 			if not now:
@@ -551,7 +549,7 @@ func shot(n: String) -> void:
 			rig.hold(Vector3(6.0, 2.3, 24.0), Vector3(1.5, 3.9, -40.0), 38.0)
 		"bridge":
 			show_place("street")
-			rig.hold(City.at(10.6, -806.0, 2.1), func() -> Vector3: return amb.get_global_transform_interpolated().origin.lerp(ethan.global_position, 0.45) + Vector3(0, 1.5, 0), 46.0)
+			rig.hold(City.at(5.6, -797.0, 1.9), func() -> Vector3: return City.at(3.2, -786.0, 1.5), 50.0)
 		"lights":
 			show_place("street")
 			rig.hold(City.at(3.5, -730.0, 7.5), Vector3(City.bend(-560.0), 4.0, -560.0), 42.0)
@@ -559,10 +557,7 @@ func shot(n: String) -> void:
 			show_place("street")
 			rig.hold(City.at(6.0, -792.0, 3.2), Vector3(-6.0, 15.0, -600.0), 44.0)
 		"choice":
-			if luis.visible and mission.step.id == "van_choice":
-				frame("luis")
-			else:
-				frame("ethan")
+			frame("ethan")
 		_:
 			if mission.step.get("say", []).size() > 0:
 				frame(mission.speakers.get(mission.step.say[0], ""))
@@ -574,6 +569,13 @@ func frame(who: String) -> void:
 		show_place("street")
 		shot_actor = ""
 		rig.hold(City.at(4.6, amb.position.z - 9.0, 1.3), amb.position + Vector3(0, 1.4, -1.0), 40.0)
+		return
+	if not luis.visible and mission.step.id.begins_with("van_"):
+		# Luis is still behind the crushed door, so stay on Ethan at the window
+		shot_actor = ""
+		ethan.gaze.looking = true
+		ethan.gaze.target = Vector3(6.9, 1.35, -28.0)
+		rig.hold(Vector3(3.35, 1.35, -28.9), func() -> Vector3: return _head_of(ethan) + Vector3(0.35, 0.05, 0), 36.0)
 		return
 	var w := who if person(who) else ("noah" if who in ["control", "daniel"] else "ethan")
 	if w == shot_actor:

@@ -1,0 +1,124 @@
+extends Node
+## Feeds real finger and key events through the HUD and checks that each one does its job.
+var g: Game
+var bad: Array[String] = []
+
+func _touch(i: int, p: Vector2, on: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = i
+	e.position = get_viewport().get_screen_transform() * p
+	e.pressed = on
+	Input.parse_input_event(e)
+
+func _drag(i: int, p: Vector2, r: Vector2) -> void:
+	var e := InputEventScreenDrag.new()
+	e.index = i
+	e.position = get_viewport().get_screen_transform() * p
+	e.relative = r
+	Input.parse_input_event(e)
+
+func _wait(s: float) -> void:
+	await get_tree().create_timer(s).timeout
+
+func _mid(c: Control) -> Vector2:
+	return c.get_global_rect().get_center()
+
+func _tap(p: Vector2) -> void:
+	_touch(0, p, true)
+	await _wait(0.1)
+	_touch(0, p, false)
+	await _wait(0.1)
+
+func check(ok: bool, what: String) -> void:
+	print("ok   " if ok else "FAIL ", what)
+	if not ok:
+		bad.append(what)
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	Save.path = "user://touch.json"
+	Save.clear()
+	Controls.device = "touch"
+	g = load("res://main.tscn").instantiate()
+	add_child(g)
+	await _wait(0.6)
+	await _tap(_mid(g.menu.box.find_children("*", "Button", true, false)[0]))
+	check(g.playing, "tapping New game starts the game")
+	var m := g.mission
+	m._enter(m._ix("orders"))
+	await _wait(1.2)
+	for left in [false, true]:
+		Settings.values.left_handed = left
+		Settings.changed.emit()
+		await _wait(0.1)
+		var s := Vector2(1100 if left else 180, 560)
+		var z := g.ethan.global_position
+		_touch(1, s, true)
+		await _wait(0.05)
+		_drag(1, s + Vector2(0, -70), Vector2(0, -70))
+		await _wait(1.0)
+		check(g.ethan.global_position.distance_to(z) > 0.9, "stick walks, left handed %s" % left)
+		var y := g.rig.yaw
+		var q := Vector2(300 if left else 1000, 300)
+		_touch(2, q, true)
+		_drag(2, q + Vector2(90, 0), Vector2(90, 0))
+		await _wait(0.15)
+		check(absf(angle_difference(y, g.rig.yaw)) > 0.2, "second finger turns the camera while walking")
+		_touch(1, s, false)
+		_touch(2, q, false)
+		await _wait(0.5)
+		check(g.ethan.wish.length() < 0.01, "letting go stops")
+	Settings.values.left_handed = false
+	Settings.changed.emit()
+	await _wait(0.1)
+	await _tap(_mid(g.hud.portrait))
+	await _wait(0.5)
+	check(g.active == "noah", "portrait tap switches")
+	_touch(0, _mid(g.hud.portrait), true)
+	await _wait(0.6)
+	check(Controls.down("sense"), "portrait hold shows systems")
+	_touch(0, _mid(g.hud.portrait), false)
+	await _wait(0.3)
+	check(g.active == "noah" and not Controls.down("sense"), "ending the hold does not switch")
+	g.ethan.put(Vector3.ZERO, PI)
+	g.set_active("ethan")
+	g._follow()
+	m._enter(m._ix("direct"))
+	g.rig.yaw = PI
+	await _wait(0.4)
+	check(g.hud.act.visible and g.hud.act.text == tr("ACT_WAVE_CARS"), "the button offers to wave cars")
+	await _tap(_mid(g.hud.act))
+	check(g.traffic.go[0], "pressing it releases the avenue")
+	m._enter(m._ix("open_vesper"))
+	g.noah.put(Vault.AT + Vector3(0, 0, -25.4), PI)
+	g.set_active("noah")
+	await _wait(0.5)
+	check(g.hud.board.visible, "board opens at the desk")
+	await _tap(_mid(g.hud.board_btns[0]))
+	check(m.phase == "after" or m.step.id != "open_vesper", "tapping a junction opens it")
+	m._enter(m._ix("run"))
+	g.set_active("ethan")
+	g.fx(["enter_car"], false)
+	await _wait(0.5)
+	_touch(3, _mid(g.hud.gas), true)
+	await _wait(1.5)
+	check(g.resp.speed > 4.0, "gas pedal drives")
+	_touch(3, _mid(g.hud.gas), false)
+	_touch(3, _mid(g.hud.brake), true)
+	await _wait(1.6)
+	check(g.resp.speed < 1.0, "brake pedal stops")
+	_touch(3, _mid(g.hud.brake), false)
+	await _tap(_mid(g.hud.pause))
+	check(get_tree().paused and g.menu.page == "pause", "pause button pauses")
+	await _wait(0.1)
+	await _tap(_mid(g.menu.box.find_children("*", "Button", true, false)[0]))
+	check(not get_tree().paused, "resume continues")
+	var k := InputEventKey.new()
+	k.physical_keycode = KEY_TAB
+	k.pressed = true
+	Input.parse_input_event(k)
+	await _wait(0.5)
+	check(g.active == "noah" and Controls.device == "keys", "Tab key switches and the hints change to keys")
+	print("RESULT ", "PASS" if bad.is_empty() else "FAIL", " touch ", bad)
+	Save.clear()
+	get_tree().quit()

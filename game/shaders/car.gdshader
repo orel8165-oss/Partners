@@ -47,6 +47,6 @@ void fragment() {
 	float g = UV2.x;
 	if (part == 2.0) g *= 0.25 + beacon * 9.0 * step(0.5, fract(TIME * 1.9)) * (0.4 + 0.6 * step(0.5, fract(TIME * 9.0)));
 	if (part == 3.0) g *= 0.25 + beacon * 9.0 * step(fract(TIME * 1.9), 0.5) * (0.4 + 0.6 * step(0.5, fract(TIME * 9.0)));
-	if (part == 4.0) g *= 1.0 + brake * 3.0;
+	if (part == 4.0) g *= 1.0 + brake * 1.1;
 	EMISSION += COLOR.rgb * g;
 }

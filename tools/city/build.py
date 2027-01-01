@@ -120,7 +120,9 @@ class Facade:
         """uv in metres for interior mapping. Colour holds: seed, lit amount, room kind, pane height."""
         W, H = u1 - u0, v1 - v0
         if room == 2 and lit > 0 and v0 < 1: spill(self.f([((u0 + u1) / 2, 2.2, .3)])[0], lin("#ffc98a"), lit * W * H * .28, self.n)
-        self.s.quad("glass", self.f([(u0, v0, w), (u1, v0, w), (u1, v1, w), (u0, v1, w)]), uv=((0, 0), (W, 0), (W, H), (0, H)), col=(R.random(), lit, room / 4. + .05), ao=(H / 8.,) * 4)
+        seed = R.random()
+        if room == 2: seed = (getattr(self, "shop", 3) + .5) / 4  # all panes of one shop show the same kind of shop
+        self.s.quad("glass", self.f([(u0, v0, w), (u1, v0, w), (u1, v1, w), (u0, v1, w)]), uv=((0, 0), (W, 0), (W, H), (0, H)), col=(seed, lit, room / 4. + .05), ao=(H / 8.,) * 4)
 
 
 AWN = ["#8d2f2a", "#274a63", "#b0692c", "#3a3d44", "#6d2945"]
@@ -132,6 +134,7 @@ def window_lit(p=.42):
 
 
 def shopfront(F, u0, u1, h, style, sign):
+    F.shop = 3 if sign is None else [1, 2, 0, 1, 3, 3, 2, 1, 1, 3, 0, 0, 3, 2, 1, 3][int(sign)]
     W = u1 - u0; frame = lin(R.choice(["#1c1f24", "#3a2a20", "#22303a", "#40342a"])); pier = .55
     F.wall("stone", u0, 0, u0 + pier, h, 0, style["base"]); F.wall("stone", u1 - pier, 0, u1, h, 0, style["base"])
     F.box("stone", (u0, 0, 0), (u0 + pier, h, .14), style["base"]); F.box("stone", (u1 - pier, 0, 0), (u1, h, .14), style["base"])
@@ -308,7 +311,7 @@ def lamp(sh, dt, x, z, side, lights):
 
 
 def tree(sh, dt, x, z):
-    sh.box("metal", (x - .7, .15, z - .7), (x + .7, .2, z + .7), lin("#1c1f22"), "Y")
+    sh.box("bark", (x - .7, .15, z - .7), (x + .7, .17, z + .7), lin("#2b231c"), "Y")
     c = lin("#4a3b2e"); b = np.array([x, .15, z]); h = R.uniform(2.3, 3.)
     sh.cyl("bark", b, .13, .09, h, 7, c, cap=False, ao=(.6, 1))
     for i in range(4):

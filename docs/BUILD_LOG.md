@@ -24,6 +24,15 @@ No game project exists yet, and frame rate has not been measured on any device.
 - It does not test animated characters, large textures or streaming, so real budgets must sit below its results.
 - Build it again with `speed_test/build.sh`. On the cloud machine, the Android folder Godot checks for was made from Ubuntu's `apksigner`, `zipalign` and `adb` plus empty folders, because this export type does not compile Android code.
 
+## 2027-01-01: Lost Signal 0.2
+
+The first playable mission, in `game/`. Results are in [VERTICAL_SLICE.md](VERTICAL_SLICE.md).
+
+- Build with `game/build.sh`. The Android file is signed with a throwaway test key, so remove an older version from the phone before installing a newer one.
+- The exported game was started on Linux and drew the title screen. The Android and Windows files have not been run on a phone or on Windows.
+- The character tool inside `ara3d` was blocked by the session's safety check and was not run. Only the CC0 data files were used, with our own builder.
+- ElevenLabs voices were not used: the connected account is on the free plan, which does not allow commercial use.
+
 ## Godot link
 
 Run `node tools/setup_godot_mcp.mjs` and set `GODOT_PATH` to the Godot 4.8 program. **Undo:** delete `tools/vendor/` and the `godot` entry in `.mcp.json`.

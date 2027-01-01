@@ -31,7 +31,7 @@ void fragment() {
 	float t = min(tt.x, min(tt.y, tt.z));
 	vec3 hit = p + d * t;
 	float s = h1(seed + floor(cell + 0.5) * 0.37);
-	vec2 tile = vec2(floor(s * 3.99), kind);
+	vec2 tile = vec2(floor((kind > 1.5 && kind < 2.5 ? seed : s) * 3.99), kind);
 	vec3 room;
 	bool back = tt.z <= tt.x && tt.z <= tt.y;
 	if (back) {

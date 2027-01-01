@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://b25a8uu03bbeh"
-path="res://.godot/imported/teen_teen.png-d15fcd433e32d286b177d3f94e30cfa8.ctex"
+path.s3tc="res://.godot/imported/teen_teen.png-d15fcd433e32d286b177d3f94e30cfa8.s3tc.ctex"
+path.etc2="res://.godot/imported/teen_teen.png-d15fcd433e32d286b177d3f94e30cfa8.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "b3d07403991f56f2fec63df17bf56c83"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/teen_teen.png"
-dest_files=["res://.godot/imported/teen_teen.png-d15fcd433e32d286b177d3f94e30cfa8.ctex"]
+dest_files=["res://.godot/imported/teen_teen.png-d15fcd433e32d286b177d3f94e30cfa8.s3tc.ctex", "res://.godot/imported/teen_teen.png-d15fcd433e32d286b177d3f94e30cfa8.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

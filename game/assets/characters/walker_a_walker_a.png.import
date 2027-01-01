@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://qws1ka600n8q"
-path="res://.godot/imported/walker_a_walker_a.png-ff7ae369fd9a214c0aeaf14be8de6a72.ctex"
+path.s3tc="res://.godot/imported/walker_a_walker_a.png-ff7ae369fd9a214c0aeaf14be8de6a72.s3tc.ctex"
+path.etc2="res://.godot/imported/walker_a_walker_a.png-ff7ae369fd9a214c0aeaf14be8de6a72.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "4a09ad8a9b40599a1597f5408ea71459"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/walker_a_walker_a.png"
-dest_files=["res://.godot/imported/walker_a_walker_a.png-ff7ae369fd9a214c0aeaf14be8de6a72.ctex"]
+dest_files=["res://.godot/imported/walker_a_walker_a.png-ff7ae369fd9a214c0aeaf14be8de6a72.s3tc.ctex", "res://.godot/imported/walker_a_walker_a.png-ff7ae369fd9a214c0aeaf14be8de6a72.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

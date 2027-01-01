@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://wbt37p0iw33o"
-path="res://.godot/imported/noah_shoes.jpg-d9cff02647da699e77eec2f05f014c48.ctex"
+path.s3tc="res://.godot/imported/noah_shoes.jpg-d9cff02647da699e77eec2f05f014c48.s3tc.ctex"
+path.etc2="res://.godot/imported/noah_shoes.jpg-d9cff02647da699e77eec2f05f014c48.etc2.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "1cab2ef9bc7e17bdf4d29b2efdb04d59"
@@ -14,11 +16,11 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/characters/noah_shoes.jpg"
-dest_files=["res://.godot/imported/noah_shoes.jpg-d9cff02647da699e77eec2f05f014c48.ctex"]
+dest_files=["res://.godot/imported/noah_shoes.jpg-d9cff02647da699e77eec2f05f014c48.s3tc.ctex", "res://.godot/imported/noah_shoes.jpg-d9cff02647da699e77eec2f05f014c48.etc2.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/high_quality_mode=0
 compress/lossy_quality=0.7

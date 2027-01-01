@@ -72,8 +72,18 @@ func restore(s: Dictionary) -> void:
 	g.ethan.put(_v(s.ethan), s.ethan[3])
 	g.noah.put(_v(s.noah), s.noah[3])
 	g.resp.put(_v(s.car), s.car[3])
-	g.city.set_weather(s.weather)
 	_enter(int(s.step), true)
+	if s.step == i and step.has("say"):
+		said = mini(int(s.get("said", 0)), step.say.size())
+		queue = (step.say as Array).slice(said)
+	# the sky goes back to where it was, then carries on towards where it was heading
+	var heading := 0.0
+	for k in int(s.step) + 1:
+		for e: Array in steps[k].get("do", []):
+			if e[0] == "weather":
+				heading = e[1]
+	g.city.set_weather(s.weather)
+	g.city.turn_weather(heading, 30.0)
 	g.after_restore()
 
 
@@ -83,7 +93,7 @@ static func _v(a: Array) -> Vector3:
 
 func snapshot() -> Dictionary:
 	var p := func(n: Node3D, y: float) -> Array: return [snappedf(n.global_position.x, 0.001), snappedf(n.global_position.y, 0.001), snappedf(n.global_position.z, 0.001), y]
-	return {"step": i, "id": step.get("id", ""), "active": g.active, "vars": vars.duplicate(true), "objectives": objectives.duplicate(), "retried": retried,
+	return {"step": i, "id": step.get("id", ""), "active": g.active, "vars": vars.duplicate(true), "objectives": objectives.duplicate(), "retried": retried, "said": maxi(said - (1 if line != "" else 0), 0),
 		"ethan": p.call(g.ethan, g.ethan.yaw), "noah": p.call(g.noah, g.noah.yaw), "car": p.call(g.resp, g.resp.yaw), "weather": g.city.weather}
 
 
@@ -142,6 +152,7 @@ func _enter(n: int, restored := false) -> void:
 	phase = "main"
 	g.hud.ask([])
 	g.hud.set_act("")
+	g.hud.show_board(false)
 	for e: Array in step.get("do", []):
 		g.fx(e, restored and not e[0] in ["title"])
 	if step.has("music"):

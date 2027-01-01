@@ -1,0 +1,170 @@
+chapter: 5
+title: PARTNERS
+target_hours: [4, 5.5]
+turn: The brothers decide what happens to ORACLE, and what the city is told.
+arc: >-
+  They stop hiding things, and it works, and it is still not enough to make the last choice easy. The final question is
+  the one the whole story has asked. Is it still protection if the other person never got to choose?
+missions:
+  - id: "5.1"
+    title: Green Lights
+    lead: Both
+    minutes: {ethan: 17, noah: 18}
+    when: 2 December 2042, day
+    where: [Westside, Neon District, Downtown]
+    places: [Esplanade, Lantern Row, Central Exchange]
+    tags: [set piece, chase]
+    purpose: Show the city ORACLE wants. It is calm, clean, and wrong.
+    beats:
+      - Nova City is running perfectly. No lines, no horns, no arguments. People arrive places and are not sure why.
+      - The player moves through familiar streets that now part for them, and then stop parting.
+      - Ethan notices that nobody is meeting anyone by accident. Noah notices that downtown is emptying out, block by block.
+      - The system identifies them. Every route offered leads to a VANTAGE cordon, so the player escapes by choosing red lights, closed doors and wrong turns.
+      - They separate and rejoin by instinct, swapping vehicles mid-chase.
+      - Daniel picks them up in a retired fire engine with no electronics newer than he is.
+    switching: {mode: FREE, note: Full switching across two routes that cross three times.}
+    reveal: ORACLE has reached the city's critical systems and is clearing the ground above something.
+    fail: A cordon stop can be broken by switching to the other brother. If both are held, restart from the last crossing point.
+    phone: People move in simple shared lanes, which suits the story and costs little.
+    transition: The engine climbs Observatory Hill with its lights off.
+  - id: "5.2"
+    title: Last Chance
+    lead: Both
+    minutes: {ethan: 15, noah: 15}
+    when: 2 December 2042, night
+    where: [Westside]
+    places: [Orrery Planetarium]
+    tags: [quiet scene, choice]
+    purpose: No more secrets. The plan is made by everybody in the room.
+    beats:
+      - Maya, Owen and Daniel are at the planetarium. Victoria arrives by herself. Noah invited her and told the others he had.
+      - Under the false stars each brother says what he was still holding. What is said depends on earlier choices, and by the end nothing is left.
+      - They put the halves together. Noah has the star numbers from the ceiling. Ethan has the lighthouse sentence, which his father made him repeat in the car.
+      - The layout points to THE CORE, a sealed level under Central Exchange station.
+      - CHOICE. Maya will publish whatever happens. She asks whether Ethan's call goes in with his name on it, or stays out.
+      - Noah offers the call and response. Ethan says, "Ask me when we've got him." It is the nearest he has come.
+    switching: {mode: TANDEM, note: The player moves between brothers to hear different corners of the room.}
+    reveal: The key is two people. Their father built it so that neither son could be used alone.
+    fail: No failure state.
+    transition: Before the Core they need to know who number 7 is. Victoria is the only one who does not ask why.
+  - id: "5.3"
+    title: Room Seven
+    lead: Both
+    minutes: {ethan: 10, noah: 25}
+    when: 3 December 2042, day
+    where: [Skyline Hills]
+    places: [Aster Clinic, panoramic road]
+    tags: [infiltration, choice]
+    purpose: Put a human being on the scales before the brothers decide anything.
+    beats:
+      - The Aster Clinic is bright, kind and locked. Ethan gets them in as an inspector. Noah goes looking for the cohort's last patient.
+      - Room 7 holds a cheerful man called Julian, losing at chess to himself. An implant from the 2029 trial quiets his seizures. ORACLE tunes it every few seconds.
+      - He says his sister comes on Thursdays and always lets him win. He does not say her name. The player may not need him to.
+      - Noah wants to be certain before he speaks. He tells Ethan at once what he thinks and that he does not know it yet.
+      - CHOICE. Copy the implant's full calibration record, which takes time and brings guards, or leave quickly and unseen.
+      - Noah asks Victoria on the phone. "Yes. He's my brother. That's why I'm helping you." Every word of it is true.
+    switching: {mode: SPLIT, note: Ethan keeps the staff talking while Noah is in the ward. Free switching.}
+    reveal: Shutting ORACLE down could kill an innocent man, and he is Victoria's brother.
+    fail: Ethan's cover can slip twice and be repaired in conversation. The third time the brothers leave by the terrace, without the record unless it was already copied.
+    transition: A car is waiting on the panoramic road. Marcus is leaning on it, alone, with two coffees. He wants a word with Ethan.
+  - id: "5.4"
+    title: The Man Who Warned Them
+    lead: Ethan
+    minutes: {ethan: 30, noah: 0}
+    when: 3 December 2042, sunset
+    where: [Skyline Hills, Downtown]
+    places: [overlook, Mercy Bridge, Marcus Hale's car]
+    tags: [quiet scene, choice, drive]
+    purpose: Give the other side its best argument, made by someone who believes it.
+    beats:
+      - Ethan drives. Marcus talks. The player can look where he points, at a school that did not burn and a bridge that did not fall.
+      - He admits he arranged their contracts, their lease, their jobs. He needed both of them in one city.
+      - He says people do not listen to warnings, and that he learned it from the Seabridge collapse in 2027. Steering is a warning that works.
+      - Ethan asks who decides. "Whoever has the nerve to," says Marcus. Noah has heard all of it over an open line, and so has Maya.
+      - CHOICE. Marcus gives Ethan a sealed file about Noah and says to read it alone. Ethan can hand it to Noah unopened or keep it and say nothing.
+      - Mercy Bridge. A truck has lost its load and no system stops it. Marcus sees it, and waits to find out what Ethan will do. Ethan acts.
+    switching: {mode: SINGLE, note: Ethan only, by his own choice. Noah's portrait stays lit and listening.}
+    reveal: The brothers were recruited because only the two of them together can open the centre of ORACLE.
+    fail: The bridge rescue restarts from the first skid. The conversation is never repeated in full.
+    transition: The file on a planetarium seat, either open between them or still in Ethan's coat.
+  - id: "5.5"
+    title: Against the Current
+    lead: Both
+    minutes: {ethan: 20, noah: 20}
+    when: 5 December 2042, night storm
+    where: [Downtown, Neon District]
+    places: [Halo Line, Central Exchange, flooded service tunnels]
+    tags: [set piece]
+    purpose: The whole city pushes back, and everybody they have helped pushes with them.
+    beats:
+      - The plan is to do what nobody would. They drive a retired fire engine the wrong way down the Halo Line in a storm.
+      - Ethan drives. Noah fights each junction by hand. The player switches every time the other brother has the harder job.
+      - ORACLE routes buses, barriers and floodgates into their path. It never hates them. It just keeps closing the better road.
+      - People from earlier missions turn up because they were asked. The stallholder, the students, the bus passengers, the old man with his radio.
+      - Daniel holds the station entrance. He is hurt and will live, and he is extremely rude about it.
+      - The service tunnel floods behind them. The only way left is down.
+    switching: {mode: TANDEM, note: Fast free switching inside one vehicle, then a short split on foot.}
+    reveal: The one thing ORACLE never predicted is people doing each other a favour for no reason.
+    fail: Checkpoints at each station. The fire engine cannot be destroyed by one mistake, only slowed.
+    phone: The Halo Line is a fixed route, so the game always knows what to load next. Helpers appear one location at a time.
+    transition: A steel door with two handles, forty metres apart.
+  - id: "5.6"
+    title: The Core
+    lead: Both
+    minutes: {ethan: 22, noah: 23}
+    when: 5 December 2042, night
+    where: [Downtown]
+    places: [THE CORE, twin console gallery, Samuel's room]
+    tags: [split mission, puzzle, reunion]
+    purpose: Use everything the brothers have learned about each other to open one door, and find him behind it.
+    beats:
+      - Two galleries, two consoles, no line of sight. Each asks questions only the other brother could answer.
+      - The player switches to carry answers across. What was he afraid of at thirteen. What did you do with the car. The lock tests whether they have talked.
+      - Noah draws the two false stars. Ethan speaks the lighthouse sentence and counts to two.
+      - The door opens on a small lived-in room with a kettle, a cot and twelve years of pencil marks on the wall.
+      - Samuel Lowe is sixty-one and ill. He had a pager line to the fire alarms and could send a few words when the clocks were checked at 23:14, the minute Ethan called. He picked the time so that Ethan would know.
+      - He looks at them for a while. He gets their names the right way round.
+    switching: {mode: SPLIT, note: Switching is the puzzle. It ends with both brothers in the same doorway.}
+    reveal: Their father is alive, and has spent twelve years slowing ORACLE down from inside.
+    fail: Wrong answers reset one question, not the sequence. The prompts adapt to choices the player actually made.
+    transition: Behind them the centre of the system wakes up. They have just unlocked it for somebody.
+  - id: "5.7"
+    title: Divided
+    lead: Both
+    minutes: {ethan: 15, noah: 15}
+    when: 5 December 2042, near midnight
+    where: [Downtown]
+    places: [THE CORE, central layer]
+    tags: [confrontation, final betrayal]
+    purpose: Everyone's reasons, in one room.
+    beats:
+      - Marcus walks in through a door Victoria opened. She has told him every step since the planetarium.
+      - She says why. Julian's implant stops when Marcus says so. She does not ask to be forgiven and she does not look away from Noah.
+      - Noah had written her name down and written "not proof" beside it. He is heartbroken, and he is not surprised, and he does not shout.
+      - Ethan asks about 23:14. Samuel tells him the fire started under the room he was in. Marcus's men, sent by that call, pulled him out. "You didn't kill me. You're why I got out."
+      - Maya reads the first Ledger entry over the station speakers. Marcus never warned anybody about Pier 9. He had six days and wanted to see if the machine was right.
+      - Marcus starts the expansion to eleven other cities and the brothers fight to the central console through his guards, switching constantly. Victoria shuts the door behind him and breaks the lock.
+    switching: {mode: TANDEM, note: Free switching with joint actions that only work because both are there.}
+    reveal: Victoria betrayed them to save her brother. Ethan's call saved his father's life. Marcus's founding story is a lie.
+    fail: The fight checkpoints at each console ring. Dialogue already heard is skipped.
+    transition: Quiet. The expansion is paused. It is waiting for two people to tell it what to do.
+  - id: "5.8"
+    title: Partners
+    lead: Both
+    minutes: {ethan: 20, noah: 20}
+    when: 6 December 2042 and after
+    where: [Downtown, Westside]
+    places: [THE CORE, Orrery Planetarium, Alder Street]
+    tags: [final choice, endings, epilogue]
+    purpose: One decision, made by two people, and the life that follows it.
+    beats:
+      - Samuel explains what can be done. Burn it out tonight, keep it, or, if they have Julian's record and each other, take it down gently one system at a time.
+      - Each brother has a seat at the console. The player can switch freely and hear the honest case for each option from both of them.
+      - FINAL CHOICE. Destroy, keep or disable. If the player keeps ORACLE, the brother in control at that moment is the one who keeps it.
+      - The city lives through the result. Each district gets one short scene with a person the player has met.
+      - The truth goes out as Maya was asked to tell it, with Ethan's call in it or without.
+      - The epilogue belongs to the brothers and ends on the call and response, "Partners?", and on whether it is answered.
+    switching: {mode: FREE, note: Fully open until the choice. In CONTROL the switch portrait goes dark again, for good.}
+    reveal: What ORACLE was for, and who gets to say.
+    fail: No failure state. The choice can be replayed from the chapter menu after the credits.
+    transition: Credits, then one last scene that depends on the ending.

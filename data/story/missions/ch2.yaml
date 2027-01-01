@@ -1,0 +1,150 @@
+chapter: 2
+title: SOMETHING IS WRONG
+target_hours: [3, 4]
+turn: A caller warns Ethan not to assume Noah knows nothing about the night their father disappeared.
+arc: >-
+  The brothers look for the same man in different places and each finds somebody new to trust. They are at their best
+  together in the middle of the chapter, which is why it hurts when both start holding things back.
+missions:
+  - id: "2.1"
+    title: Forty-One Names
+    lead: Ethan
+    minutes: {ethan: 30, noah: 0}
+    when: 14 October 2042, the anniversary
+    where: [The Docks, Westside]
+    places: [Pier 9 memorial, fishermen's market, Maya's office above the print shop]
+    tags: [investigation, quiet opening]
+    purpose: Show what the city lost at Pier 9 and introduce Maya as an equal, not a helper.
+    beats:
+      - Ethan visits the Pier 9 memorial alone. Forty-one names. His father's is the last. Noah was supposed to come and Ethan does not say he waited.
+      - A woman photographs every face in the crowd except his. Maya Rahal already knows who he is. Her cousin Karim is the nineteenth name.
+      - She asks why fire crews ran a drill at Pier 9 six days before the fire, with a route map that matched it.
+      - The player follows her through the market, spotting and losing a watcher. Every pedestrian light favours the man following them.
+      - In her office, a wall of paper. Maya trusts nothing with a battery. She will trade what she has for access to the city archive.
+      - Ethan agrees, and leaves out that he was at the pier that night. She notices the gap in his story and writes it down.
+    switching: {mode: SINGLE, note: Ethan only. Noah sends one unanswered message that the player can read.}
+    reveal: Someone prepared for the Pier 9 fire before it happened.
+    fail: Losing Maya in the crowd lets the player ask stallholders and pick up the trail. Being cornered by the watcher restarts at the market gate.
+    transition: Maya hands him a visitor pass in someone else's name. The archive closes at six.
+  - id: "2.2"
+    title: Paper City
+    lead: Ethan
+    minutes: {ethan: 30, noah: 0}
+    when: 15 October 2042, evening
+    where: [Downtown]
+    places: [Hall of Records, stack level C]
+    tags: [stealth, investigation]
+    purpose: Ethan learns that the city's memory has been edited, and is told someone remembers his part in it.
+    beats:
+      - Ethan and Maya stay hidden as the Hall of Records closes. Its shelves are paper because a court once ordered it.
+      - The player compares shelf marks, dust and ledgers to find what is missing. Eleven boxes, all from 2029 and 2030, all ORACLE.
+      - The withdrawal slip names Larkspur Holdings. Ethan knows the name from the door of his own house and says nothing to Maya.
+      - Cleaning robots and one human guard share the patrol. The guard is kind, bored and has a family. Getting past without hurting him is the intended route.
+      - One overlooked carbon copy survives. It lists a second site, "G.W.S.", outside the city.
+      - In the stairwell, a message. "You really think your brother doesn't know what you did that night?"
+    switching: {mode: SINGLE, note: Ethan only.}
+    reveal: Somebody knows Ethan did something the night his father died.
+    fail: If seen, Ethan can talk, run or surrender the visitor pass. Each leads to a different exit and none ends the mission. Three alarms reload the last landing.
+    transition: Ethan types a reply, deletes it and turns the phone face down. Cut to Noah, grinning, in an elevator.
+  - id: "2.3"
+    title: The Floor That Isn't There
+    lead: Noah
+    minutes: {ethan: 0, noah: 35}
+    when: 17 October 2042, night
+    where: [Downtown]
+    places: [VANTAGE Tower service core, hidden processing floor]
+    tags: [infiltration, puzzle]
+    purpose: Noah finds the machine, and hears his father's voice for the first time since he was thirteen.
+    beats:
+      - The tower elevator takes four seconds too long between two floors. Noah has been counting. Victoria, working late, notices him counting and does not stop him.
+      - The player climbs the service core with Noah's small repair drone, Moth, routing power and cooling to open a way.
+      - Behind the gap is a processing floor nobody has listed. It is cold and beautiful and fed by every camera in Nova City.
+      - Noah finds an archived voice log. His father, tired. "It is never wrong anymore. That is how I know something is wrong."
+      - Security sweeps the floor. Victoria's voice in his ear guides him out. She says she found the floor a year ago and has been afraid of it since.
+      - She asks him not to tell Ethan yet. He agrees too quickly.
+    switching: {mode: SINGLE, note: Noah only, with Moth as a second pair of eyes.}
+    reveal: ORACLE did not die with Samuel. It is running now, under VANTAGE.
+    fail: Discovery seals a section and Moth must open another route. A full capture restarts at the last power junction.
+    transition: Noah plays nine seconds of the log in the dark again and again until morning.
+  - id: "2.4"
+    title: Thursday
+    lead: Noah
+    minutes: {ethan: 0, noah: 25}
+    when: 18 to 23 October 2042
+    where: [Neon District, Skyline Hills]
+    places: [Pixel Orchard, Halo Line platform, road below the Aster Clinic]
+    tags: [quiet scene, choice]
+    purpose: Deepen Noah and Victoria's friendship and plant the thing she cannot say.
+    beats:
+      - A good evening at Pixel Orchard. They rebuild a broken arcade cabinet and the player can actually play it.
+      - She tells him she raised a younger brother mostly by herself. She uses the past tense, then corrects it.
+      - On the Halo Line platform the three-note chime makes her wince. She says she hears it in her sleep because they tested it under the city for months before the line opened this January.
+      - It is Thursday. She leaves mid-sentence when her phone buzzes.
+      - CHOICE. Noah can catch her arm and ask where she goes, or let her leave and follow her up to Skyline Hills.
+      - Either way he learns she visits the Aster Clinic every week. If he followed, she sees him in the mirror and says nothing for a long time.
+    switching: {mode: SINGLE, note: Noah only.}
+    reveal: Victoria has someone she is protecting, and it frightens her.
+    fail: Following can fail without penalty. Noah loses the car and learns about the clinic from a receipt the next day.
+    transition: Thunder over the hills. Every VANTAGE pager in the city goes off.
+  - id: "2.5"
+    title: Night Shift
+    lead: Both
+    minutes: {ethan: 15, noah: 15}
+    when: 23 October 2042, night storm
+    where: [Westside]
+    places: [Corran Court apartments, flooded underpass]
+    tags: [set piece, rescue]
+    purpose: Show who these two are when nothing is between them. This is the high point of the friendship before the fall.
+    beats:
+      - A storm surge floods Corran Court. No alert was ever issued. A child called the VANTAGE desk directly.
+      - The player switches freely between Ethan carrying people down and Noah keeping the elevators and lights alive.
+      - An old man refuses to leave without his radio. Noah talks to him about valves until he is on the stairs.
+      - The underpass fills. Ethan drives while Noah leans out to clear debris, and they bicker like boys.
+      - Everyone lives. On the curb Daniel tells them about Pier 9. "Forty people I carried out of there." The memorial says forty-one.
+      - Noah starts to say "Partners?" and a neighbour hugs him before he finishes. Ethan heard it.
+    switching: {mode: TANDEM, note: Free switching throughout. The rescue can be solved in several orders.}
+    reveal: The system that sees everything gave no warning for a poor street. And Daniel's number is off by one.
+    fail: Residents call out as water rises. Missing one shortens the epilogue on the curb, and a neighbour carries them out, so a partial rescue continues.
+    phone: One building and one underpass. Water is a rising flat surface with foam at the edges, not a fluid simulation.
+    transition: Maya calls at dawn. Her source at the port has not come home.
+  - id: "2.6"
+    title: Crossing Paths
+    lead: Both
+    minutes: {ethan: 20, noah: 20}
+    when: 24 October 2042, night
+    where: [The Docks, Downtown]
+    places: [Warehouse 12, container maze, VANTAGE operations room]
+    tags: [set piece, split mission]
+    purpose: The signature split mission. Two brothers, one event, two versions of the truth.
+    beats:
+      - Port technician Owen Pryce is missing. Ethan searches Warehouse 12. Noah watches every camera from downtown and guides him.
+      - Noah sees Owen on screen walking into the warehouse. Ethan, standing at that door, sees nobody.
+      - The player switches to compare. The screen shows dry ground. Ethan is standing in rain.
+      - Noah's feed sends Ethan into an ambush. Noah must choose to ignore the screens and work from what Ethan describes.
+      - The brothers build a true map together, Ethan calling landmarks and Noah drawing by hand. It is the first tool in the game that does not lie.
+      - Owen's office is empty and tidy. His note reads, "The port is reporting ships that are not there." The falsified feed is live, citywide, and signed by nobody.
+    switching: {mode: SPLIT, note: Simultaneous. The player switches at will and the two views disagree on purpose.}
+    reveal: Someone is falsifying the city's data as it happens.
+    fail: Trusting the false feed leads to capture and a short escape, then play continues from the next container row. A full defeat returns to the last hand-drawn landmark.
+    phone: Only one brother's location is fully active. The other appears as a small picture-in-picture or a still.
+    transition: Two phones, two silences. Each brother has something from tonight he is not sure he should say.
+  - id: "2.7"
+    title: The Call
+    lead: Both
+    minutes: {ethan: 10, noah: 10}
+    when: 25 October 2042, before dawn
+    where: [Westside]
+    places: [the Marlin diner, breakwater]
+    tags: [quiet scene, choice, chapter finale]
+    purpose: Give them one clean chance to be honest and let the player feel the cost either way.
+    beats:
+      - Breakfast at the Marlin. Noah has the hidden floor and the voice log. Ethan has the archive, Larkspur and the message.
+      - CHOICE. Put everything on the table, or each admit there is something and agree to wait.
+      - If they share, Noah plays the recording and Ethan has to leave the booth. If they wait, the recording plays in Noah's earphone while Ethan talks about eggs.
+      - In both versions Ethan does not mention the night itself. The player sees him decide.
+      - On the breakwater his phone rings. A disguised voice. "For what it's worth, don't assume he knows nothing about that night. Tell him before somebody else does."
+      - Through the diner window Noah is watching him take the call.
+    switching: {mode: SCRIPTED, note: The scene changes hands twice so that the player knows both secrets.}
+    reveal: Noah may already know part of what Ethan is hiding.
+    fail: No failure state.
+    transition: Hold on both brothers, one pane of glass between them.

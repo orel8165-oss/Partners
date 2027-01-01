@@ -1,0 +1,69 @@
+# Story database. Edit this and the mission files, then run: python3 tools/story.py
+canon:
+  disappearance: 2030-10-14
+  story_start: 2042-10-06
+  years_believed_dead: 12
+people:
+  - {id: ethan, name: Ethan Lowe, born: 2013-03-02, age: 29}
+  - {id: noah, name: Noah Lowe, born: 2017-06-19, age: 25}
+  - {id: samuel, name: Samuel Lowe, born: 1981-02-11, age: 61}
+  - {id: marcus, name: Marcus Hale, born: 1986-05-30, age: 56}
+  - {id: victoria, name: Victoria Cross, born: 2004-01-22, age: 38}
+  - {id: julian, name: Julian Cross, born: 2009-08-08, age: 33}
+  - {id: daniel, name: Daniel Reed, born: 1985-04-17, age: 57}
+  - {id: maya, name: Maya Rahal, born: 2009-01-09, age: 33}
+timeline:
+  - {date: "2027", event: "The Seabridge collapse kills 112 people. Marcus Hale, a city emergency coordinator, had warned about it and was ignored. This part of his story is true."}
+  - {date: "2028", event: "The city opens the Civic Foresight Program on Calder Street. Samuel Lowe designs ORACLE to warn people of danger. Marcus runs the programme."}
+  - {date: "2029", event: "First light. ORACLE makes its first correct prediction. Volunteers called the cohort wear implants that teach it how people behave. Julian Cross is number 7. Samuel records his sons' voices as a two-person lock."}
+  - {date: "8 Oct 2030", event: "ORACLE predicts a fire at Pier 9. Marcus withholds the warning to see whether it is right."}
+  - {date: "14 Oct 2030", event: "Ethan, 17, drives Samuel to Pier 9. At 23:14 he calls the number on his father's badge. Marcus answers. His men pull Samuel out as the fire starts. Forty people die. Forty-one names go on the memorial."}
+  - {date: "2031", event: "Marcus founds VANTAGE from the remains of the programme and keeps Samuel in THE CORE. Samuel agrees to stay so that his sons are left alone, and slows the system down for twelve years."}
+  - {date: "2036", event: "The brothers' mother dies of an ordinary illness. There is no mystery about it and the story never suggests one."}
+  - {date: "2040", event: "The Alder Street house is broken into twice. Ethan sells it, unknowingly to a VANTAGE shell company, and does not tell Noah why. They stop speaking and both leave the city."}
+  - {date: "2041", event: "Victoria finds the brothers' voice records and gives them to Marcus in exchange for Julian's care."}
+  - {date: "Jan 2042", event: "The Halo Line opens, directly above THE CORE."}
+  - {date: "3 Mar 2042", event: "Samuel records the log that the brothers later find at Greywater Station."}
+  - {date: "Autumn 2042", event: "Ethan's contract and Noah's lease both end in the same week. Two job offers arrive."}
+choices:
+  - {id: house, mission: "1.6", honesty: true, who: Ethan, a: "Admit the break-ins and the fear", b: "Say it was practical", effect: "Noah mentions it in 3.3 and 4.3. If admitted, the discovery in 4.3 confirms something instead of revealing it."}
+  - {id: photo, mission: "1.7", honesty: true, who: Ethan, a: "Call Noah over", b: "Pocket it and be caught", effect: "Changes who carries the photograph and who Maya approaches about it in 2.1."}
+  - {id: victoria, mission: "2.4", honesty: true, who: Noah, a: "Ask her", b: "Follow her", effect: "Changes how much Victoria tells Noah in 4.6, and her first words in 5.7."}
+  - {id: share, mission: "2.7", honesty: true, who: Both, a: "Put everything on the table", b: "Agree to wait", effect: "If shared, Ethan already knows about the hidden floor in Chapter 3 and the argument in 3.3 is narrower and sadder."}
+  - {id: messages, mission: "3.3", honesty: true, who: Ethan, a: "Hand over the phone", b: "Show some of them", effect: "Changes Noah's tone in 3.8 and which question the lock asks in 5.6."}
+  - {id: hospital, mission: "3.6", honesty: false, who: Both, a: "Help Mercy General", b: "Keep to the trail", effect: "Helping loses one clue at the planetarium and brings hospital staff to help in 5.5 and the epilogue."}
+  - {id: car, mission: "4.8", honesty: true, who: Noah, a: "Tell Ethan what he saw", b: "Say only that he understands", effect: "If kept, Noah says it in 5.2 instead, with less grace and the same relief."}
+  - {id: name, mission: "5.2", honesty: false, who: Ethan, a: "Publish the call with his name", b: "Leave his name out", effect: "Changes the public epilogue in every ending, and whether the families at the memorial speak to him."}
+  - {id: record, mission: "5.3", honesty: false, who: Noah, a: "Copy Julian's record", b: "Leave unseen", effect: "Needed for the PARTNERS ending. Also decides how Julian is in the other two."}
+  - {id: file, mission: "5.4", honesty: true, who: Ethan, a: "Hand Noah the file unopened", b: "Keep it", effect: "The file says Noah will choose ORACLE over his brother. Read together it is funny. Found later it is not."}
+endings:
+  honesty_needed: 4
+  list:
+    - {id: new_beginning, name: A NEW BEGINNING, action: Destroy, requires_record: false, requires_honesty: false}
+    - {id: control, name: CONTROL, action: Keep, requires_record: false, requires_honesty: false}
+    - {id: partners, name: PARTNERS, action: Disable, requires_record: true, requires_honesty: true}
+messages:
+  - {mission: "1.7", sender: Samuel, text: "Put the photograph back together.", sign: "Arrives at 23:14"}
+  - {mission: "2.2", sender: ORACLE, text: "You really think your brother doesn't know what you did that night?", sign: "Arrives the moment Ethan is alone"}
+  - {mission: "2.7", sender: Daniel, text: "For what it's worth, don't assume he knows nothing about that night. Tell him before somebody else does.", sign: "A call, with Daniel's habitual phrase"}
+  - {mission: "3.2", sender: ORACLE, text: "He will ask you about the pier. You know what happens if he hears it.", sign: "Found by Noah in the relay queue"}
+  - {mission: "3.4", sender: Samuel, text: "Tell him before they do.", sign: "Arrives at 23:14"}
+clues:
+  - {id: right_wrist, text: "Marcus wears his watch on his right wrist. So does the torn-off hand in the photograph.", plants: ["1.3", "1.7"], payoff: "4.7"}
+  - {id: green_wave, text: "Lights turn green towards wherever the story wants the brothers to go.", plants: ["1.1", "1.4", "2.1"], payoff: "4.6"}
+  - {id: forty, text: "Forty-one names on the memorial. Daniel carried out forty.", plants: ["2.1", "2.5"], payoff: "4.4"}
+  - {id: chime, text: "The Halo Line's three notes, heard all over the city and tested underground.", plants: ["1.2", "2.4", "3.2"], payoff: "4.8"}
+  - {id: time_2314, text: "Some messages always arrive at 23:14. They are from a different sender.", plants: ["1.7", "3.4", "4.5"], payoff: "5.6"}
+  - {id: thursday, text: "Victoria is never free on Thursdays.", plants: ["1.5", "2.4", "5.3"], payoff: "5.7"}
+  - {id: number_7, text: "A volunteer with wristband number 7.", plants: ["1.7", "4.2"], payoff: "5.3"}
+  - {id: washed_car, text: "Ethan only ever washed that car once.", plants: ["1.6", "4.5"], payoff: "4.8"}
+  - {id: larkspur, text: "Larkspur Holdings is on the door of the house and on the archive slip.", plants: ["1.1", "2.2"], payoff: "4.3"}
+  - {id: two_stars, text: "The made-up constellation on Noah's jacket.", plants: ["1.2", "3.7", "4.3"], payoff: "5.6"}
+  - {id: same_week, text: "Ethan's contract and Noah's lease ended in the same week.", plants: ["1.1", "1.2"], payoff: "5.4"}
+  - {id: i_warned_them, text: "Marcus says he warned them. About Seabridge he did. About Pier 9 he did not.", plants: ["1.3", "4.7", "5.4"], payoff: "5.7"}
+  - {id: never_wrong, text: "It is never wrong anymore.", plants: ["2.3", "3.1"], payoff: "4.7"}
+  - {id: lighthouse, text: "The strange voice-pass sentence about a lighthouse keeper who counts to two.", plants: ["1.3", "4.5", "5.2"], payoff: "5.6"}
+  - {id: for_what_its_worth, text: "Daniel says for what it's worth.", plants: ["1.3", "2.7"], payoff: "4.4"}
+  - {id: owen, text: "Owen's office is too tidy for a man who was taken.", plants: ["2.6"], payoff: "4.1"}
+  - {id: six_days, text: "Fire crews drilled at Pier 9 six days early.", plants: ["2.1"], payoff: "4.7"}
+  - {id: call_response, text: "Partners? The family call that goes unanswered.", plants: ["1.6", "2.5", "3.7", "5.2"], payoff: "5.8"}

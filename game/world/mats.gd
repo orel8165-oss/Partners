@@ -10,9 +10,9 @@ static func city(n: String) -> Material:
 		return cache[n]
 	var m: ShaderMaterial = ShaderMaterial.new()
 	match n:
-		"stone", "brick", "metal", "bark", "cloth", "curb", "roof":
+		"stone", "brick", "metal", "bark", "cloth", "curb", "roof", "grass", "sand", "plank", "slab", "ribs":
 			m.shader = preload("res://shaders/facade.gdshader")
-			var t: String = {"bark": "metal", "cloth": "metal", "curb": "paving", "roof": "asphalt"}.get(n, n)
+			var t: String = {"bark": "metal", "cloth": "metal", "curb": "paving", "roof": "asphalt", "grass": "asphalt", "sand": "asphalt", "plank": "brick", "slab": "asphalt", "ribs": "metal"}.get(n, n)
 			m.set_shader_parameter("albedo_tex", load(C + t + ".png"))
 			m.set_shader_parameter("normal_tex", load(C + ("stone" if t == "metal" else t) + "_n.png"))
 			m.set_shader_parameter("scale", {"stone": 0.25, "brick": 0.5, "metal": 0.5, "curb": 0.45, "bark": 0.8}.get(n, 0.3))
@@ -24,6 +24,16 @@ static func city(n: String) -> Material:
 			m.set_shader_parameter("rooms", load(C + "rooms.png"))
 		"far":
 			m.shader = preload("res://shaders/far.gdshader")
+		"front":
+			m.shader = preload("res://shaders/front.gdshader")
+			m.set_shader_parameter("albedo_tex", load(C + "stone.png"))
+			m.set_shader_parameter("normal_tex", load(C + "stone_n.png"))
+			m.set_shader_parameter("rooms", load(C + "rooms.png"))
+		"pool":
+			m.shader = preload("res://shaders/water.gdshader")
+			m.set_shader_parameter("noise_tex", load(C + "noise.png"))
+			m.set_shader_parameter("tint", Color(0.05, 0.16, 0.2))
+			m.set_shader_parameter("size", 3.0)
 		"road", "walk":
 			m.shader = preload("res://shaders/road.gdshader")
 			var t := "asphalt" if n == "road" else "paving"

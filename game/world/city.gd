@@ -8,6 +8,8 @@ const LAYER_MOVING := 2
 const LAYER_DETAIL := 4
 const LAYER_GROUND := 8
 const LAYER_RAIN := 16
+## Physics layer of lamps and trees. Only cars bump into them.
+const LAYER_POSTS := 16
 
 var env: Environment
 var world_env: WorldEnvironment
@@ -26,6 +28,8 @@ var weather_speed := 0.03
 var sky_clock := 0.0
 var flash := 0.0
 var train: Node3D
+var wheel: Node3D
+var lamp_wait := 0
 
 ## Golden hour, dusk with cloud coming in, rainy night.
 const LOOKS := [
@@ -40,7 +44,9 @@ const LOOKS := [
 
 func _ready() -> void:
 	layout = JSON.parse_string(FileAccess.get_file_as_string(A + "layout.json"))
-	for n: String in ["block0", "block1", "block2", "block3", "block4", "block5", "block6", "bridge", "skyline"]:
+	var names: Array = ["block0", "block1", "block2", "block3", "block4", "block5", "block6", "bridge", "skyline", "streets"]
+	names.append_array(layout.blocks)
+	for n: String in names:
 		var b: Node3D = load(A + n + ".glb").instantiate()
 		b.name = n
 		add_child(b)
@@ -55,7 +61,10 @@ func _ready() -> void:
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 			if n == "skyline":
 				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_collision()
+	_collision("collision", 1)
+	_collision("posts", LAYER_POSTS)
+	_hide_behind()
+	_big_wheel()
 	_sky()
 	_water()
 	_lamps()
@@ -67,15 +76,53 @@ func _ready() -> void:
 	set_weather(0.0)
 
 
-func _collision() -> void:
-	var c: Node3D = load(A + "collision.glb").instantiate()
+func _collision(n: String, layer: int) -> void:
+	var c: Node3D = load(A + n + ".glb").instantiate()
 	var m: MeshInstance3D = c.find_children("*", "MeshInstance3D", true, false)[0]
 	var body := StaticBody3D.new()
 	var s := CollisionShape3D.new()
 	s.shape = m.mesh.create_trimesh_shape()
 	body.add_child(s)
+	body.collision_layer = layer
+	body.collision_mask = 0
 	add_child(body)
 	c.free()
+
+
+## Plain boxes inside the buildings. Whatever is completely behind them is not drawn at all.
+func _hide_behind() -> void:
+	var rows := {}
+	for b: Array in layout.hide:
+		var key := Vector2i(floori((b[0] + b[1]) * 0.5 / 80.0), floori((b[2] + b[3]) * 0.5 / 115.0))
+		if not rows.has(key):
+			rows[key] = [PackedVector3Array(), PackedInt32Array()]
+		var v: PackedVector3Array = rows[key][0]
+		var ix: PackedInt32Array = rows[key][1]
+		var n := v.size()
+		for y: float in [0.0, b[4] - 1.5]:
+			for c: Vector2 in [Vector2(b[0] + 0.8, b[2] + 0.8), Vector2(b[1] - 0.8, b[2] + 0.8), Vector2(b[1] - 0.8, b[3] - 0.8), Vector2(b[0] + 0.8, b[3] - 0.8)]:
+				v.append(at(c.x, c.y, y))
+		for i in 4:
+			var j := (i + 1) % 4
+			ix.append_array([n + i, n + j, n + 4 + j, n + i, n + 4 + j, n + 4 + i])
+		ix.append_array([n + 4, n + 5, n + 6, n + 4, n + 6, n + 7])
+		rows[key] = [v, ix]
+	for key: Vector2i in rows:
+		var o := ArrayOccluder3D.new()
+		o.set_arrays(rows[key][0], rows[key][1])
+		var i := OccluderInstance3D.new()
+		i.occluder = o
+		add_child(i)
+	get_viewport().use_occlusion_culling = true
+
+
+func _big_wheel() -> void:
+	wheel = load(A + "wheel.glb").instantiate()
+	Mats.dress(wheel)
+	wheel.position = Vector3(-414, 25, -230)
+	for m: MeshInstance3D in wheel.find_children("*", "MeshInstance3D", true, false):
+		m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(wheel)
 
 
 static func bend(z: float) -> float:
@@ -87,9 +134,9 @@ static func rise(z: float) -> float:
 	return 3.2 * sin(clampf((z + 712.0) / -150.0, 0.0, 1.0) * PI)
 
 
-## A point on the avenue: x across, z along. Follows the bend and the bridge.
+## A point in the city: x across, z along. Follows the bend of Mercy Avenue, which fades out towards the next avenues, and the bridge.
 static func at(x: float, z: float, y := 0.0) -> Vector3:
-	return Vector3(x + bend(z), y + rise(z), z)
+	return Vector3(x + bend(z) * clampf((140.0 - absf(x)) / 100.0, 0.0, 1.0), y + (rise(z) if absf(x) < 14.0 else 0.0), z)
 
 
 func _sky() -> void:
@@ -132,9 +179,10 @@ func _sky() -> void:
 func _water() -> void:
 	var w := MeshInstance3D.new()
 	var p := PlaneMesh.new()
-	p.size = Vector2(900, 260)
+	# one sheet under the whole city: the sea in the west, the harbour in the south and the river in the north
+	p.size = Vector2(2600, 2600)
 	w.mesh = p
-	w.position = Vector3(0, -8, -830)
+	w.position = Vector3(0, -3, -400)
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/water.gdshader")
 	m.set_shader_parameter("noise_tex", load(A + "noise.png"))
@@ -228,7 +276,7 @@ func _train() -> void:
 		train.add_child(_slab(Vector3(17.4, 3.0, 2.7), Vector3(i * 18.0, 11.3, -61.5), Color(0.6, 0.64, 0.68), 0.0))
 		for s: float in [-1.0, 1.0]:
 			train.add_child(_slab(Vector3(15.8, 1.0, 0.02), Vector3(i * 18.0, 11.6, -61.5 + s * 1.36), Color(1, 0.8, 0.55), 1.6))
-	train.position.x = 300.0
+	train.position.x = 200.0
 	add_child(train)
 
 
@@ -326,17 +374,24 @@ func _process(delta: float) -> void:
 		weather = move_toward(weather, target_weather, weather_speed * delta)
 		_apply()
 	train.position.x -= 24.0 * delta
-	if train.position.x < -700.0:
-		train.position.x = 420.0
+	if train.position.x < -560.0:
+		train.position.x = 340.0
 	if not is_visible_in_tree():
 		mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		return
-	train.visible = absf(train.position.x) < 190.0
+	# it comes out of the towers in the east and ends inside the station hall in the west
+	for i in train.get_child_count():
+		var x: float = train.position.x + (train.get_child(i) as Node3D).position.x
+		(train.get_child(i) as Node3D).visible = x > -215.0 and x < 345.0
+	wheel.rotation.x += delta * 0.07
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
 		return
 	rain.global_position = cam.global_position
-	_place_lamps(cam.global_position - cam.global_basis.z * 7.0)
+	lamp_wait -= 1
+	if lamp_wait <= 0:
+		lamp_wait = 5
+		_place_lamps(cam.global_position - cam.global_basis.z * 7.0)
 	var q := Settings.quality()
 	var on := q > 0 and is_visible_in_tree() and cam.global_position.y > 0.0 and weather > 0.1
 	mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED

@@ -1,0 +1,171 @@
+chapter: 4
+title: THE TRUTH
+target_hours: [4, 5]
+turn: A recording dated this March suggests their father was alive seven months ago.
+arc: >-
+  Apart, each brother has to borrow the other's strengths. Ethan learns to say a thing out loud. Noah learns to wait
+  until he knows. They come back together because both of them changed, not because the plot needed it.
+missions:
+  - id: "4.1"
+    title: Off Grid
+    lead: Ethan
+    minutes: {ethan: 35, noah: 0}
+    when: 24 November 2042, more than three weeks later
+    where: [Outside the city, The Docks]
+    places: [salt flats, Sallow Creek boatyard]
+    tags: [exploration]
+    purpose: Ethan without a team, a uniform or a guide. He finds Maya, who did not need rescuing.
+    beats:
+      - Ethan has left VANTAGE and repairs boats at Sallow Creek. He talks to people now because there is nobody else to do it for him.
+      - The game's route line is gone. The player uses a paper chart, smoke, birds and the sun.
+      - A mended pump has been paid for with a page of the Ledger. Ethan follows it across the flats.
+      - He finds a hut with no electricity. Owen Pryce opens the door with a flare gun. He was never taken. He saw what was coming and hid, and then hid Maya.
+      - Maya explains that she vanished at ten o'clock on purpose. The only way to surprise a thing that predicts you is to do what frightens you.
+      - She is angry with him and still pours him tea. She has the map reference for G.W.S. It is Greywater Station.
+    switching: {mode: LOCKED, note: Ethan only. The place on screen where Noah's portrait sat is empty.}
+    reveal: Maya and Owen are alive and free. ORACLE can be surprised.
+    fail: Getting lost is part of the mission. Landmarks seen once are drawn on the chart and after ten minutes smoke shows from the hut.
+    transition: Maya asks what Noah said when Ethan told him everything. Ethan looks at the water.
+  - id: "4.2"
+    title: Good Employee
+    lead: Noah
+    minutes: {ethan: 0, noah: 35}
+    when: 25 November 2042, day and night
+    where: [Downtown]
+    places: [VANTAGE Tower, operations room, hidden processing floor]
+    tags: [infiltration, social stealth]
+    purpose: Noah without his brother, pretending to be the man VANTAGE wants, and good at it.
+    beats:
+      - Noah kept his job. He is punctual, pleasant and hollow. Daniel has noticed and leaves soup on his desk.
+      - The player spends a working day passing as loyal, choosing when to joke and when to shut up, which is new for him.
+      - After hours he returns to the hidden floor and copies the decision logs. They list events, and beside each, an outcome marked "preferred".
+      - One file is a list of volunteers from 2029, called the cohort. Number 7 is marked "ongoing care". The name is blacked out.
+      - Victoria finds him. She could raise the alarm. She asks whether he has eaten and walks him out past the guards.
+      - Marcus stops them at the elevator and offers Noah Ethan's old position. Noah says thank you and means to be sick later.
+    switching: {mode: LOCKED, note: Noah only.}
+    reveal: ORACLE does not only list what will happen. It lists what somebody wants to happen.
+    fail: Suspicion builds in the open and can be talked down. If it fills, Daniel invents an errand and the player resumes from the last floor.
+    transition: One log entry has an address. Alder Street. Home.
+  - id: "4.3"
+    title: What the House Kept
+    lead: Noah
+    minutes: {ethan: 0, noah: 30}
+    when: 27 November 2042, evening
+    where: [Westside]
+    places: [the old Lowe house, the workshop]
+    tags: [quiet scene, investigation]
+    purpose: Noah learns why Ethan sold the house, and the truth is worse than being unimportant.
+    beats:
+      - Noah breaks into his own childhood. Every wall has been opened and neatly closed again.
+      - The player explores room by room and memories surface as sounds only.
+      - Larkspur's work sheets are in the kitchen. It is a VANTAGE shell. They bought the house to search it, after two break-ins found nothing.
+      - Ethan's police reports are there, both of them, and a note he wrote to himself. "If N. knows he'll come back and wait for them. Sell."
+      - In the workshop ceiling is the false constellation their father painted, two stars and a line. They searched the walls and never looked up.
+      - Noah traces it and recognises the number game they used to play. It is his half of the key. He had it all along.
+    switching: {mode: LOCKED, note: Noah only. At the ceiling he says Ethan's name out loud to an empty room.}
+    reveal: Ethan sold the house to keep Noah away from the people searching it.
+    fail: A Larkspur patrol passes twice. Being seen means hiding in the childhood den and trying again, with everything found kept.
+    transition: Noah calls Ethan. The number is out of service. He laughs, and then he does not.
+  - id: "4.4"
+    title: Forty
+    lead: Ethan
+    minutes: {ethan: 30, noah: 0}
+    when: 28 November 2042, night
+    where: [The Docks]
+    places: [Daniel's garden plot, old fire station 6]
+    tags: [quiet scene, pursuit]
+    purpose: Daniel tells the truth first, and shows Ethan how it is done.
+    beats:
+      - Daniel asks to meet at the community garden behind his old fire station. He is growing leeks and he is frightened.
+      - He made the call before dawn at the Marlin. He had seen Noah open the Pier 9 file and wanted Ethan to get there first. He says "for what it's worth" and Ethan finally hears it.
+      - He carried out forty people. He reported forty. The memorial was cut with forty-one and he was told to let it go. He has let it go every day for twelve years.
+      - VANTAGE cars arrive. The player gets Daniel out through the drill tower and the yards on foot, at a fifty-seven-year-old's pace.
+      - In the dark of a boat shed Ethan says it aloud for the first time. "I made a call that night."
+      - Daniel does not forgive him, because it is not his to forgive. He asks him to start at the beginning.
+    switching: {mode: LOCKED, note: Ethan only.}
+    reveal: There was no forty-first body. Nobody ever found Samuel Lowe.
+    fail: Daniel cannot be harmed by a player mistake. Being cut off forces a slower route through the yards.
+    transition: The shed door opens on a different night. A station wagon, rain, a boy of seventeen at the wheel.
+  - id: "4.5"
+    title: The Night of the Pier
+    lead: Ethan
+    minutes: {ethan: 30, noah: 0}
+    when: 14 October 2030, night
+    where: [Westside, The Docks]
+    places: [Alder Street, coast road, Pier 9]
+    tags: [playable flashback, set piece, major reveal]
+    purpose: Let the player live the secret instead of being told it.
+    beats:
+      - Ethan is seventeen. His father wakes him and asks him to drive, because his own hands are shaking. A light is on in Noah's window.
+      - They talk in the car. Samuel is funny and terrified. He makes Ethan repeat a silly sentence about a lighthouse until he has it by heart, and promise never to tell Noah he was here.
+      - At Pier 9 Samuel goes in to get people out before something happens. "If I'm not back by eleven, drive home."
+      - At 23:14 he is not back. The player finds the only thing a scared boy can find, the emergency number on his father's badge, and makes the call. A calm man thanks him and asks exactly where his father is.
+      - Cars without markings arrive before any fire engine. Then the pier burns.
+      - Ethan drives home and washes the ash off the car at three in the morning. The player does the washing.
+    switching: {mode: LOCKED, note: Ethan at seventeen, with no adult skills. Noah is a shape in an upstairs window.}
+    reveal: Ethan told the people hunting his father where to find him, and has believed ever since that he killed him.
+    fail: Nothing here can be prevented. Attempts to enter the pier are turned back by heat and crowds and are acknowledged in later dialogue.
+    phone: Fire stays at a distance behind rain and crowds, seen as light and smoke cards. Young Ethan never gets close to it.
+    transition: Water running black off the hood. In the boat shed, Daniel says the boy should have been told that forty is not forty-one.
+  - id: "4.6"
+    title: The Quiet Machine
+    lead: Noah
+    minutes: {ethan: 0, noah: 35}
+    when: 29 November 2042, night
+    where: [Downtown]
+    places: [VANTAGE Tower upper floors, façade cradle, Halo Line roof]
+    tags: [set piece, escape, major reveal]
+    purpose: Noah sees himself in the machine, and for once does not jump to the answer.
+    beats:
+      - Noah opens his own file. It is a tree of choices with the unlikely branches trimmed. The lights, the lease, the job, the courier drone on his first night.
+      - The player scrubs through earlier missions as ORACLE recorded them and sees the green lights laid out as a route. The guide line on the player's own screen was part of it.
+      - Near the top is a branch marked "L/L separation", likelihood ninety-one percent, outcome preferred. Somebody wanted the brothers apart.
+      - Noah's first thought is Victoria. He writes it down, and beside it writes "not proof". He asks her. She says the separation was not hers, which is true.
+      - Alarms. He goes out of the building on the façade cradle in high wind, then down onto a moving Halo train.
+      - His last download is an address the logs call the archive. Greywater Station.
+    switching: {mode: LOCKED, note: Noah only. The route line on screen breaks for good during this mission.}
+    reveal: ORACLE steers. It steered them here, and it split them on purpose.
+    fail: Checkpoints at each façade level. After repeated falls the wind eases.
+    phone: The façade climb shows a static far skyline. Load the street only after Noah lands on the train.
+    transition: Two vehicles leave Nova City by different roads, both headed north.
+  - id: "4.7"
+    title: The Other Side
+    lead: Both
+    minutes: {ethan: 25, noah: 25}
+    when: 30 November 2042, night
+    where: [Outside the city]
+    places: [Greywater Station]
+    tags: [set piece, split mission, reunion]
+    purpose: The reunion, earned by two people solving the same building from opposite ends.
+    beats:
+      - Ethan enters Greywater from the sea pipes. Noah comes in over the solar field. Neither knows about the other.
+      - The game alternates between them. Doors Ethan opens release power that Noah needs, and the player understands before they do.
+      - Ethan hears whistling through a vent, an old tune of their father's, badly done. Noah hears someone breathing like they are counting exits.
+      - They meet on two sides of a glass wall. The empty portrait returns to the screen, and the first press of the switch button in hours passes control through the glass.
+      - Together they open the archive. The Ledger's first entry is Pier 9, warned six days ahead, withheld by order. The uncut photograph shows whose hand it was. Marcus Hale.
+      - Guards close in and the brothers leave as a team, without discussing whether they are one.
+    switching: {mode: SPLIT, note: Scripted alternation, then LOCKED ends at the glass and free switching returns for the escape.}
+    reveal: ORACLE was rebuilt to make a chosen future more likely. Marcus was there from the start and let Pier 9 burn.
+    fail: Each brother has his own checkpoints. An alarm on one side makes the other side easier, so mistakes balance out.
+    phone: Interiors only. Each side is a separate small area, joined at the glass wall.
+    transition: A last file copies across as they run. It is a voice log. The date on it is this year.
+  - id: "4.8"
+    title: Something Recent
+    lead: Both
+    minutes: {ethan: 12, noah: 13}
+    when: 1 December 2042, before dawn
+    where: [Outside the city]
+    places: [salt flats, the station wagon]
+    tags: [quiet scene, choice, chapter finale]
+    purpose: Two confessions and one piece of hope.
+    beats:
+      - They stop on the flats because the wagon overheats. Noah makes a joke about the car. Then there is only the fire and the dark.
+      - Ethan tells him about the call. All of it. The player chooses how he starts and not whether.
+      - CHOICE. Noah can tell Ethan what he saw from the window at thirteen, Ethan washing the car at three in the morning, or keep it and say only that he understands.
+      - They play the file. Dated 3 March 2042. Their father's voice, older. "Listen to what's behind my voice."
+      - Three notes, faint. Noah knows them. The Halo Line opened in January. You cannot record that chime before this year.
+      - And you can only hear it like that from underneath.
+    switching: {mode: TANDEM, note: Free switching returns fully, including just to look at one brother from the other's eyes.}
+    reveal: Their father was alive in March, somewhere under downtown.
+    fail: No failure state.
+    transition: Sunrise over the city. Every light in it turns green at once.

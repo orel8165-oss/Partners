@@ -158,6 +158,9 @@ LS_RUN_WRONG_020,"טעות שלי, מתקן.","My mistake, fixing it.",Noah,
 LS_RUN_HURRY_010,"נואה, מהר.","Noah, hurry.",Ethan,
 LS_RUN_HURRY_020,אני רואה אותו מגיע. עכשיו!,I can see it coming up. Now!,Ethan,
 LS_RUN_BLOCK_010,חסום! אין לנו לאן.,Blocked! We've got nowhere to go.,Ethan,Then restart from the last junction
+LS_HIT_TITLE,רכב פגע באיתן,Ethan was hit by a car,,Then restart from the last checkpoint
+LS_HIT_010,"איתן? איתן, תענה לי!","Ethan? Ethan, answer me!",Noah,"Over the radio, when a car hits Ethan"
+LS_HIT_020,לא ראיתי אותו.,I didn't see it coming.,Ethan,"When a car hits Ethan, before Noah is on the radio"
 LS_RET_CHOICE_A,לרשום רק מה שבטוח,Write down what we know,,Choice label at sabotage. Plays RET_090
 LS_RET_CHOICE_B,אולי אתה צודק,Maybe you're right,,Choice label. Plays RET_B_010
 LS_RET_CHOICE_C,לשתוק,Say nothing,,Choice label. Plays RET_C_010

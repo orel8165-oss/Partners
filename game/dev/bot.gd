@@ -187,7 +187,7 @@ func _to(who: Actor, p: Vector3, delta: float) -> void:
 
 func _direct(m: Mission) -> void:
 	var e := g.ethan
-	if Vector2(e.global_position.x, e.global_position.z).length() > 2.0:
+	if Vector2(e.global_position.x, e.global_position.z).length() > 1.2:
 		_to(e, Vector3.ZERO, 0.016)
 		return
 	if flow_cool > 0.0:
@@ -275,6 +275,7 @@ func _watch(delta: float) -> void:
 		q.collision_mask = 1
 		if g.rig.cam.global_position.y < -0.05 or g.get_world_3d().direct_space_state.intersect_point(q, 1).size() > 0:
 			cam_hits += 1
+			print("  camera in a wall at ", g.rig.cam.global_position, " in ", step_id, " ", step_clock, " ", g.active)
 	if shot_wait > 0.0:
 		shot_wait -= delta
 		if shot_wait <= 0.0:

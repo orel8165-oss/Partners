@@ -34,6 +34,8 @@ var title_clock := 0.0
 var shot_actor := ""
 var sense := 0.0
 var steam: GPUParticles3D
+var health := 1.0
+var drop_later := false
 
 
 func _ready() -> void:
@@ -47,7 +49,9 @@ func _ready() -> void:
 	signals = Signals.new()
 	street.add_child(signals)
 	traffic = Traffic.new()
+	traffic.signals = signals
 	street.add_child(traffic)
+	street.add_child(Portals.new())
 	vault = Vault.new()
 	vault.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(vault)
@@ -61,6 +65,9 @@ func _ready() -> void:
 		for m: MeshInstance3D in a.find_children("*", "MeshInstance3D", true, false):
 			m.visibility_range_end = 75.0
 		walkers.append(a)
+	traffic.people = [ethan, teen, luis]
+	traffic.people.append_array(walkers)
+	traffic.struck.connect(_struck)
 	resp = Car.make("responder", Color("2b3036"))
 	amb = Car.make("ambulance", Color("e9ecee"))
 	street.add_child(resp)
@@ -72,6 +79,8 @@ func _ready() -> void:
 	add_child(rig)
 	hud = Hud.new()
 	add_child(hud)
+	hud.map.g = self
+	hud.big_map.g = self
 	menu = Menu.new()
 	add_child(menu)
 	mission = Mission.new()
@@ -166,6 +175,8 @@ func _title(first := false) -> void:
 	ethan.put(City.at(3.0, -11.5), 0.0)
 	city.set_weather(1.0)
 	signals.all(Signals.OFF)
+	traffic.lights = false
+	traffic.courtesy = true
 	show_place("street")
 	Sfx.music("mus_walk")
 	title_clock = 0.0
@@ -233,14 +244,50 @@ func _notification(what: int) -> void:
 		if playing and not Controls.bot:
 			pause()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if playing and not get_tree().paused:
+		if hud.big_map.visible:
+			toggle_map()
+		elif playing and not get_tree().paused:
 			pause()
 		elif playing:
 			_unpause()
 
 
+## The whole map stops the game while it is open.
+func toggle_map() -> void:
+	if hud.big_map.visible:
+		hud.big_map.hide()
+		get_tree().paused = false
+	elif playing and not get_tree().paused and not switching and hud.play.visible and mission.phase != "failed":
+		hud.release_all()
+		mission.save()
+		get_tree().paused = true
+		hud.big_map.show()
+		Sfx.play("tap")
+	_mouse()
+
+
+func _struck(who: Actor, push: Vector3, speed: float) -> void:
+	if who != ethan or ethan.down or not playing or switching or active != "ethan" or mission.phase == "failed" or mission.step.get("cine", false):
+		return
+	rig.bump(1.0)
+	Sfx.play_at("skid", ethan.global_position, 0.6)
+	Sfx.play_at("horn1", ethan.global_position, 0.7)
+	Sfx.play("clunk", 0.9, 0.6)
+	if speed < 3.0 and health > 0.35:
+		health -= 0.34
+		hud.hurt = maxf(hud.hurt, 0.75)
+		ethan.shove(push)
+		return
+	hud.hurt = 1.6
+	hud.release_all()
+	ethan.knock(push, speed)
+	mission.hit()
+
+
 func _action(n: String) -> void:
-	if n == "pause":
+	if n == "map" or (n == "pause" and hud.big_map.visible):
+		toggle_map()
+	elif n == "pause":
 		if get_tree().paused and playing:
 			_unpause()
 		else:
@@ -252,6 +299,8 @@ func _action(n: String) -> void:
 # the stage
 
 func stage_reset() -> void:
+	health = 1.0
+	drop_later = false
 	traffic.clear()
 	in_car = false
 	amb_follow = false
@@ -299,9 +348,11 @@ func stage_reset() -> void:
 		walkers[i].solid = true
 	traffic.stall_avenue()
 	traffic.queue_crossing()
+	traffic.lights = true
 
 
 func after_restore() -> void:
+	traffic.make_room(ethan.global_position)
 	show_place("street" if active == "ethan" else "vault")
 	if in_car:
 		ethan.visible = false
@@ -326,6 +377,7 @@ func fx(e: Array, now: bool) -> void:
 				city.turn_weather(e[1], e[2])
 		"blackout":
 			traffic.ambient = false
+			traffic.lights = false
 			traffic.go = [false, false]
 			if now:
 				signals.all(Signals.OFF)
@@ -349,6 +401,8 @@ func fx(e: Array, now: bool) -> void:
 					rig.bump(0.5))
 		"queue":
 			traffic.directing = true
+			traffic.lights = false
+			traffic.courtesy = false
 			traffic.ambient = true
 			traffic.go = [false, false]
 		"queue_done":
@@ -358,12 +412,11 @@ func fx(e: Array, now: bool) -> void:
 			if not now:
 				ethan.put(Vector3(4.9, 0, 4.2), atan2(1.3, 1.2))
 		"drop_queue":
-			traffic.drop_queue()
-			for w in walkers:
-				w.visible = false
-				w.solid = false
-			teen.visible = false
-			teen.solid = false
+			# nobody disappears while Ethan is looking: the street empties once Noah is on screen
+			if now or place == "vault":
+				_empty_street()
+			else:
+				drop_later = true
 		"free_luis":
 			Sfx.play("door", 0.0 if now else 0.9)
 			luis.visible = true
@@ -397,6 +450,8 @@ func fx(e: Array, now: bool) -> void:
 					c["away"] = true
 			arms[e[1]] = []
 		"ambulance":
+			traffic.block(1)
+			traffic.block(2)
 			amb.visible = true
 			amb.beacon = 1.0
 			amb.put(City.at(1.9, 36.0), PI)
@@ -438,6 +493,8 @@ func fx(e: Array, now: bool) -> void:
 
 
 func run_setup(j: int) -> void:
+	for k in range(1, j + 1):
+		traffic.open(k, true)
 	for k in range(1, 7):
 		signals.put(k, Signals.GO if k <= j else Signals.STOP)
 		vault.set_bulb(k + 1, 2 if k <= j else 1)
@@ -449,6 +506,16 @@ func run_setup(j: int) -> void:
 		traffic.open(6, true)
 	noah.put(Vault.AT + Vector3(0, 0, -25.45), PI)
 	noah.act("board")
+
+
+func _empty_street() -> void:
+	drop_later = false
+	traffic.drop_queue()
+	for w in walkers:
+		w.visible = false
+		w.solid = false
+	teen.visible = false
+	teen.solid = false
 
 
 func _start_trail() -> void:
@@ -475,6 +542,8 @@ func show_place(p: String) -> void:
 	street.visible = up
 	vault.visible = not up
 	noah.visible = not up
+	if not up and drop_later:
+		_empty_street()
 	if up:
 		city.world_env.environment = city.env
 		city._apply()
@@ -648,6 +717,7 @@ func _process(delta: float) -> void:
 	mission.tick(delta)
 	var d := rig.forward()
 	vault.fly(noah, noah.global_position + (d if active == "noah" and rig.shot.is_empty() else noah.facing()) * 6.0 + Vector3(0, 0.9, 0), delta)
+	health = minf(health + delta * 0.06, 1.0)
 	sense = move_toward(sense, 1.0 if Controls.down("sense") else 0.0, delta * 3.0)
 	vault.sense = sense
 	rig.fill_power = clampf(city.weather * 1.6, 0.25, 1.0) if place == "street" else 1.0
@@ -690,7 +760,7 @@ func _control() -> void:
 	if m.length() > 0.05 and not (active == "ethan" and in_car):
 		var f := rig.forward()
 		dir = Vector3(-f.z, 0, f.x) * m.x - f * m.y
-	var busy: bool = mission.phase == "busy" or not a.solid
+	var busy: bool = mission.phase == "busy" or mission.phase == "failed" or not a.solid
 	a.wish = Vector3.ZERO if busy else dir
 	a.wish_run = Controls.running()
 	if active == "noah" and hud.board.visible and m.length() < 0.05:

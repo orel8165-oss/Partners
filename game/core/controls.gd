@@ -18,10 +18,10 @@ var bot_brake := 0.0
 
 const KEYS := {
 	"left": [KEY_A, KEY_LEFT], "right": [KEY_D, KEY_RIGHT], "up": [KEY_W, KEY_UP], "down": [KEY_S, KEY_DOWN],
-	"run": [KEY_SHIFT], "act": [KEY_E, KEY_SPACE], "switch": [KEY_TAB], "sense": [KEY_Q], "pause": [KEY_ESCAPE],
+	"run": [KEY_SHIFT], "act": [KEY_E, KEY_SPACE], "switch": [KEY_TAB], "sense": [KEY_Q], "pause": [KEY_ESCAPE], "map": [KEY_M],
 	"pick1": [KEY_1], "pick2": [KEY_2], "pick3": [KEY_3], "pick4": [KEY_4], "pick5": [KEY_5], "pick6": [KEY_6], "pick7": [KEY_7], "pick8": [KEY_8],
 }
-const PAD := {"act": JOY_BUTTON_A, "switch": JOY_BUTTON_Y, "sense": JOY_BUTTON_LEFT_SHOULDER, "run": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START}
+const PAD := {"act": JOY_BUTTON_A, "switch": JOY_BUTTON_Y, "sense": JOY_BUTTON_LEFT_SHOULDER, "run": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START, "map": JOY_BUTTON_BACK}
 
 
 func _ready() -> void:
@@ -104,8 +104,8 @@ func down(a: String) -> bool:
 
 func key_name(a: String) -> String:
 	if device == "pad":
-		return {"act": "A", "switch": "Y", "sense": "LB"}.get(a, "")
-	return {"act": "E", "switch": "Tab", "sense": "Q"}.get(a, "")
+		return {"act": "A", "switch": "Y", "sense": "LB", "map": "Back"}.get(a, "")
+	return {"act": "E", "switch": "Tab", "sense": "Q", "map": "M"}.get(a, "")
 
 
 signal action(name: String)
@@ -116,7 +116,7 @@ func tap(a: String) -> void:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if get_tree().paused and not e.is_action_pressed("pause"):
+	if get_tree().paused and not e.is_action_pressed("pause") and not e.is_action_pressed("map"):
 		return
 	for a: String in KEYS:
 		if not a in ["left", "right", "up", "down", "run"] and e.is_action_pressed(a, false, true):

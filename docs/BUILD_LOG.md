@@ -55,6 +55,17 @@ The first playable mission, in `game/`. Results are in [VERTICAL_SLICE.md](VERTI
 - New clips for both brothers: `fall` and `getup`.
 - Triangles in the busiest checked view, the junction at 1900x886: 638,000, up from 472,000. Orel's S23 Ultra held 60 fps with 1.2 to 1.5 million plain ones. **Frame rate with these models has not been measured on a phone.**
 
+## 2027-01-01: Lost Signal 0.3
+
+Fixes after Orel played 0.2 on the phone.
+
+- **FPS counter and street goal mark off the screen.** In a right-to-left layout, a control with no size is anchored from the right edge and grows out of the screen. Both now sit in boxes with a real size. `game/dev/touch.gd` checks them in Hebrew and English.
+- **Traffic.** Cars follow routes, obey lights, stop for people and at crosswalks, and keep the junction clear. They enter and leave only through underpasses at the street ends.
+- **Being hit.** A slow touch pushes Ethan and hurts. A hard hit knocks him down and returns to the last checkpoint.
+- **Map.** A small map under the objective and a full map (tap it, M, or Back on a controller), both with the goal marked.
+- **Checks.** `game/dev/traffic_test.gd` has four tests: cross, stand, jump and flow. Run the tests with `--fixed-fps 60`: a raised `Engine.time_scale` also makes physics steps bigger and gives false results.
+- Not run on a phone or on Windows by us.
+
 ## Godot link
 
 Run `node tools/setup_godot_mcp.mjs` and set `GODOT_PATH` to the Godot 4.8 program. **Undo:** delete `tools/vendor/` and the `godot` entry in `.mcp.json`.

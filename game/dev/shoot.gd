@@ -1,7 +1,7 @@
 extends Node
-## Screenshots of any step. --steps=walk@3,direct@4 --out=prefix --lang=he --q=1 --touch=1 . The number is seconds into the step.
+## Screenshots of any step. --steps=walk@3,direct@4 --out=prefix --lang=he --q=1 --touch=1 . The number is seconds into the step. --map=1 opens the map, --fall=1 has a car hit Ethan.
 func _ready() -> void:
-	var a := {"steps": "walk@3", "out": "/tmp/work/s", "lang": "he", "q": "1", "touch": "1", "j": "2", "yaw": ""}
+	var a := {"steps": "walk@3", "out": "/tmp/work/s", "lang": "he", "q": "1", "touch": "1", "j": "2", "yaw": "", "map": "", "fall": ""}
 	for s in OS.get_cmdline_user_args():
 		var k := s.trim_prefix("--").split("=")
 		a[k[0]] = k[1]
@@ -9,6 +9,7 @@ func _ready() -> void:
 	Save.clear()
 	Settings.values.language = a.lang
 	Settings.values.quality = int(a.q)
+	Settings.values.show_fps = true
 	Settings.apply()
 	Controls.bot = true
 	Controls.device = "touch" if a.touch == "1" else "keys"
@@ -78,7 +79,16 @@ func _ready() -> void:
 				g.steer_along(g.resp, 20.0, -2000.0)
 				Controls.bot_move = Vector2(g.resp.turn, 0)
 				Controls.bot_gas = g.resp.gas
+		if a.fall != "":
+			g._struck(g.ethan, Vector3(0, 0, -1), 7.0)
+			await get_tree().create_timer(float(a.fall)).timeout
+		if a.map != "":
+			g.toggle_map()
+			for k in 3:
+				await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_jpg("%s_%s.jpg" % [a.out, id], 0.88)
+		if a.map != "":
+			g.toggle_map()
 		print(id, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	get_tree().quit()

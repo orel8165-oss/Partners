@@ -91,3 +91,12 @@ HINT_PAD_LOOK,מסתכלים עם הסטיק הימני,Look with the right stic
 HINT_PAD_DRIVE,"הדק ימני לגז, שמאלי לבלם","Right trigger for gas, left for brake",,Controller
 HINT_KEY_DRIVE,"W לגז, S לבלם","W for gas, S for brake",,Keyboard
 HINT_TOUCH_DRIVE,נוגעים בדוושות כדי לנסוע ולבלום,Tap the pedals to drive and brake,,Touch
+MAP_TITLE,מפה,Map,,Heading of the big map
+MAP_CENTRAL,צומת המרכז,Central Exchange,,The crossing where Ethan directs traffic. Map and marker
+MAP_BRIDGE,גשר החסד,Mercy Bridge,,Map and marker
+MAP_GOAL,היעד שלך,Your goal,,Map key
+MAP_NOAH,"נואה, בחדר הבקרה שמתחת לצומת","Noah, in the signal vault under the crossing",,Map key
+MAP_CLOSE,נוגעים בכל מקום כדי לחזור למשחק,Tap anywhere to go back to the game,,Under the big map
+MAP_METRES,{n} מ׳,{n} m,,Distance to the goal
+HINT_MAP,נוגעים במפה כדי לפתוח אותה,Tap the map to open it,,Touch
+HINT_KEY_MAP,לחיצה על {key} פותחת את המפה,Press {key} to open the map,,Keyboard or controller

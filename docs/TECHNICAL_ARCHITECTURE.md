@@ -42,6 +42,7 @@ Measured in the Mobile renderer, medium setting: 90,000 to 360,000 triangles and
 | Vehicles | `GLTFPACK=<gltfpack> MESHOPT_LIB=<libmeshopt.so> python3 tools/vehicles/build.py`. The needed packages are listed at the top of the file |
 | People | `python3 tools/characters/build.py`, with `MH_DATA` pointing at the MakeHuman data and `GLTFPACK` at gltfpack |
 | Sounds and music | `python3 tools/audio/build.py` |
+| Voices | `python3 tools/voice/split.py <takes>` cuts the ElevenLabs takes into `game/assets/voice/he/<line key>.ogg`. A line without a file shows as text only. Voices and take ids are in `tools/voice/takes.json` |
 
 ## Tests
 
@@ -58,3 +59,4 @@ Run from `game/`:
 | Bodies, clothes, hair | MakeHuman data, read from the npm package `ara3d-data` 1.4.0 | CC0 |
 | Rubik font | The Rubik Project Authors, from `@fontsource/rubik` 6.0.1 | SIL Open Font License, in `game/assets/fonts/` |
 | Animation, city, vehicles, textures, sounds, music | Made by the scripts in `tools/` | Original |
+| The brothers' Hebrew voices | ElevenLabs `eleven_v4`, library voices "Nimrod" (Ethan) and "Dorian" (Noah) | Free plan: **not for commercial use**. Make them again on a paid plan before selling |

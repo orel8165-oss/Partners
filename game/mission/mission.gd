@@ -297,7 +297,7 @@ func _lines(delta: float) -> void:
 	var text := tr(line)
 	var take := line
 	if text.contains("{name}"):
-		var place := BOARD[2 + int(vars.get("j", 0))]
+		var place: String = BOARD[2 + int(vars.get("j", 0))]
 		text = text.format({"name": tr("LS_J_" + place)})
 		take += "_" + place
 	line_t = 0.0

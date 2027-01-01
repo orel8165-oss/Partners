@@ -39,7 +39,7 @@ Still unknown: exact GPU variant and video memory, CPU, Windows version, SSD or 
 | 2027-01-01 | Leave out Audio2Face | Hardware cannot run it |
 | 2027-01-01 | Hebrew is the default language, English second | Decided by Orel |
 | 2027-01-01 | Build the slice from our own scripts plus CC0 MakeHuman data, with no bought assets | Done, reversible |
-| 2027-01-01 | No voices in the slice. The free ElevenLabs plan does not allow commercial use | Open: needs Orel's choice |
+| 2027-01-01 | Voice the brothers with ElevenLabs | Asked for by Orel. Made on the free plan, for the beta only, because that plan does not allow commercial use |
 | 2027-01-01 | Install only one engine integration | From the brief |
 
 ## Main risks

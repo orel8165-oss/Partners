@@ -12,7 +12,7 @@ const ETHAN := Color("8fc1e8")
 const DEEP := Color(0.078, 0.196, 0.282)
 const AVES := [["AVE_ESPLANADE", -300.0], ["AVE_ALDER", -160.0], ["AVE_MERCY", 0.0], ["AVE_LANTERN", 160.0], ["AVE_TANNERY", 300.0]]
 const STS := [["ST_DOCKS", 115.0], ["LS_J_MARKET", -115.0], ["LS_J_STATION", -230.0], ["LS_J_FOUNTAIN", -345.0], ["LS_J_HARBOR", -460.0], ["LS_J_LIBRARY", -575.0], ["LS_J_MERCY", -690.0]]
-const DISTS := [["DIST_WEST", Vector3(-230, 0, -290)], ["DIST_DOWN", Vector3(0, 0, -520)], ["DIST_NEON", Vector3(230, 0, -290)], ["DIST_DOCKS", Vector3(20, 0, 150)]]
+const DISTS := [["DIST_WEST", Vector3(-230, 0, -290)], ["DIST_DOWN", Vector3(0, 0, -520)], ["DIST_NEON", Vector3(230, 0, -402)], ["DIST_DOCKS", Vector3(20, 0, 150)]]
 const MOST := 5.0
 
 var g: Game
@@ -341,7 +341,7 @@ func _draw_full() -> void:
 func _label(t: String, p: Vector2, fs: int, font_: Font, col: Color, angle := 0.0) -> void:
 	var w := font_.get_string_size(t, 0, -1, fs).x
 	draw_set_transform(p, angle)
-	draw_string_outline(font_, Vector2(-w * 0.5, fs * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Color(0.04, 0.06, 0.09, 0.85))
+	draw_string_outline(font_, Vector2(-w * 0.5, fs * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 7, Color(0.04, 0.06, 0.09, 0.85 * col.a))
 	draw_string(font_, Vector2(-w * 0.5, fs * 0.36), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
 	draw_set_transform(Vector2.ZERO)
 

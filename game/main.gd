@@ -272,12 +272,15 @@ func _notification(what: int) -> void:
 func toggle_map() -> void:
 	if hud.big_map.visible:
 		hud.big_map.hide()
+		get_viewport().disable_3d = false
 		get_tree().paused = false
 	elif playing and not get_tree().paused and not switching and hud.play.visible and mission.phase != "failed":
 		hud.release_all()
 		mission.save()
 		get_tree().paused = true
 		hud.big_map.show()
+		# the map covers everything, so the phone can rest
+		get_viewport().disable_3d = true
 		Sfx.play("tap")
 	_mouse()
 

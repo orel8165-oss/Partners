@@ -13,6 +13,6 @@ void fragment() {
 	ALBEDO = tint;
 	ROUGHNESS = 0.12;
 	SPECULAR = 0.8;
-	float k = smoothstep(1.08, 1.3, a.x + b.y);
-	EMISSION = vec3(1.0, 0.7, 0.4) * k * 0.25 * night;
+	float k = smoothstep(1.12, 1.45, a.x + b.y);
+	EMISSION = vec3(1.0, 0.7, 0.4) * k * 0.09 * night;
 }

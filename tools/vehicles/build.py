@@ -120,7 +120,7 @@ def screen(C, s, y0, y1, rear=False, pillar=.075, frame=.02, zmid=0.):
     """Windscreen or rear window, seen from the front."""
     def half(y):
         c = np.clip((y - s.yb) / (s.top_y - s.yb), 0, 1); return float(s.wide(c)) * .9 - pillar
-    view = (lambda p: p[..., [0, 1]], (lambda n: n[:, 2] < -.03) if rear else (lambda n: n[:, 2] > .1), (lambda p: p[..., 2].mean(1) < zmid) if rear else (lambda p: p[..., 2].mean(1) > zmid))
+    view = (lambda p: p[..., [0, 1]], (lambda n: n[:, 2] < -.03) if rear else (lambda n: n[:, 2] > .02), (lambda p: p[..., 2].mean(1) < zmid) if rear else (lambda p: p[..., 2].mean(1) > zmid))
     ys = np.linspace(y0, y1, 5)
     o = [(half(y), y) for y in ys]
     g = rounded([(-x, y) for x, y in o] + o[::-1], .06).intersection(box(0, 0, 3, 5))
@@ -176,7 +176,7 @@ def sedan():
     B = paint(B, SIDE, bar([(1.47, .62), (1.43, .64), (1.25, .642)], .022), "trim")
     C = shell(s.cabin([(0, .235), (.3, .3), (.7, .4), (1, .485)], [(0, .945), (.25, .9), (.6, .82), (1, .7)], [(.2, 1.39), (.45, 1.42), (.56, 1.43), (.75, 1.41), (.95, 1.35)], [(0, .875), (.25, .83), (.6, .74), (1, .6)]), (1.6, .6, 2.9), (.12, .09, .2), (6, 26, 11))
     C, _ = side_glass(C, s, .985, 1.335, [(float(Z(.545)), float(Z(.56)), .05), (float(Z(.77)), float(Z(.72)), .03)], .17, .3)
-    C = screen(C, s, .97, 1.315, zmid=.3); C = screen(C, s, 1.03, 1.345, True, .1, zmid=-.6)
+    C = screen(C, s, .97, 1.3, zmid=.3); C = screen(C, s, 1.03, 1.345, True, .1, zmid=-.6)
     C = paint(C, TOP, rounded([(-.5, .05), (.5, .05), (.5, -.85), (-.5, -.85)], .05).intersection(box(0, -3, 2, 3)), "glass")
     return s, merge(B, C, mirror_arm(.83, .97, .72)), wheel(.335, .225, 0)
 

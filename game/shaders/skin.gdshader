@@ -8,7 +8,7 @@ void fragment() {
 	vec3 c = texture(albedo_tex, UV).rgb;
 	ALBEDO = c;
 	// lips, nose and forehead catch a softer shine than the cheeks
-	ROUGHNESS = mix(0.62, 0.44, smoothstep(0.02, 0.2, c.r - c.g));
+	ROUGHNESS = mix(0.68, 0.5, smoothstep(0.02, 0.2, c.r - c.g));
 	// stubble, scalp and creases do not shine
 	SPECULAR = 0.35 * smoothstep(0.08, 0.42, c.r);
 	float edge = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
@@ -23,5 +23,5 @@ void light() {
 	float nh = clamp(dot(NORMAL, h), 0.0, 1.0);
 	float a = ROUGHNESS * ROUGHNESS;
 	float d = a / max((nh * nh * (a * a - 1.0) + 1.0), 0.001);
-	SPECULAR_LIGHT += min(d * d, 12.0) * 0.012 * SPECULAR_AMOUNT * clamp(nl, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR;
+	SPECULAR_LIGHT += min(d * d, 12.0) * 0.0035 * SPECULAR_AMOUNT * clamp(nl, 0.0, 1.0) * ATTENUATION * LIGHT_COLOR;
 }

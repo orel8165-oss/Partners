@@ -108,8 +108,8 @@ def scalp(part, hair, size, colour):
     pts = np.concatenate([tri[:, 0] * i + tri[:, 1] * j + tri[:, 2] * k for i, j, k in g])
     d[ok] = cKDTree(pts).query(m[ok], distance_upper_bound=.1)[0].clip(0, 1)
     im = lambda a: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype("u1")).resize((size, size), Image.BICUBIC)) / 255.
-    k = im(np.clip(1 - (d - .003) / .012, 0, 1) ** 1.5 * ok)
-    return np.clip(k * (.75 + .25 * noise(size, 2, 11)), 0, 1), hexc(colour) * .8, im(np.clip(1 - (d - .008) / .03, 0, 1) * ok)
+    k = im(np.clip(1 - (d - .001) / .009, 0, 1) ** 1.5 * ok)
+    return np.clip(k * .62 * (.9 + .1 * noise(size, 2, 11)), 0, 1), hexc(colour) * .8, im(np.clip(1 - (d - .008) / .03, 0, 1) * ok)
 
 
 def bump(a, strength=1.5):

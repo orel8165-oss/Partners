@@ -275,6 +275,7 @@ func _end_line() -> void:
 		if a:
 			a.hush()
 	line = ""
+	Sfx.hush()
 	g.hud.subtitle("", "")
 
 
@@ -294,16 +295,23 @@ func _lines(delta: float) -> void:
 	said += 1
 	var who: String = speakers.get(line, "")
 	var text := tr(line)
+	var take := line
 	if text.contains("{name}"):
-		text = text.format({"name": tr("LS_J_" + BOARD[2 + int(vars.get("j", 0))])})
+		var place: String = BOARD[2 + int(vars.get("j", 0))]
+		text = text.format({"name": tr("LS_J_" + place)})
+		take += "_" + place
 	line_t = 0.0
 	line_len = 0.85 + text.length() * (0.066 if Settings.rtl() else 0.052)
 	g.hud.subtitle(who, text)
 	var a := g.person(who)
-	if a and a.is_visible_in_tree() == false and not step.get("cine", false) or a == null:
+	var radio: bool = a and a.is_visible_in_tree() == false and not step.get("cine", false) or a == null
+	if radio:
 		Sfx.play("radio", 0.5)
+	var spoken := Sfx.speak(take, radio)
+	if spoken > 0.0:
+		line_len = spoken + 0.15
 	if a:
-		a.speak(text, line_len * 0.92)
+		a.speak(text, spoken if spoken > 0.0 else line_len * 0.92)
 		if not step.get("cine", false) and a.held_clip == "" and a.clip == "idle" and who != g.active:
 			pass
 	if step.get("cine", false) and step.get("shot", "auto") == "auto":

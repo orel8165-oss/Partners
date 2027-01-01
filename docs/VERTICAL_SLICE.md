@@ -9,7 +9,7 @@ Status: playable, waiting for a run on Orel's phone and laptop. Built in Godot 4
 1. **Speed test.** A plain street with lights, rain and moving boxes, run on the phone and laptop. This sets the real art budget, so it comes before any art. Built: see `speed_test/`. First phone results are in `BUILD_LOG.md`. The High level, longer heat and the laptop are still to run.
 2. **Two brothers.** Walking, camera, touch, keyboard and controller input, and switching. Built.
 3. **Car.** Built.
-4. **Mission and dialogue.** Built, without recorded voices.
+4. **Mission and dialogue.** Built. The brothers' main Hebrew lines are voiced; the other characters are not.
 5. **Light, weather, sound and polish.** First pass built.
 
 ## Acceptance tests
@@ -38,7 +38,7 @@ An automatic player (`game/dev/bot.gd`) plays the real game through the same con
 | 2 | Passed: 107 switches in one run |
 | 3 | Passed: the bot has to switch at every step that belongs to the other brother |
 | 4 | Passed: reached 24 m/s, no tilt, camera never inside a wall |
-| 5 | Partly: lips follow the written line and were checked in still pictures. There are no voices yet |
+| 5 | Partly: lips follow the written line and were checked in still pictures. The brothers' main lines now have voices, and the lips follow their length |
 | 6 | Passed: the largest jump between 40 steps is 1% of full brightness |
 | 7 | Passed: failed the escort on purpose and returned to the last junction |
 | 8 | Passed: 16 close-and-reopen cycles during one mission |
@@ -53,4 +53,4 @@ After the traffic, map and run-over changes, five automatic play-throughs (full,
 
 ## Not in the slice
 
-Crowds, other districts, a second car to drive, and voices. Traffic covers only the streets of this mission.
+Crowds, other districts, a second car to drive, and voices for the other characters. Traffic covers only the streets of this mission.

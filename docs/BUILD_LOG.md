@@ -45,7 +45,7 @@ The first playable mission, in `game/`. Results are in [VERTICAL_SLICE.md](VERTI
 - Build with `game/build.sh`. The Android file is signed with a throwaway test key, so remove an older version from the phone before installing a newer one.
 - The exported game was started on Linux and drew the title screen. The Android and Windows files have not been run on a phone or on Windows.
 - The character tool inside `ara3d` was blocked by the session's safety check and was not run. Only the CC0 data files were used, with our own builder.
-- ElevenLabs voices were not used: the connected account is on the free plan, which does not allow commercial use.
+- Voices: 76 of the brothers' 117 Hebrew lines were made with ElevenLabs at Orel's request, on the free plan, which does not allow commercial use. They must be made again on a paid plan before the game is sold. The sound has not been checked by a Hebrew speaker yet.
 
 ## 2027-01-01: new vehicles and better characters
 

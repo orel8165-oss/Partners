@@ -7,6 +7,8 @@ var city: City
 var vault: Vault
 var signals: Signals
 var traffic: Traffic
+var cruise: Cruise
+var roam: Roam
 var rig: Rig
 var ethan: Actor
 var noah: Actor
@@ -51,7 +53,11 @@ func _ready() -> void:
 	traffic = Traffic.new()
 	traffic.signals = signals
 	street.add_child(traffic)
-	street.add_child(Portals.new())
+	cruise = Cruise.new()
+	cruise.city = city
+	cruise.traffic = traffic
+	traffic.cruise = cruise
+	street.add_child(cruise)
 	vault = Vault.new()
 	vault.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(vault)
@@ -73,6 +79,7 @@ func _ready() -> void:
 	street.add_child(resp)
 	street.add_child(amb)
 	amb.set_physics_process(false)
+	cruise.others = [resp, amb]
 	_steam()
 	rig = Rig.new()
 	rig.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -87,12 +94,17 @@ func _ready() -> void:
 	mission.g = self
 	mission.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(mission)
+	roam = Roam.new()
+	roam.g = self
+	roam.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(roam)
 	traffic.cleared.connect(mission.car_cleared)
 	traffic.near_miss.connect(mission.car_miss)
 	Controls.action.connect(_action)
 	Controls.device_changed.connect(_mouse)
 	menu.new_game.connect(func() -> void: _go(mission.begin))
 	menu.resume_save.connect(func() -> void: _go(_load))
+	menu.free_roam.connect(func() -> void: _go(roam.begin))
 	menu.resumed.connect(_unpause)
 	menu.retry.connect(func() -> void: _go(mission.retry))
 	menu.restart.connect(func() -> void: _go(mission.begin))
@@ -169,6 +181,7 @@ func _title(first := false) -> void:
 	playing = false
 	get_tree().paused = false
 	mission.stop()
+	roam.end()
 	hud.reset()
 	hud.live = false
 	stage_reset()
@@ -193,6 +206,7 @@ func _go(f: Callable) -> void:
 	hud.reset()
 	hud.fader.color.a = 1.0
 	hud.fade(0.0, 1.0)
+	roam.end()
 	playing = true
 	hud.live = true
 	switching = false
@@ -216,6 +230,7 @@ func pause() -> void:
 	hud.release_all()
 	mission.save()
 	get_tree().paused = true
+	menu.roaming = roam.on
 	menu.open("pause")
 	_mouse()
 
@@ -224,7 +239,8 @@ func _unpause() -> void:
 	get_tree().paused = false
 	menu.close()
 	_mouse()
-	mission._refresh()
+	if mission.running:
+		mission._refresh()
 	hud._layout()
 
 
@@ -281,7 +297,10 @@ func _struck(who: Actor, push: Vector3, speed: float) -> void:
 	hud.hurt = 1.6
 	hud.release_all()
 	ethan.knock(push, speed)
-	mission.hit()
+	if roam.on:
+		roam.hit()
+	else:
+		mission.hit()
 
 
 func _action(n: String) -> void:
@@ -302,6 +321,8 @@ func stage_reset() -> void:
 	health = 1.0
 	drop_later = false
 	traffic.clear()
+	cruise.clear()
+	cruise.dark = false
 	in_car = false
 	amb_follow = false
 	amb_leave = false
@@ -349,6 +370,7 @@ func stage_reset() -> void:
 	traffic.stall_avenue()
 	traffic.queue_crossing()
 	traffic.lights = true
+	cruise.fill.call_deferred()
 
 
 func after_restore() -> void:
@@ -379,6 +401,7 @@ func fx(e: Array, now: bool) -> void:
 			traffic.ambient = false
 			traffic.lights = false
 			traffic.go = [false, false]
+			cruise.dark = true
 			if now:
 				signals.all(Signals.OFF)
 			else:
@@ -478,6 +501,7 @@ func fx(e: Array, now: bool) -> void:
 			if now:
 				amb.visible = false
 		"lights_back":
+			cruise.dark = false
 			amb_leave = false
 			amb.visible = false
 			if now:
@@ -872,6 +896,9 @@ func _roll_amb(delta: float) -> void:
 
 
 func _walkers() -> void:
+	if roam.on:
+		roam.steer_walkers()
+		return
 	for i in walkers.size():
 		var w := walkers[i]
 		if not w.visible:

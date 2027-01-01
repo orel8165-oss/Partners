@@ -56,6 +56,7 @@ var mark := Vector3.INF
 var cine := 0.0
 var cine_to := 0.0
 var driving := false
+var roam := false           ## free roam: the action button also works in the car
 var live := false
 var active := "ethan"
 var can_switch := false
@@ -568,7 +569,8 @@ func _process(delta: float) -> void:
 	var touch := Controls.device == "touch"
 	gas.visible = driving and touch
 	brake.visible = driving and touch
-	act.visible = act_label != "" and not driving
+	act.visible = act_label != "" and (not driving or roam)
+	act.position.y = safe().end.y - (300.0 if driving else 150.0)
 	# the picture is always the brother being played
 	portrait.picture = faces.get(active)
 	portrait.caption = tr(NAMES[active])
@@ -676,9 +678,8 @@ func theme_font() -> Font:
 
 func _input(e: InputEvent) -> void:
 	if big_map.visible:
-		if (e is InputEventScreenTouch or e is InputEventMouseButton) and e.pressed:
+		if big_map.handle(e):
 			get_viewport().set_input_as_handled()
-			Controls.tap("map")
 		return
 	if not live or get_tree().paused:
 		if not fingers.is_empty():

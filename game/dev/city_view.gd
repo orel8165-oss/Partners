@@ -9,7 +9,6 @@ func _ready() -> void:
 	var c := City.new()
 	add_child(c)
 	c.set_weather(float(a.w))
-	add_child(Portals.new())
 	var v := func(s: String) -> Vector3:
 		var f := s.split_floats(",")
 		return Vector3(f[0], f[1], f[2])

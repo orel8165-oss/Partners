@@ -1,7 +1,7 @@
 class_name Traffic
 extends Node3D
 ## Cars that are not driven by the player: stalled ones, the queues Ethan directs, and the ones that block the junctions.
-## Moving cars follow a path from one underpass to another. Each driver looks ahead for people, crosswalks, lights and other cars.
+## Moving cars follow a path that starts and ends around a corner, and join the rest of the city's traffic there. Each driver looks ahead for people, crosswalks, lights and other cars.
 
 signal cleared(flow: int)
 signal near_miss
@@ -28,9 +28,10 @@ var miss_cool := 0.0
 ## The four routes through the crossing, by waypoints across and along the avenue. Flow 0 follows the avenue, flow 1 the cross street.
 ## Routes 0 and 1 turn at Market, the next junction north. s = 0 is the middle of the crossing.
 const ROUTES := [
-	[0, [Vector2(5.1, 93), Vector2(5.1, -8), Vector2(1.9, -24), Vector2(1.9, -103), Vector2(1.9, -112), Vector2(12, -112), Vector2(83, -112)]],
-	[0, [Vector2(-83, -112), Vector2(-10, -112), Vector2(-1.9, -112), Vector2(-1.9, -103), Vector2(-1.9, -40), Vector2(-5.1, -22), Vector2(-5.1, 93)]],
-	[1, [Vector2(-114, 3), Vector2(114, 3)]], [1, [Vector2(114, -3), Vector2(-114, -3)]],
+	[0, [Vector2(62, 112), Vector2(16, 112), Vector2(6.5, 112), Vector2(5.1, 103), Vector2(5.1, 88), Vector2(5.1, -8), Vector2(1.9, -24), Vector2(1.9, -103), Vector2(1.9, -112), Vector2(12, -112), Vector2(144, -112), Vector2(158, -112), Vector2(161.9, -117), Vector2(161.9, -130), Vector2(161.9, -160)]],
+	[0, [Vector2(-158.1, -72), Vector2(-158.1, -102), Vector2(-157, -112), Vector2(-144, -112), Vector2(-10, -112), Vector2(-1.9, -112), Vector2(-1.9, -103), Vector2(-1.9, -40), Vector2(-5.1, -22), Vector2(-5.1, 88), Vector2(-5.1, 103), Vector2(-6.5, 112), Vector2(-16, 112), Vector2(-62, 112)]],
+	[1, [Vector2(-158.1, 52), Vector2(-158.1, 14), Vector2(-157, 3), Vector2(-144, 3), Vector2(144, 3), Vector2(157, 3), Vector2(158.1, 14), Vector2(158.1, 52)]],
+	[1, [Vector2(158.1, -52), Vector2(158.1, -14), Vector2(157, -3), Vector2(144, -3), Vector2(-144, -3), Vector2(-158, -3), Vector2(-161.9, 2), Vector2(-161.9, 14), Vector2(-161.9, 52)]],
 ]
 ## Crosswalks: middle, and half its size. Those of the crossing first, then those of Market.
 const WALKS := [[Vector2(0, 8.5), Vector2(7, 1.6)], [Vector2(0, -8.5), Vector2(7, 1.6)], [Vector2(9.4, 0), Vector2(1.6, 6)], [Vector2(-9.4, 0), Vector2(1.6, 6)],
@@ -47,6 +48,7 @@ var walk_at: Array[Vector2] = []
 var spawn_in := [0.0, 0.0, 0.0, 0.0]
 var people: Array[Actor] = []
 var signals: Signals
+var cruise: Cruise
 var lights := false
 var courtesy := false
 var clock := 0.0
@@ -406,6 +408,10 @@ func _physics_process(delta: float) -> void:
 					var d: float = (o.node.position.x - c.node.position.x) * c.leave.x
 					if d > 0.0:
 						gap = minf(gap, d - (o.len + c.len) * 0.5)
+			for o in cruise.cars:
+				var q: Vector3 = o.node.position - c.node.position
+				if absf(q.z) < 2.0 and q.x * c.leave.x > 0.0:
+					gap = minf(gap, absf(q.x) - (o.len + c.len) * 0.5)
 			var from: Vector3 = c.node.position
 			var way: Vector3 = c.leave
 			var want := _mind_people(c, _person_ahead(c, func(d: float) -> Vector3: return from + way * d), clampf((gap - 1.2) * 1.4, 0.0, 11.0), delta)
@@ -413,15 +419,28 @@ func _physics_process(delta: float) -> void:
 			c.node.position += c.leave * c.speed * delta
 			_spin(c, delta)
 			_touch(c)
-			if absf(c.node.position.x) > Portals.end_x(0 if c.node.position.z > -50.0 else 1) + c.len * 0.5:
-				c.node.queue_free()
+			if absf(c.node.position.x) > 130.0:
 				cars.remove_at(i)
+				cruise.adopt(c)
 
 
 func _spin(c: Dictionary, delta: float) -> void:
 	c.roll = fposmod(c.roll + c.speed * delta / 0.34, TAU)
 	c.mesh.set_instance_shader_parameter("roll", c.roll)
 	c.mesh.set_instance_shader_parameter("brake", 1.0 if c.speed < 0.3 else 0.0)
+
+
+## Where the last car that already left route l stands, measured along the route.
+func _beyond(l: int) -> float:
+	var end := paths[l][-1]
+	var way := (end - paths[l][-4]).normalized()
+	var best := 1e9
+	for o in cruise.cars:
+		var q: Vector3 = o.node.position - end
+		var f := q.dot(way)
+		if f > -8.0 and f < 40.0 and absf(q.dot(way.cross(Vector3.UP))) < 1.6:
+			best = minf(best, last_s(l) + f - o.len * 0.5)
+	return best
 
 
 func _run_queues(delta: float) -> void:
@@ -445,7 +464,7 @@ func _run_queues(delta: float) -> void:
 			if c.line == l:
 				line.append(c)
 		line.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.s > b.s)
-		var ahead := 1e9
+		var ahead := _beyond(l)
 		var slow_ahead := false
 		for c: Dictionary in line:
 			var gap: float = ahead - c.s - 1.6
@@ -486,13 +505,13 @@ func _run_queues(delta: float) -> void:
 				if patience[c.flow] > 9.0 and directing and c.node.is_visible_in_tree():
 					Sfx.play_at("horn%d" % (rng.randi() % 3), c.node.global_position, 0.5)
 		spawn_in[l] -= delta
-		if (directing or ambient) and spawn_in[l] < 0.0 and waiting < 8 and ahead > first_s(l) + 6.0:
+		if (directing or ambient) and spawn_in[l] < 0.0 and waiting < 8 and ahead > first_s(l) + 6.0 and cruise.unseen(at_s(l, first_s(l))) and cruise._clear_of_cars(at_s(l, first_s(l)), 8.0):
 			spawn_in[l] = rng.randf_range(3.0, 7.0)
 			_join(l, first_s(l) + 0.1, 6.0)
 		for c: Dictionary in line:
-			if c.s > last_s(l) - 0.6:
+			if c.s > last_s(l) - 2.0:
 				cars.erase(c)
-				c.node.queue_free()
+				cruise.adopt(c)
 
 
 func solid_near(p: Vector3, r: float) -> bool:

@@ -191,9 +191,9 @@ func _refresh() -> void:
 	var a := g.active
 	var key: String = objectives[a]
 	g.hud.active = a
-	g.hud.can_switch = i >= _ix("orders") and not step.get("cine", false)
 	var mine: bool = _who() == a
-	g.hud.switch_wanted = not mine and g.hud.can_switch
+	# switching stays locked, and its button hidden, until the story needs the other brother
+	g.hud.can_switch = i >= _ix("orders") and not step.get("cine", false) and not mine
 	if mine:
 		g.hud.set_objective(_obj_text(key))
 	else:

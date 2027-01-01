@@ -6,7 +6,7 @@ Status: proposed. Built in Godot 4.8. Story details come from the mission docume
 
 ## Order of work
 
-1. **Speed test.** A plain street with lights, rain and moving boxes, run on the phone and laptop. This sets the real art budget, so it comes before any art. Built: see `speed_test/`. Waiting for results from real devices.
+1. **Speed test.** A plain street with lights, rain and moving boxes, run on the phone and laptop. This sets the real art budget, so it comes before any art. Built: see `speed_test/`. First phone results are in `BUILD_LOG.md`. The High level, longer heat and the laptop are still to run.
 2. **Two brothers.** Walking, camera, touch and controller input, and switching.
 3. **Car.**
 4. **Mission and dialogue.**

@@ -34,8 +34,9 @@ Still unknown: exact GPU variant and video memory, CPU, Windows version, SSD or 
 |---|---|---|
 | 2027-01-01 | Add a high-end phone as a target | Decided by Orel |
 | 2027-01-01 | Use Godot 4.8 | Decided by Orel after seeing the disk and hardware figures above. Replaces an earlier pick of Unreal the same day |
-| 2027-01-01 | Use the Mobile renderer as the shared base for phone and laptop | Proposed. The speed test will confirm it |
+| 2027-01-01 | Use the Mobile renderer as the shared base for phone and laptop | Holds 60 fps at Medium on an S23 Ultra. Laptop not tested |
 | 2027-01-01 | Use Blender through mcp-for-blender, pinned to 2.7.1, safe mode on, telemetry off | Done, reversible |
+| 2027-01-01 | Hebrew is the default language, with right-to-left layout | Decided by Orel |
 | 2027-01-01 | Leave out Audio2Face | Hardware cannot run it |
 | 2027-01-01 | Install only one engine integration | From the brief |
 

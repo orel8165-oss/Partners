@@ -8,11 +8,13 @@ var touch_move := Vector2.ZERO
 var touch_look := Vector2.ZERO
 var touch_gas := 0.0
 var touch_brake := 0.0
+var touch_sprint := false
 var mouse_look := Vector2.ZERO
 var held := {}
 var bot := false
 var bot_move := Vector2.ZERO
 var bot_run := false
+var bot_sprint := false
 var bot_gas := 0.0
 var bot_brake := 0.0
 
@@ -68,7 +70,11 @@ func move() -> Vector2:
 
 
 func running() -> bool:
-	return bot_run if bot else touch_move.length() > 0.92 or Input.is_action_pressed("run")
+	return bot_run if bot else move().length() > 0.7
+
+
+func sprinting() -> bool:
+	return bot_sprint if bot else touch_sprint or Input.is_action_pressed("run")
 
 
 func gas() -> float:

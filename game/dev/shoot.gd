@@ -1,7 +1,7 @@
 extends Node
-## Screenshots of any step. --steps=walk@3,direct@4 --out=prefix --lang=he --q=1 --touch=1 . The number is seconds into the step. --map=1 opens the map, --fall=1 has a car hit Ethan.
+## Screenshots of any step. --steps=walk@3,direct@4 --out=prefix --lang=he --q=1 --touch=1 . The number is seconds into the step. --map=1 opens the map, --fall=1 has a car hit Ethan, --swap=0.3 stops that far into a switch.
 func _ready() -> void:
-	var a := {"steps": "walk@3", "out": "/tmp/work/s", "lang": "he", "q": "1", "touch": "1", "j": "2", "yaw": "", "map": "", "fall": ""}
+	var a := {"steps": "walk@3", "out": "/tmp/work/s", "lang": "he", "q": "1", "touch": "1", "j": "2", "yaw": "", "map": "", "fall": "", "swap": ""}
 	for s in OS.get_cmdline_user_args():
 		var k := s.trim_prefix("--").split("=")
 		a[k[0]] = k[1]
@@ -82,6 +82,9 @@ func _ready() -> void:
 		if a.fall != "":
 			g._struck(g.ethan, Vector3(0, 0, -1), 7.0)
 			await get_tree().create_timer(float(a.fall)).timeout
+		if a.swap != "":
+			g.switch_to(m_other(g))
+			await get_tree().create_timer(float(a.swap)).timeout
 		if a.map != "":
 			g.toggle_map()
 			for k in 3:
@@ -92,3 +95,7 @@ func _ready() -> void:
 			g.toggle_map()
 		print(id, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	get_tree().quit()
+
+
+func m_other(g: Game) -> String:
+	return g.mission.other(g.active)

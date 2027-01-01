@@ -22,6 +22,7 @@ var held_clip := ""
 var held_loop := true
 var wish := Vector3.ZERO
 var wish_run := false
+var wish_sprint := false
 var yaw := 0.0
 var turn_to := NAN
 var blink_in := 2.0

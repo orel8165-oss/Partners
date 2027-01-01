@@ -17,6 +17,8 @@ var act: Pad
 var gas: Pad
 var brake: Pad
 var portrait: Pad
+var swap: Pad
+var sprint: Pad
 var pause: Pad
 var objective: Label
 var objective_box: PanelContainer
@@ -57,7 +59,14 @@ var driving := false
 var live := false
 var active := "ethan"
 var can_switch := false
-var switch_wanted := false
+var swap_t := 0.0
+var sprint_t := 0.0
+var sprint_idle := 0.0
+var sprint_was := false
+var sweep_rect: Control
+var sweep_at := 0.0        ## 0 to 1 covers the screen, 1 to 2 clears it
+var sweep_to := 0.0
+var sweep_who := "noah"
 var portrait_down := 0.0
 var fade_to := 0.0
 var fade_speed := 2.5
@@ -77,6 +86,8 @@ class Pad:
 	var knob := Vector2.ZERO
 	var kind := "button"
 	var glow := 0.0
+	var caption := ""
+	var tint := AMBER
 
 	func _init(k: String, r: float) -> void:
 		kind = k
@@ -98,12 +109,34 @@ class Pad:
 		draw_circle(c, r, Color(0.02, 0.03, 0.04, 0.55) if not on else Color(0.25, 0.2, 0.13, 0.8), true, -1, true)
 		if picture:
 			draw_texture_rect(picture, Rect2(c - Vector2(r, r) * 0.93, Vector2(r, r) * 1.86), false)
-		draw_arc(c, r, 0, TAU, 72, Color(1, 1, 1, 0.45) if glow <= 0.0 else AMBER.lerp(Color.WHITE, 0.2) * Color(1, 1, 1, 0.5 + 0.5 * glow), 2.5 + glow * 3.0, true)
+		draw_arc(c, r, 0, TAU, 72, (Color(1, 1, 1, 0.45) if kind != "face" else tint) if glow <= 0.0 else AMBER.lerp(Color.WHITE, 0.2) * Color(1, 1, 1, 0.5 + 0.5 * glow), 2.5 + glow * 3.0, true)
 		if fill > 0.0:
 			draw_arc(c, r - 5.0, -PI / 2, -PI / 2 + TAU * fill, 64, AMBER, 7.0, true)
 		if kind == "pause":
 			for x: float in [-6.0, 6.0]:
 				draw_rect(Rect2(c + Vector2(x - 2.5, -9), Vector2(5, 18)), Color(1, 1, 1, 0.9))
+		if kind == "swap":
+			# two arrows, one each way
+			for s: float in [-1.0, 1.0]:
+				var y := c.y - 9.0 * s - 6.0
+				var x := 19.0 * s
+				draw_line(Vector2(c.x - x, y), Vector2(c.x + x * 0.7, y), Color.WHITE, 4.0, true)
+				draw_colored_polygon(PackedVector2Array([Vector2(c.x + x * 1.25, y), Vector2(c.x + x * 0.55, y - 8), Vector2(c.x + x * 0.55, y + 8)]), Color.WHITE)
+		if kind == "sprint":
+			for i in 3:
+				var x := c.x - 15.0 + i * 12.0
+				draw_polyline(PackedVector2Array([Vector2(x - 4, c.y - 19), Vector2(x + 5, c.y - 8), Vector2(x - 4, c.y + 3)]), Color.WHITE if on else Color(1, 1, 1, 0.55 + 0.2 * i), 4.0, true)
+		if caption != "":
+			var cf := get_theme_default_font()
+			var low := kind in ["swap", "sprint"]
+			var cs := 16 if low else 20
+			var cw := cf.get_string_size(caption, 0, -1, cs).x
+			if low:
+				draw_string(cf, c + Vector2(-cw * 0.5, r * 0.62), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, cs, Color.WHITE)
+			else:
+				var chip := Rect2(c.x - cw * 0.5 - 12, r * 2.0 - 8, cw + 24, 27)
+				draw_style_box(Hud.box(Color(0.03, 0.045, 0.06, 0.88), 13), chip)
+				draw_string(cf, Vector2(c.x - cw * 0.5, chip.position.y + 20), caption, HORIZONTAL_ALIGNMENT_LEFT, -1, cs, tint)
 		if text != "":
 			var f := get_theme_default_font()
 			var fs := 22
@@ -181,7 +214,9 @@ func _ready() -> void:
 	act = _pad("button", 58)
 	gas = _pad("button", 62)
 	brake = _pad("button", 50)
-	portrait = _pad("button", 48)
+	portrait = _pad("face", 48)
+	swap = _pad("swap", 58)
+	sprint = _pad("sprint", 46)
 	pause = _pad("pause", 27)
 	for w: String in ["ethan", "noah"]:
 		if ResourceLoader.exists("res://assets/ui/%s.png" % w):
@@ -252,6 +287,12 @@ func _ready() -> void:
 	toast_label.add_theme_font_size_override("font_size", 18)
 	toast_label.modulate.a = 0.0
 	root.add_child(toast_label)
+	sweep_rect = Control.new()
+	sweep_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	sweep_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	sweep_rect.draw.connect(_draw_sweep)
+	sweep_rect.hide()
+	root.add_child(sweep_rect)
 	hurt_rect = TextureRect.new()
 	hurt_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hurt_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -369,6 +410,9 @@ func _layout() -> void:
 	act.position = Vector2(lx.call(26, 116), s.end.y - 150)
 	gas.position = Vector2(lx.call(20, 124), s.end.y - 168)
 	brake.position = Vector2(lx.call(172, 100), s.end.y - 118)
+	sprint.position = Vector2(lx.call(158, 92), s.end.y - 112)
+	swap.caption = tr("ACT_SWITCH")
+	sprint.caption = tr("ACT_SPRINT")
 	gas.text = tr("ACT_GAS")
 	brake.text = tr("ACT_BRAKE")
 	portrait.position = Vector2(s.position.x if rtl else s.end.x - 96, s.position.y + 2)
@@ -384,7 +428,7 @@ func _layout() -> void:
 	sub.add_theme_font_size_override("normal_font_size", [21, 26, 33][Settings.values.subtitle_size])
 	sub.add_theme_font_size_override("bold_font_size", [21, 26, 33][Settings.values.subtitle_size])
 	sub.add_theme_font_override("bold_font", font(700))
-	for p: Pad in [gas, brake, act, portrait]:
+	for p: Pad in [gas, brake, act, portrait, swap, sprint]:
 		p.queue_redraw()
 	_place_sub()
 
@@ -502,6 +546,7 @@ func reset() -> void:
 	hurt = 0.0
 	cine_to = 0.0
 	driving = false
+	stop_sweep()
 
 
 func _process(delta: float) -> void:
@@ -524,10 +569,35 @@ func _process(delta: float) -> void:
 	gas.visible = driving and touch
 	brake.visible = driving and touch
 	act.visible = act_label != "" and not driving
-	portrait.visible = can_switch
-	portrait.picture = faces.get("noah" if active == "ethan" else "ethan")
-	portrait.glow = 0.5 + 0.5 * sin(clock * 5.0) if switch_wanted else 0.0
+	# the picture is always the brother being played
+	portrait.picture = faces.get(active)
+	portrait.caption = tr(NAMES[active])
+	portrait.tint = COLORS[active]
+	portrait.glow = 1.0 if portrait_down > 0.35 else 0.0
 	portrait.queue_redraw()
+	swap_t = swap_t + delta if can_switch else 0.0
+	swap.visible = can_switch
+	swap.glow = 0.5 + 0.5 * sin(clock * 5.0)
+	# on foot nothing else uses the corner while the switch is waiting, and in the car it sits above the gas
+	var area := safe()
+	var edge := 26.0 if not driving else 24.0
+	swap.position = Vector2(area.position.x + edge if Settings.values.left_handed else area.end.x - edge - swap.size.x, area.end.y - (150.0 if not driving else 300.0))
+	swap.queue_redraw()
+	sprint.visible = touch and not driving and not board.visible and choices.get_child_count() == 0
+	if Controls.touch_sprint and (not sprint.visible or Controls.touch_move.length() < 0.15 and not _finger("sprint")):
+		sprint_idle += delta
+		if sprint_idle > 0.35 or not sprint.visible:
+			Controls.touch_sprint = false
+	else:
+		sprint_idle = 0.0
+	if sprint.on != Controls.touch_sprint:
+		sprint.on = Controls.touch_sprint
+		sprint.queue_redraw()
+	if sprint_t > 0.0:
+		sprint_t += delta
+	sweep_at = move_toward(sweep_at, sweep_to, delta * 3.5)
+	sweep_rect.visible = sweep_at > 0.0 and sweep_at < 2.0
+	sweep_rect.queue_redraw()
 	if portrait_down > 0.0:
 		portrait_down += delta
 		if portrait_down > 0.35:
@@ -549,7 +619,7 @@ func _process(delta: float) -> void:
 		fps_box.reset_size()
 		var s := safe()
 		# under the portrait, clear of the camera hole and the round corners
-		fps_box.position = Vector2(s.position.x + 4 if Settings.rtl() else s.end.x - fps_box.size.x - 4, s.position.y + 106)
+		fps_box.position = Vector2(s.position.x + 4 if Settings.rtl() else s.end.x - fps_box.size.x - 4, s.position.y + 128)
 	hurt = move_toward(hurt, 0.0, delta * 0.35)
 	hurt_rect.visible = hurt > 0.01
 	hurt_rect.modulate.a = clampf(hurt, 0.0, 1.0)
@@ -633,7 +703,7 @@ func _press(id: int, p: Vector2) -> void:
 		Controls.tap("act")
 		return
 	var what := ""
-	for k: Array in [[pause, "pause"], [portrait, "portrait"], [gas, "gas"], [brake, "brake"], [act, "act"]]:
+	for k: Array in [[pause, "pause"], [swap, "swap"], [sprint, "sprint"], [portrait, "portrait"], [gas, "gas"], [brake, "brake"], [act, "act"]]:
 		if (k[0] as Pad).has(p):
 			what = k[1]
 			break
@@ -655,6 +725,16 @@ func _press(id: int, p: Vector2) -> void:
 			Controls.tap("map")
 		"portrait":
 			portrait_down = 0.001
+		"swap":
+			# a moment of grace, so a tap meant for the button that was here does not switch
+			if swap_t > 0.4:
+				swap.on = true
+				Controls.tap("switch")
+		"sprint":
+			# a tap keeps it on until the stick is let go, and holding works too
+			sprint_was = Controls.touch_sprint
+			sprint_t = 0.001
+			Controls.touch_sprint = true
 		"gas":
 			Controls.touch_gas = 1.0
 			gas.on = true
@@ -700,19 +780,81 @@ func _release(id: int) -> void:
 			Controls.press("act", false)
 			act.on = false
 		"portrait":
-			if portrait_down < 0.35:
-				Controls.tap("switch")
 			portrait_down = 0.0
 			Controls.press("sense", false)
+		"swap":
+			swap.on = false
+		"sprint":
+			if sprint_was or sprint_t > 0.4:
+				Controls.touch_sprint = false
+			sprint_t = 0.0
 	fingers.erase(id)
 	_redraw()
 
 
 func release_all() -> void:
 	for id: int in fingers.keys():
-		if fingers[id][0] == "portrait":
-			portrait_down = 1.0
 		_release(id)
+	Controls.touch_sprint = false
+
+
+func _finger(what: String) -> bool:
+	for id: int in fingers:
+		if fingers[id][0] == what:
+			return true
+	return false
+
+
+## The sweep between the brothers. sweep() covers the screen, end_sweep() clears it.
+func sweep(to: String) -> void:
+	sweep_who = to
+	sweep_at = 0.001
+	sweep_to = 1.0
+
+
+func end_sweep() -> void:
+	if sweep_at > 0.0:
+		sweep_to = 2.0
+
+
+func stop_sweep() -> void:
+	sweep_at = 0.0
+	sweep_to = 0.0
+
+
+func _draw_sweep() -> void:
+	var v := sweep_rect.size
+	var dir := -1.0 if sweep_who == "ethan" else 1.0
+	var tint: Color = COLORS[sweep_who]
+	var lean := v.y * 0.35
+	var span := v.x + lean
+	var ease_in := func(t: float) -> float: return 1.0 - pow(1.0 - clampf(t, 0.0, 1.0), 3.0)
+	# three slanted bands, each a little later than the one before
+	for n in 3:
+		var lag := n * 0.14
+		var head: float = span * ease_in.call(sweep_at / (1.0 - 0.28) - lag)
+		var tail: float = span * ease_in.call((sweep_at - 1.0) / (1.0 - 0.28) - (0.28 - lag))
+		if head - tail < 1.0:
+			continue
+		var pts := PackedVector2Array()
+		for p: Vector2 in [Vector2(tail, 0), Vector2(head, 0), Vector2(head - lean, v.y), Vector2(tail - lean, v.y)]:
+			pts.append(Vector2(p.x if dir > 0.0 else v.x - p.x, p.y))
+		sweep_rect.draw_colored_polygon(pts, [tint, tint.darkened(0.55), Color(0.03, 0.045, 0.06)][n])
+	var a := clampf((sweep_at - 0.55) / 0.35, 0.0, 1.0) * clampf((1.45 - sweep_at) / 0.3, 0.0, 1.0)
+	if a <= 0.0:
+		return
+	var c := v * 0.5 + Vector2((1.0 - a) * -60.0 * dir * (1.0 if sweep_at < 1.0 else -1.0), -34)
+	sweep_rect.draw_circle(c, 112, Color(tint, a), true, -1, true)
+	if faces.has(sweep_who):
+		sweep_rect.draw_texture_rect(faces[sweep_who], Rect2(c - Vector2(106, 106), Vector2(212, 212)), false, Color(1, 1, 1, a))
+	sweep_rect.draw_string(font_bold(), c + Vector2(-300, 172), tr(NAMES[sweep_who]), HORIZONTAL_ALIGNMENT_CENTER, 600, 50, Color(1, 1, 1, a))
+
+
+var _fb: Font
+func font_bold() -> Font:
+	if _fb == null:
+		_fb = font(700)
+	return _fb
 
 
 func _redraw() -> void:

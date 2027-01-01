@@ -189,7 +189,7 @@ class Rig:
             b = min((pos[ti] + rot(G[ti], v))[1] for v in self.sole[s][1][::6])
             feet[s] = (min(a, b), pos[fi][2])
             low = min(low, a, b)
-        off = np.array([P["ox"], P["oy"] - (low if P["ground"] else 0), P["oz"]])
+        off = np.array([P["ox"], P["oy"] - low * float(P["ground"]), P["oz"]])
         return loc, self.local[0] + off, feet
 
 
@@ -235,7 +235,7 @@ def mix(a, b, t):
         x, y = a.get(k, REST.get(k, 0)), b.get(k, REST.get(k, 0))
         if k in ("arml", "armr"): x, y = a.get(k, a.get("arm", REST["arm"])), b.get(k, b.get("arm", REST["arm"]))
         if k in ("legl", "legr"): x, y = a.get(k, a.get("leg", REST["leg"])), b.get(k, b.get("leg", REST["leg"]))
-        if isinstance(x, bool): out[k] = y; continue
+        if isinstance(x, bool) and isinstance(y, bool): out[k] = y; continue
         if isinstance(x, (tuple, list)) or isinstance(y, (tuple, list)):
             n = max(len(x) if isinstance(x, (tuple, list)) else 1, len(y) if isinstance(y, (tuple, list)) else 1)
             xa = np.resize(x, n) if not isinstance(x, (tuple, list)) else np.pad(x, (0, n-len(x)))

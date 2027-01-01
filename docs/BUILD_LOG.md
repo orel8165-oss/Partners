@@ -47,6 +47,14 @@ The first playable mission, in `game/`. Results are in [VERTICAL_SLICE.md](VERTI
 - The character tool inside `ara3d` was blocked by the session's safety check and was not run. Only the CC0 data files were used, with our own builder.
 - ElevenLabs voices were not used: the connected account is on the free plan, which does not allow commercial use.
 
+## 2027-01-01: new vehicles and better characters
+
+- All seven vehicles were rebuilt with curved bodywork, set-in glass, door gaps, lamps, real wheels and a baked shading map. Each has 14,000 to 18,000 triangles up close and fewer further away.
+- The car shader shows the street's lit shop fronts and windows in paint and glass.
+- The brothers have a skin shader, a soft hairline, sewn seams and soft shadows baked into clothes. City people went from about 30,000 triangles to 12,000.
+- New clips for both brothers: `fall` and `getup`.
+- Triangles in the busiest checked view, the junction at 1900x886: 638,000, up from 472,000. Orel's S23 Ultra held 60 fps with 1.2 to 1.5 million plain ones. **Frame rate with these models has not been measured on a phone.**
+
 ## Godot link
 
 Run `node tools/setup_godot_mcp.mjs` and set `GODOT_PATH` to the Godot 4.8 program. **Undo:** delete `tools/vendor/` and the `godot` entry in `.mcp.json`.

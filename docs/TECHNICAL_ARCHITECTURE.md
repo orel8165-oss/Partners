@@ -39,8 +39,8 @@ Measured in the Mobile renderer, medium setting: 90,000 to 360,000 triangles and
 | Assets | Command |
 |---|---|
 | Street, textures, light maps | `python3 tools/city/textures.py`, then `tools/city/build.py` and `tools/city/vault.py` |
-| Vehicles | `blender -b -P tools/vehicles/build.py -- game/assets/vehicles` |
-| People | `python3 tools/characters/build.py`, with `MH_DATA` pointing at the MakeHuman data |
+| Vehicles | `GLTFPACK=<gltfpack> python3 tools/vehicles/build.py`. The needed packages are listed at the top of the file |
+| People | `python3 tools/characters/build.py`, with `MH_DATA` pointing at the MakeHuman data and `GLTFPACK` at gltfpack |
 | Sounds and music | `python3 tools/audio/build.py` |
 
 ## Tests

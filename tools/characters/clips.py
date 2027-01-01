@@ -7,25 +7,35 @@ def sway(t, T, a=1.):
     return dict(ox=.012 * a * sin(w), hz=-1.6 * a * sin(w), sz=1.2 * a * sin(w), cz=.6 * a * sin(w), sy=1.2 * a * sin(w + 1), dy=2.5 * a * sin(w + 2))
 
 
-def clips(style):
+# which recorded person each character moves like: walk, run, sprint
+MOVES = {
+    "ethan": (dict(take=("08_02", .9, 1.2), arms=5, curl=32), dict(take=("35_20", .62, .85), half=True, air=True, arms=6, curl=46), dict(take=("127_08", .5, .61), half=True, air=True, arms=4, curl=40, big=1.14, lean=-6)),
+    "noah": (dict(take=("39_01", .9, 1.2), arms=4), dict(take=("16_45", .6, .85), half=True, air=True, arms=4, curl=44), dict(take=("127_07", .5, .72), half=True, air=True, arms=3, curl=30, big=1.16, lean=-14)),
+    "luis": (dict(take=("16_15", .9, 1.3), arms=6),), "teen": (dict(take=("07_01", .9, 1.3), arms=3),),
+    "walker_a": (dict(take=("35_02", .9, 1.3), arms=3),), "walker_b": (dict(take=("02_01", .9, 1.3), arms=6),),
+    "walker_c": (dict(take=("07_02", .9, 1.3), arms=3),), "walker_d": (dict(take=("37_01", 1., 1.4), arms=5),),
+}
+STEADY = lambda **k: lambda: recorded("18_08", 4.5, 6.5, 284, 1060, kind="standing", arms=5, curl=32, **k)
+EASY = lambda **k: lambda: recorded("77_02", 4, 7, kind="standing", arms=4, curl=32, **k)
+PLAIN = lambda **k: lambda: recorded("82_08", 3, 5, kind="standing", arms=4, curl=32, **k)
+STAND = dict(ethan=STEADY(), noah=EASY(), luis=STEADY(flip=True), teen=EASY(flip=True), walker_a=PLAIN(), walker_b=STEADY(), walker_c=PLAIN(flip=True), walker_d=STEADY(flip=True))
+
+
+def clips(style, who):
     e = style == "ethan"; n = style == "noah"
-    gait = dict(ethan=dict(stride=1., swing=17, elbow=14, lean=2, loose=.7, abd=9, toeout=6, head=1),
-                noah=dict(stride=.96, swing=26, elbow=20, lean=5, loose=1.35, abd=6, toeout=3, head=4)).get(style, dict(stride=.88, swing=18, elbow=16, lean=2, loose=1., abd=6))
-    stand = dict(ethan=dict(legl=(-1, 5, 9, 2, 0, 0), legr=(1, 5, 9, 2, 0, 0), arml=(-1, 6, 0, 17, 10, 0), armr=(-2, 6, 0, 15, 10, 0), cx=-2, curl=28),
+    stand = dict(ethan=dict(legl=(-1, 5, 9, 2, 0, 0), legr=(1, 5, 9, 2, 0, 0), arml=(-1, 6, 0, 17, 10, 0), armr=(-2, 6, 0, 15, 10, 0), cx=-2, curl=32),
                  noah=dict(legl=(3, 4, 12, 9, 3, 0), legr=(-3, 3, 4, 1, 1, 0), hz=-3, sz=3, cx=5, sx=2, nx=6, dx=-8, arml=(4, 5, 0, 20, 12, 0), armr=(8, 8, 10, 34, 20, 0), curl=30)).get(style,
                  dict(legl=(1, 3, 7, 3, 0, 0), legr=(-1, 3, 7, 2, 0, 0), arml=(2, 4, 0, 18, 8, 0), armr=(4, 4, 0, 22, 8, 0), curl=26))
     S = lambda **k: {**stand, **k}
     c = {}
-    c["idle"] = (8., True, lambda t: add(add(stand, breathe(t)), sway(t, 8., 1 if e else 1.6)))
-    c["walk"] = (1.06 if e else .98, True, lambda t: walk(t / (1.06 if e else .98), gait))
-    c["run"] = (.68 if e else .62, True, lambda t: run(t / (.68 if e else .62), dict(stride=.95 if e else 1.05, swing=.85 if e else 1.1)))
+    def moving(take, **how): return recorded(*take, **how)
+    for k, m in zip(("walk", "run", "sprint"), (*MOVES[who], dict(take=("35_17", .65, .85), half=True, air=True, arms=5, curl=44))[:3 if e or n else 2]):
+        c[k] = moving(**m)
+    for k, fl in (("turn_l", False), ("turn_r", True)):
+        c[k] = recorded("69_16", 222, 372, kind="turning", flip=fl, arms=4)
+    c["idle"] = STAND[who]()
 
-    # talking, hands kept low and real
-    a = S(arml=(18, 6, 12, 62, 30, 0), armr=(10, 8, 0, 30, 10, 0), cx=2)
-    b = S(arml=(26, 10, 20, 74, 60, 10), armr=(22, 8, 14, 66, 50, 0), cx=4, dy=5)
-    d = S(arml=(8, 7, 0, 30, 10, 0), armr=(28, 10, 18, 78, 60, 8), cx=3, dy=-5, dz=3)
-    ht = keys([(0, S()), (.7, a), (1.5, b), (2.3, a), (3.2, d), (4.1, S(armr=(16, 7, 8, 54, 30, 0))), (5., S())])
-    c["talk"] = (5., True, lambda t: add(ht(t), breathe(t, 2.5)))
+    c["talk"] = recorded("18_08", 7, 14, 284, 2086, kind="standing", arms=4, flip=n)
     c["radio"] = (4., True, lambda t: add(S(armr=(34, 16, 34, 138, 40, 0), curlr=(20, 16, 20, 62, 66), dz=-6, dy=-8, dx=5), breathe(t)))
 
     steer = lambda t: dict(ground=False, oy=-.43, hx=-8, legl=(82, 7, 4, 68, 4, 0), legr=(80, 5, 2, 60, 6, 0), cx=4, sx=3, dx=2,

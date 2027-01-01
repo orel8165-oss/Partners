@@ -99,7 +99,35 @@ MAP_CENTRAL,צומת המרכז,Central Exchange,,The crossing where Ethan direc
 MAP_BRIDGE,גשר החסד,Mercy Bridge,,Map and marker
 MAP_GOAL,היעד שלך,Your goal,,Map key
 MAP_NOAH,"נואה, בחדר הבקרה שמתחת לצומת","Noah, in the signal vault under the crossing",,Map key
-MAP_CLOSE,נוגעים בכל מקום כדי לחזור למשחק,Tap anywhere to go back to the game,,Under the big map
 MAP_METRES,{n} מ׳,{n} m,,Distance to the goal
 HINT_MAP,נוגעים במפה כדי לפתוח אותה,Tap the map to open it,,Touch
 HINT_KEY_MAP,לחיצה על {key} פותחת את המפה,Press {key} to open the map,,Keyboard or controller
+MAP_CLOSE,"גוררים כדי לזוז, צובטים כדי להגדיל","Drag to move, pinch to zoom",,Under the big map
+MAP_PICK,נוגעים במקום כלשהו כדי לקבוע יעד,Tap anywhere to set a destination,,Under the big map in free roam
+MAP_PICKED,היעד שבחרת,Your destination,,Marker in free roam
+MAP_CAR,הרכב שלך,Your car,,Map key
+MAP_PLACE,מקום מיוחד,Landmark,,Map key
+UI_ROAM,שיטוט חופשי בעיר,Explore the city,,Title menu
+ROAM_FOUND,מקומות שגילית: {n} מתוך {total},Places found: {n} of {total},,Free roam goal
+ROAM_ARRIVED,הגעת ליעד,You have arrived,,Free roam
+HINT_ROAM,העיר פתוחה. הרכב מחכה ליד המדרכה,The city is open. The car is waiting by the kerb,,Touch
+HINT_KEY_ROAM,העיר פתוחה. E כדי להיכנס לרכב ולצאת ממנו,The city is open. Press E to get in and out of the car,,Keyboard
+DIST_WEST,ווסטסייד,Westside,,District on the map
+DIST_DOWN,מרכז העיר,Downtown,,District on the map
+DIST_NEON,רובע הניאון,Neon District,,District on the map
+DIST_DOCKS,הרציפים,The Docks,,District on the map
+AVE_ESPLANADE,הטיילת,Esplanade,,Street name
+AVE_ALDER,רחוב אלדר,Alder Street,,Street name
+AVE_MERCY,שדרת החסד,Mercy Avenue,,Street name
+AVE_LANTERN,שדרת הפנסים,Lantern Row,,Street name
+AVE_TANNERY,רחוב הבורסקאים,Tannery Street,,Street name
+ST_DOCKS,דרך הרציפים,Docks Road,,Street name
+PLACE_EXCHANGE,תחנת המרכז,Central Exchange,,Landmark
+PLACE_PARK,פארק המזרקה,Fountain Park,,Landmark
+PLACE_TOWER,מגדל ואנטג',VANTAGE Tower,,Landmark
+PLACE_WHEEL,הגלגל הענק,The Big Wheel,,Landmark
+PLACE_PLANET,הפלנטריום,The Planetarium,,Landmark
+PLACE_LANTERNS,שדרת הפנסים,Lantern Row,,Landmark
+PLACE_CRANES,המנופים,The Cranes,,Landmark
+PLACE_PIER,"רציף 9, האנדרטה",Pier 9 Memorial,,Landmark
+PLACE_LIGHT,המגדלור,The Lighthouse,,Landmark

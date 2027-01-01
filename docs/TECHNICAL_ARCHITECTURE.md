@@ -11,7 +11,10 @@ Godot 4.8, Mobile renderer on both phone and laptop. The game is in `game/`. `ma
 | People | `actors/actor.gd`, `gaze.gd` | Walking, clips, head and eye aim, blinking, lips |
 | Car | `actors/car.gd` | Steering with a grip limit and weight shift. It moves on the ground plane, so it cannot roll over |
 | Camera | `actors/rig.gd` | Follows, or holds a shot. A sphere test keeps it out of walls |
-| City | `world/city.gd`, `traffic.gd`, `signals.gd` | Street, sky, weather, rain, road mirror, traffic |
+| City | `world/city.gd`, `signals.gd` | The whole grid, sky, weather, rain, road mirror, train, big wheel |
+| Traffic | `world/traffic.gd`, `cruise.gd` | `traffic.gd` runs the mission's cars on and around Mercy Avenue. `cruise.gd` runs everyday cars on all other streets, takes over mission cars that leave, and finds the way for the map |
+| Free roam | `mission/roam.gd` | The city without a mission: a car, landmarks to find, a destination picked on the map |
+| Map | `ui/map.gd`, `assets/city/map.png` | The picture is drawn from the real buildings by `tools/city/picture.py`. Names, people and the route are drawn live |
 | Vault | `world/vault.gd` | Noah's interior. Only the place on screen is drawn |
 | Screen | `ui/hud.gd`, `ui/menu.gd` | Mirrors itself in Hebrew. Sticks, pedals and the junction map stay the same way round |
 | Shared | `core/` | Settings, save, sound, controls |
@@ -32,13 +35,16 @@ Edit `data/loc/*.csv`, then run `python3 tools/sync_loc.py`. Lips come from the 
 - The road mirror draws at 30 to 60% size, without ground or small detail. The low setting has none.
 - Sun shadows fade out before full night, which saves a whole pass.
 
-Measured in the Mobile renderer, medium setting: 90,000 to 360,000 triangles and 25 to 145 draw calls a frame in the scenes checked. The speed test ran 1.2 to 1.5 million at 60 fps on the phone, but without animated people or a mirror. **Frame rate in this game has not been measured on a device.**
+- Cars come and go only where the camera cannot see them, within 260 metres. The mission keeps its own streets to itself.
+- Blocks hide what is behind them, so only the near streets are drawn. The open map stops the 3D picture.
+
+Measured in the Mobile renderer, medium setting: 40,000 to 610,000 triangles and 15 to 390 draw calls a frame in the scenes checked. The heaviest is the crowded crossing in the mission. The speed test ran 1.2 to 1.5 million at 60 fps on the phone, but without animated people or a mirror. **Frame rate in this game has not been measured on a device.**
 
 ## Rebuilding assets
 
 | Assets | Command |
 |---|---|
-| Street, textures, light maps | `python3 tools/city/textures.py`, then `tools/city/build.py` and `tools/city/vault.py` |
+| Street, textures, light maps | `python3 tools/city/textures.py`, then `tools/city/city.py` (streets, collision, lights, layout and the map picture, about 15 seconds) and `tools/city/vault.py`. `build.py` only holds the shared parts |
 | Vehicles | `GLTFPACK=<gltfpack> MESHOPT_LIB=<libmeshopt.so> python3 tools/vehicles/build.py`. The needed packages are listed at the top of the file |
 | People | `python3 tools/characters/build.py`, with `MH_DATA` pointing at the MakeHuman data, `GLTFPACK` at gltfpack and `CMU_DATA` at a folder with the recordings named in `clips.py` (`<take>.bvh`, from `data/<subject>/` in github.com/una-dinosauria/cmu-mocap) |
 | Sounds and music | `python3 tools/audio/build.py` |
@@ -50,6 +56,9 @@ Run from `game/`:
 
 - `godot --headless res://dev/bot.tscn -- --test=full --seed=1 --speed=8`. Other tests: `switch`, `save`, `retry`.
 - `godot --headless res://dev/touch.tscn` sends real finger and key events to the screen controls.
+- `godot --headless --fixed-fps 60 res://dev/traffic_test.tscn -- --test=cross`, also `stand`, `jump` and `flow`.
+- `godot --headless --fixed-fps 60 res://dev/roam_test.tscn` plays free roam. `--walk=1` walks to every landmark.
+- `res://dev/tour.tscn -- --views=all --w=1 --out=/tmp/t` takes a picture of every district.
 - `godot --rendering-method mobile res://dev/shoot.tscn -- --steps=run@4 --out=/tmp/s` takes pictures of any step. Pass the rendering method, because giving only a driver silently picks the desktop renderer.
 
 ## Where assets come from

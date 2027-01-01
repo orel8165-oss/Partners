@@ -16,6 +16,10 @@ and neon inland, hills behind. The map shows layout and is not to scale.
 | **Skyline Hills** | Distance. Cypress, pale walls, quiet roads, a view of everything. | Aster Clinic, the overlook, panoramic road | 2.4, 5.3, 5.4 |
 | **Outside the city** | Nothing at all, for miles. Used for story missions only. | Salt flats, Greywater Station | 4.1, 4.7, 4.8 |
 
+## What is built
+
+Five avenues (Esplanade, Alder Street, Mercy Avenue, Lantern Row, Tannery Street) and eight streets, about 750 by 1,000 metres. Westside has the beach, the pier with the big wheel and the planetarium. Downtown has Central Exchange, Fountain Park and VANTAGE Tower. The Neon District fills the two eastern columns. The Docks have the cranes, a ship, the Pier 9 memorial and the lighthouse. Mercy Bridge closes the north. Skyline Hills are only a distant shape so far, and the only interior is the signal vault.
+
 ## Getting around
 
 - **Halo Line.** Elevated ring through Westside, Downtown, the Neon District and the Docks. Fast travel, a chase route and a clue. Its three-note chime should be heard from every district.

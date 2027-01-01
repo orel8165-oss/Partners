@@ -9,6 +9,19 @@ var mats: Array = []
 
 
 func _ready() -> void:
+	var list: Array = []
+	for i in Z.size():
+		for dir: float in [-1.0, 1.0]:
+			list.append([i, Transform3D(Basis(Vector3.UP, 0.0 if dir < 0.0 else PI), City.at(-dir * 7.6, Z[i] + dir * 8.4, 0.15))])
+	var by := build(self, list)
+	for i in Z.size():
+		mats.append(by[i])
+	show_state()
+
+
+## Puts up masts. Each entry is a junction and a place: the mast stands on the far corner and faces the traffic coming towards it.
+## Returns the material of the lights of each junction.
+static func build(to: Node3D, list: Array) -> Dictionary:
 	var pole := ArrayMesh.new()
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -26,7 +39,7 @@ func _ready() -> void:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = pole
-	mm.instance_count = Z.size() * 2
+	mm.instance_count = list.size()
 	var lens := ArrayMesh.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for x: float in [-5.4, -2.2]:
@@ -34,28 +47,27 @@ func _ready() -> void:
 		q.size = Vector2(0.44, 1.14)
 		st.append_from(q, 0, Transform3D(Basis(), Vector3(x, 5.35, 0.145)))
 	st.commit(lens)
-	for i in Z.size():
-		var mat := ShaderMaterial.new()
-		mat.shader = preload("res://shaders/signal.gdshader")
-		mats.append(mat)
-		for s in 2:
-			# the mast stands on the far corner and faces the traffic coming towards it
-			var dir := -1.0 if s == 0 else 1.0
-			var t := Transform3D(Basis(Vector3.UP, 0.0 if s == 0 else PI), City.at(-dir * 7.6, Z[i] + dir * 8.4, 0.15))
-			mm.set_instance_transform(i * 2 + s, t)
-			var l := MeshInstance3D.new()
-			l.mesh = lens
-			l.material_override = mat
-			l.transform = t
-			l.layers = City.LAYER_STATIC
-			l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			l.visibility_range_end = 260.0
-			add_child(l)
+	var out := {}
+	for i in list.size():
+		var key: Variant = list[i][0]
+		if not out.has(key):
+			var mat := ShaderMaterial.new()
+			mat.shader = preload("res://shaders/signal.gdshader")
+			out[key] = mat
+		mm.set_instance_transform(i, list[i][1])
+		var l := MeshInstance3D.new()
+		l.mesh = lens
+		l.material_override = out[key]
+		l.transform = list[i][1]
+		l.layers = City.LAYER_STATIC
+		l.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		l.visibility_range_end = 260.0
+		to.add_child(l)
 	var mi := MultiMeshInstance3D.new()
 	mi.multimesh = mm
 	mi.layers = City.LAYER_STATIC
-	add_child(mi)
-	show_state()
+	to.add_child(mi)
+	return out
 
 
 func put(i: int, s: int) -> void:

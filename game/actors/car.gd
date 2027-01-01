@@ -38,7 +38,7 @@ static func make(k: String, paint: Color) -> Car:
 	c.motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
 	c.wall_min_slide_angle = 0.0
 	c.collision_layer = 4
-	c.collision_mask = 1 | 4
+	c.collision_mask = 1 | 4 | City.LAYER_POSTS
 	for x: float in ([-0.7, 0.7] if k == "responder" else []):
 		var l := SpotLight3D.new()
 		l.position = Vector3(x, 0.85, SIZE[k][2] * 0.5)

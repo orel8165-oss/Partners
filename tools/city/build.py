@@ -1,4 +1,5 @@
-"""Builds Mercy Avenue, Central Exchange and Mercy Bridge as GLB blocks for Godot. Run: python3 build.py
+"""Builds Mercy Avenue, Central Exchange and Mercy Bridge, and holds the parts kit for the whole city.
+city.py adds the other streets and writes everything. Run: python3 city.py
 Units are metres. The avenue runs towards -Z. Everything is seeded, so the same city comes out each time."""
 import json, os, sys
 import numpy as np
@@ -16,6 +17,11 @@ def bend(z):
     return 16 * np.sin(t * 2 * np.pi) * np.sin(t * np.pi) ** .5 if np.ndim(t) else float(16 * np.sin(t * 2 * np.pi) * np.sin(t * np.pi) ** .5)
 
 
+def hold(x):
+    """How much of the bend a point shares. Mercy bends, the other avenues are straight, and the streets between make up the difference."""
+    return np.clip((140 - np.abs(x)) / 100, 0, 1)
+
+
 def rise(z):
     t = np.clip((np.asarray(z) - BRIDGE[0]) / (BRIDGE[1] - BRIDGE[0]), 0, 1)
     return 3.2 * np.sin(t * np.pi)
@@ -26,6 +32,7 @@ def lin(h, k=1.):
     return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4) * k
 
 
+BUILT = []  # every building, for the map and for hiding what is behind it: x0, x1, z0, z1, height, colour, kind
 SPILL = []  # every light source: position, colour, strength, facing (None shines all round)
 
 
@@ -38,11 +45,11 @@ class Mesh:
     def __init__(self):
         self.q = {}
 
-    def quad(self, m, P, uv=((0, 0), (1, 0), (1, 1), (0, 1)), col=(1, 1, 1), ao=(1, 1, 1, 1)):
+    def quad(self, m, P, uv=((0, 0), (1, 0), (1, 1), (0, 1)), col=(1, 1, 1), ao=(1, 1, 1, 1), kind=0):
         P = np.asarray(P, float)
         n = np.cross(P[1] - P[0], P[2] - P[0]); l = np.linalg.norm(n)
         if l < 1e-9: return
-        self.q.setdefault(m, []).append((P, n / l, np.asarray(uv, float), np.concatenate([np.tile(np.asarray(col, float)[:3], (4, 1)), np.asarray(ao, float).reshape(4, 1)], 1)))
+        self.q.setdefault(m, []).append((P, n / l, np.asarray(uv, float), np.concatenate([np.tile(np.asarray(col, float)[:3], (4, 1)), np.asarray(ao, float).reshape(4, 1)], 1), kind))
 
     def box(self, m, a, b, col=(1, 1, 1), skip="", f=None, ao=None):
         """Axis box from a to b. f maps points, so a wall can face any way."""
@@ -76,10 +83,10 @@ class Mesh:
             P = np.concatenate([q[0] for q in L]); N = np.repeat(np.array([q[1] for q in L]), 4, 0)
             U = np.concatenate([q[2] for q in L]); C = np.concatenate([q[3] for q in L])
             if curve:
-                P = P.copy(); z = P[:, 2].copy(); P[:, 0] += bend(z); P[:, 1] += rise(z)
+                P = P.copy(); z = P[:, 2].copy(); P[:, 1] += rise(z) * (np.abs(P[:, 0]) < 14); P[:, 0] += bend(z) * hold(P[:, 0])
             i = np.arange(len(L))[:, None] * 4
             T = np.concatenate([i + [0, 1, 2], i + [0, 2, 3]])
-            out[m] = (P, N, U, C, T)
+            out[m] = (P, N, U, C, T) + ((np.repeat(np.array([q[4] for q in L], float), 4)[:, None] * [1, 0],) if m == "front" else ())
         return out
 
 
@@ -87,9 +94,11 @@ def save(name, meshes):
     g = Glb(); mats = {}; nodes = []; tris = 0
     for n, me in meshes.items():
         ps = []
-        for m, (P, N, U, C, T) in me.prims().items():
+        for m, (P, N, U, C, T, *K) in me.prims().items():
             if m not in mats: mats[m] = g.material(m)
-            p = g.prim(P, N, U, T, mats[m]); p["attributes"]["COLOR_0"] = g.acc(C.astype("<f4"), "VEC4", 34962); ps.append(p); tris += len(T)
+            p = g.prim(P, N, U, T, mats[m]); p["attributes"]["COLOR_0"] = g.acc(C.astype("<f4"), "VEC4", 34962)
+            if K: p["attributes"]["TEXCOORD_1"] = g.acc(K[0].astype("<f4"), "VEC2", 34962)
+            ps.append(p); tris += len(T)
         if ps:
             g.j["meshes"].append(dict(name=n, primitives=ps)); nodes.append(g.node(name=n, mesh=len(g.j["meshes"]) - 1))
     g.j["scenes"][0]["nodes"] = nodes
@@ -345,6 +354,22 @@ def furniture(sh, dt, x, z, side):
         for i in range(4): dt.cyl("metal", np.array([x, .15, z - 1.5 + i]), .07, .07, .85, 8, c); dt.cyl("glow", np.array([x, .86, z - 1.5 + i]), .072, .072, .05, 8, lin("#ffc078") * .35, cap=False)
 
 
+AVENUE = 160.  # the next avenue on both sides of Mercy
+
+
+def street(g, x0, x1, c, xa, xb, sides=(-1, 1)):
+    """A street from x0 to x1 at z = c, between the avenues xa and xb. uv counts metres from the nearest avenue, for the paint."""
+    x0, x1 = sorted((x0, x1)); mid = (xa + xb) / 2
+    q = sorted(set([round(v, 3) for v in np.linspace(x0, mid, 9)] + [round(v, 3) for v in np.linspace(mid, x1, 9)]))
+    for a, b in zip(q, q[1:]):
+        ua, ub = (a - xa, b - xa) if b <= mid + .01 else (xb - a, xb - b)
+        g.quad("road", [(a, 0, c + CROSS), (b, 0, c + CROSS), (b, 0, c - CROSS), (a, 0, c - CROSS)], uv=((-CROSS, ua), (-CROSS, ub), (CROSS, ub), (CROSS, ua)), col=(1, 0, 0))
+        for t in sides:
+            zz = sorted((c + t * CROSS, c + t * (CFRONT + .6)))[::-1]
+            g.quad("walk", [(a, .15, zz[0]), (b, .15, zz[0]), (b, .15, zz[1]), (a, .15, zz[1])], uv=((a, zz[0]), (b, zz[0]), (b, zz[1]), (a, zz[1])))
+            P = [(a, 0, c + t * CROSS), (b, 0, c + t * CROSS), (b, .15, c + t * CROSS), (a, .15, c + t * CROSS)]; g.quad("curb", P if t < 0 else P[::-1], col=lin("#8b8780"), ao=(.6, .6, 1, 1))
+
+
 def ground_block(g, z0, z1):
     n = max(1, int(round((z0 - z1) / 5)))
     zs = np.linspace(z0, z1, n + 1); J = np.array(JUNCTIONS)
@@ -362,22 +387,16 @@ def ground_block(g, z0, z1):
                 P = [(s * ROAD, .151, i), (s * ROAD, .151, j), (s * (ROAD + .22), .151, j), (s * (ROAD + .22), .151, i)]; g.quad("curb", P if s > 0 else P[::-1], col=lin("#a39e95"))
     cur = z0
     for c in [c for c in JUNCTIONS if z1 < c < z0]:
-        walks(cur, c + CROSS); cur = c - CROSS; E = 112 if c == 0 else 76
-        for s in (-1, 1):
-            q = np.linspace(ROAD, E, 15)
-            for a, b in zip(q, q[1:]):
-                x0, x1 = sorted((s * a, s * b))
-                g.quad("road", [(x0, 0, c + CROSS), (x1, 0, c + CROSS), (x1, 0, c - CROSS), (x0, 0, c - CROSS)], uv=((-CROSS, x0), (-CROSS, x1), (CROSS, x1), (CROSS, x0)), col=(1, 0, 0))
-                for t in (-1, 1):
-                    zz = sorted((c + t * CROSS, c + t * (CFRONT + .6)))[::-1]
-                    g.quad("walk", [(x0, .15, zz[0]), (x1, .15, zz[0]), (x1, .15, zz[1]), (x0, .15, zz[1])], uv=((x0, zz[0]), (x1, zz[0]), (x1, zz[1]), (x0, zz[1])))
-                    P = [(x0, 0, c + t * CROSS), (x1, 0, c + t * CROSS), (x1, .15, c + t * CROSS), (x0, .15, c + t * CROSS)]; g.quad("curb", P if t < 0 else P[::-1], col=lin("#8b8780"), ao=(.6, .6, 1, 1))
+        walks(cur, c + CROSS); cur = c - CROSS
+        for s in (-1, 1): street(g, s * ROAD, s * (AVENUE - ROAD), c, 0 if s > 0 else -AVENUE, AVENUE if s > 0 else 0)
     walks(cur, z1)
 
 
 def block(i, z0, z1, side, sh, dt, lights):
     """Fills one side of the avenue between two cross streets with buildings."""
-    L = z0 - z1; x = side * FRONT; z = z0; first = True
+    global R
+    R = np.random.default_rng([1030, i, side + 1])
+    L = z0 - z1; x = side * FRONT; z = z0
     lots = []
     while L > .1:
         w = min(L, R.uniform(15, 25)); w = L if L - w < 13 else w
@@ -399,12 +418,13 @@ def block(i, z0, z1, side, sh, dt, lights):
         else: top = fn(F, w, H, st, True, next_sign)
         x0, x1 = sorted((x, x + side * D)); corner0, corner1 = n == 0, n == len(lots) - 1
         sides = "X" if side < 0 else "x"
-        if corner0 and i > 0:
+        if corner0:
             f2 = Facade(sh, dt, (x0, 0, za) if 1 else 0, (1, 0, 0), (0, 0, 1)); fn(f2, D, H, st, True, next_sign) if not (i == 1 and side < 0) else stone_building(f2, D, 24, dict(STYLES[0]), True, None)
         else: sides += "z"
         if corner1 and i < len(JUNCTIONS):
             f2 = Facade(sh, dt, (x1, 0, zb), (-1, 0, 0), (0, 0, -1)); fn(f2, D, H, st, True, next_sign)
         else: sides += "Z"
+        BUILT.append((x0, x1, zb, za, top, st["col"], "civic" if i == 1 and side < 0 and n == 0 else "downtown"))
         rt = top if not (i == 1 and side < 0 and n == 0) else 24.
         far_walls(sh, x0 + .02, x1 - .02, zb + .02, za - .02, rt - .9, st["col"], sides)
         # rooftop things
@@ -428,23 +448,6 @@ def block(i, z0, z1, side, sh, dt, lights):
             elif n % 3 == 1: tree(sh, dt, side * 8.1, zz)
             elif R.random() < .8: furniture(sh, dt, side * 8.0, zz, side)
         zz -= 7.4; n += 1
-    # ends of the cross streets
-    if i < len(JUNCTIONS):
-        c = z1 - CFRONT; E = 112 if i == 0 else 76
-        for t in (1, -1):
-            q = FRONT + 20.5
-            while q < E - 4:
-                w = min(E - q, R.uniform(16, 24)); h = R.uniform(16, 40); st = STYLES[int(R.integers(0, len(STYLES)))]
-                a, b = sorted((side * q, side * (q + w))); za = c + t * CFRONT; lo, hi = sorted((za, za + t * 15))
-                if t > 0: F = Facade(sh, dt, (b, 0, za), (-1, 0, 0), (0, 0, -1))
-                else: F = Facade(sh, dt, (a, 0, za), (1, 0, 0), (0, 0, 1))
-                if i <= 1: top = (glass_building if st["kind"] == "glass" else stone_building)(F, w, max(h, 20), st, True, next_sign) - .9
-                else: top = h; F.s.quad("far", F.f([(0, 0, 0), (w, 0, 0), (w, h, 0), (0, h, 0)]), uv=((0, 0), (w, 0), (w, h), (0, h)), col=st["col"], ao=(R.random(),) * 4)
-                far_walls(sh, a + .02, b - .02, lo + .02, hi - .02, top, st["col"], "xXzZ".replace("Z" if t > 0 else "z", "")); q += w
-            for zz in (FRONT + 14, FRONT + 34, FRONT + 54):
-                if zz < E - 6 and i <= 1: lamp(sh, dt, side * zz, c + t * (CROSS + .8), 0.0001, lights) if t > 0 else None
-        h = R.uniform(30, 55); st = STYLES[int(R.integers(0, 4))]; a, b = sorted((side * E, side * (E + 16)))
-        sh.quad("far", [(a, 0, c - 14), (a, 0, c + 14), (a, h, c + 14), (a, h, c - 14)] if side > 0 else [(b, 0, c + 14), (b, 0, c - 14), (b, h, c - 14), (b, h, c + 14)], uv=((0, 0), (28, 0), (28, h), (0, h)), col=st["col"], ao=(R.random(),) * 4)
 
 
 def viaduct(sh, dt):
@@ -484,20 +487,7 @@ def bridge(sh, dt, g, lights):
         for s in (-1, 1): lamp(sh, dt, s * 9.0, zz, s, lights)
 
 
-def skyline(sh):
-    """Towers behind the street, and the far bank."""
-    for k in range(70):
-        s = -1 if k % 2 else 1; z = R.uniform(-700, 70); x = s * R.uniform(48, 150); w, d, h = R.uniform(14, 30), R.uniform(14, 30), R.uniform(35, 120) * (1.3 if abs(x) < 90 else 1)
-        if any(abs(z - c) < 12 + d / 2 for c in JUNCTIONS) and abs(x) < 118 + w: continue
-        col = STYLES[int(R.integers(0, len(STYLES)))]["col"]; far_walls(sh, x - w / 2, x + w / 2, z - d / 2, z + d / 2, h, col, "xXzZ")
-        if R.random() < .3: sh.box("glow", (x - .15, h + 8, z - .15), (x + .15, h + 8.3, z + .15), lin("#ff3a30") * 2, ""); sh.cyl("metal", np.array([x, h, z]), .2, .06, 8, 5, METAL_DARK, cap=False)
-    for k in range(46):
-        x = R.uniform(-330, 330); z = R.uniform(-1060, -960); w, h = R.uniform(18, 40), R.uniform(18, 110); far_walls(sh, x - w / 2, x + w / 2, z - 12, z + 12, h, STYLES[k % len(STYLES)]["col"], "xXz")
-    for s in (-1, 1): sh.quad("far", [(s * 12, 0, 84), (s * 46, 0, 84), (s * 46, 30, 84), (s * 12, 30, 84)][::-s], uv=((0, 0), (34, 0), (34, 30), (0, 30)), col=lin("#8a7a68"), ao=(.3,) * 4)
-    sh.quad("far", [(40, 0, 92), (-40, 0, 92), (-40, 44, 92), (40, 44, 92)], uv=((0, 0), (80, 0), (80, 44), (0, 44)), col=lin("#7d7468"), ao=(.7,) * 4)
-
-
-X0, X1, Z0, Z1, PX = -120., 120., 100., -900., 2.
+X0, X1, Z0, Z1, PX = -440., 360., 220., -900., 2.
 
 
 def lightmap():
@@ -505,7 +495,7 @@ def lightmap():
     from PIL import Image
     w, h = int((X1 - X0) * PX), int((Z0 - Z1) * PX); G = np.zeros((h, w, 3)); V = np.zeros((h, w, 3))
     for p, c, n in SPILL:
-        q = p + [bend(p[2]), float(rise(p[2])) , 0]; r = 17
+        q = p + [bend(p[2]) * hold(p[0]), float(rise(p[2])) if abs(p[0]) < 14 else 0., 0]; r = 17
         i, j = int((q[0] - X0) * PX), int((Z0 - q[2]) * PX); k = int(r * PX)
         a, b, e, f = max(i - k, 0), min(i + k, w), max(j - k, 0), min(j + k, h)
         if b <= a or f <= e: continue
@@ -520,67 +510,3 @@ def lightmap():
         Image.fromarray((np.sqrt(np.clip(M / 4., 0, 1)) * 255).astype("u1")).save(OUT + n)
         open(OUT + n + ".import", "w").write((IMPORT % (n, 0)).replace("compress/mode=2", "compress/mode=0").replace("mipmaps/generate=true", "mipmaps/generate=false"))
     print("lightmap", w, h, "sources", len(SPILL), "peak", G.max(), V.max())
-
-
-def collision():
-    """Simple shapes to walk and drive on. Kerbs are ramps so nobody trips on them."""
-    m = Mesh(); J = JUNCTIONS
-    def floor(x0, x1, z0, z1, y0=0., y1=0.): m.quad("c", [(x0, y0, z0), (x1, y1, z0), (x1, y1, z1), (x0, y0, z1)])
-    def walk(a, b, z0, z1):
-        for s in (-1, 1):
-            n = max(1, int(abs(z1 - z0) / 5)); q = np.linspace(z0, z1, n + 1)
-            for u, v in zip(q, q[1:]):
-                if s > 0: floor(a - .35, a + .1, u, v, 0, .15); floor(a + .1, b, u, v, .15, .15)
-                else: floor(-a - .1, -a + .35, u, v, .15, 0); floor(-b, -a - .1, u, v, .15, .15)
-    def wall(P, Q, h=12): m.quad("c", [(P[0], -1, P[1]), (Q[0], -1, Q[1]), (Q[0], h, Q[1]), (P[0], h, P[1])]); m.quad("c", [(Q[0], -1, Q[1]), (P[0], -1, P[1]), (P[0], h, P[1]), (Q[0], h, Q[1])])
-    q = np.linspace(88, -900, 200)
-    for a, b in zip(q, q[1:]): floor(-ROAD, ROAD, a, b)
-    e = [88.] + [v for c in J for v in (c + CROSS, c - CROSS)] + [-900.]
-    for a, b in zip(e[::2], e[1::2]): walk(ROAD, FRONT if b > -860 else 9.5, a, b)
-    for c in J:
-        E = 110 if c == 0 else 74
-        for s in (-1, 1):
-            x0, x1 = sorted((s * ROAD, s * E)); floor(x0, x1, c + CROSS, c - CROSS)
-            for t in (-1, 1):
-                z0, z1 = sorted((c + t * CROSS, c + t * CFRONT))[::-1]; a = s * (ROAD + .1); x0, x1 = sorted((a, s * E)); floor(x0, x1, z0, z1, .15, .15)
-                P = [(x0, .15, c + t * (CROSS + .1)), (x1, .15, c + t * (CROSS + .1)), (x1, 0, c + t * (CROSS - .35)), (x0, 0, c + t * (CROSS - .35))]; m.quad("c", P if t < 0 else P[::-1])
-                wall((s * FRONT, c + t * CFRONT), (s * E, c + t * CFRONT))
-            wall((s * E, c + 12), (s * E, c - 12))
-    f = [88.] + [v for c in J for v in (c + CFRONT, c - CFRONT)] + [BRIDGE[0]]
-    for a, b in zip(f[::2], f[1::2]):
-        n = max(1, int((a - b) / 5)); q = np.linspace(a, b, n + 1)
-        for u, v in zip(q, q[1:]):
-            for s in (-1, 1): wall((s * FRONT, u), (s * FRONT, v))
-    q = np.linspace(BRIDGE[0], -890, 36)
-    for u, v in zip(q, q[1:]):
-        for s in (-1, 1): wall((s * 9.5, u), (s * 9.5, v), 2)
-    for z in (80, -885): wall((-14, z), (14, z))
-    for s in (-1, 1): wall((s * 9.4, BRIDGE[0]), (s * 12, BRIDGE[0]), 2)
-    for s in (-1, 1): m.cyl("c", np.array([s * 9.6, 0, -61.5]), .85, .85, 3, 10)
-    save("collision", dict(collision=m))
-
-
-if __name__ == "__main__":
-    lights = []; total = 0
-    edges = [(88., 10.)] + [(a - CFRONT, b + CFRONT) for a, b in zip(JUNCTIONS, JUNCTIONS[1:])]
-    for i, (z0, z1) in enumerate(edges):
-        ms = dict(ground=Mesh())
-        ground_block(ms["ground"], z0 if i == 0 else z0, z1 - 2 * CFRONT)
-        for s in (-1, 1):
-            k = "L" if s < 0 else "R"; ms["shell" + k], ms["detail" + k] = Mesh(), Mesh(); block(i, z0, z1, s, ms["shell" + k], ms["detail" + k], lights)
-        if i == 1: viaduct(ms["shellL"], ms["detailL"])
-        t = save(f"block{i}", ms); total += t; print("block", i, t)
-    sh, dt, g = Mesh(), Mesh(), Mesh()
-    n = np.linspace(-700, BRIDGE[0], 4)
-    for a, b in zip(n, n[1:]):
-        for s in (-1, 1):
-            x0, x1 = sorted((0, s * ROAD)); g.quad("road", [(x0, 0, a), (x1, 0, a), (x1, 0, b), (x0, 0, b)], uv=((x0, a), (x1, a), (x1, b), (x0, b))); x0, x1 = sorted((s * ROAD, s * 30)); g.quad("walk", [(x0, .15, a), (x1, .15, a), (x1, .15, b), (x0, .15, b)], uv=((x0, a), (x1, a), (x1, b), (x0, b)))
-    sh.box("stone", (-60, -12, BRIDGE[0] - 1), (60, .14, -700), lin("#7c7f80"), "y")
-    bridge(sh, dt, g, lights)
-    sh.box("stone", (-60, -12, -900), (60, -.02, BRIDGE[1]), lin("#7c7f80")); g.quad("road", [(-ROAD, 0, BRIDGE[1]), (ROAD, 0, BRIDGE[1]), (ROAD, 0, -900), (-ROAD, 0, -900)], uv=((-ROAD, BRIDGE[1]), (ROAD, BRIDGE[1]), (ROAD, -900), (-ROAD, -900)), col=(.5, 0, 0))
-    t = save("bridge", dict(ground=g, shellL=sh, detailL=dt)); print("bridge", t); total += t
-    sk = Mesh(); skyline(sk); t = save("skyline", dict(shellL=sk)); print("skyline", t); total += t
-    L = [[round(x + bend(z), 2), round(y + float(rise(z)), 2), z] for x, y, z in lights]
-    json.dump(dict(lamps=L, junctions=JUNCTIONS, bend=[round(float(bend(z)), 3) for z in np.arange(0, -901, -5)]), open(OUT + "layout.json", "w"))
-    lightmap(); collision()
-    print("total", total, "lamps", len(L))

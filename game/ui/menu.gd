@@ -3,6 +3,7 @@ extends CanvasLayer
 ## Title screen, pause and settings. Containers mirror themselves in Hebrew.
 
 signal new_game
+signal free_roam
 signal resume_save
 signal resumed
 signal retry
@@ -15,6 +16,7 @@ var box: VBoxContainer
 var scroll: ScrollContainer
 var page := ""
 var from := "title"
+var roaming := false
 
 
 func _ready() -> void:
@@ -60,6 +62,7 @@ func open(p: String) -> void:
 			if Save.has():
 				_button("UI_CONTINUE", resume_save.emit)
 			_button("UI_NEW_GAME", new_game.emit)
+			_button("UI_ROAM", free_roam.emit)
 			_button("UI_SETTINGS", func() -> void: _settings("title"))
 			if not OS.has_feature("mobile"):
 				_button("UI_QUIT", get_tree().quit)
@@ -67,8 +70,9 @@ func open(p: String) -> void:
 			_text("UI_PAUSE", 48, 700)
 			_gap(8)
 			_button("UI_RESUME", resumed.emit)
-			_button("UI_RETRY", retry.emit)
-			_button("UI_RESTART_MISSION", restart.emit)
+			if not roaming:
+				_button("UI_RETRY", retry.emit)
+				_button("UI_RESTART_MISSION", restart.emit)
 			_button("UI_SETTINGS", func() -> void: _settings("pause"))
 			_button("UI_QUIT", to_title.emit)
 		"settings":

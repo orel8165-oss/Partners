@@ -53,4 +53,4 @@ After the traffic, map and run-over changes, five automatic play-throughs (full,
 
 ## Not in the slice
 
-Crowds, other districts, a second car to drive, and voices for the other characters. Traffic covers only the streets of this mission.
+Crowds, other districts, a second car to drive, and voices for the other characters. Everyday traffic now drives on the whole grid.

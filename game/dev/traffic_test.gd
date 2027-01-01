@@ -61,7 +61,11 @@ func _wait(s: float) -> void:
 
 
 func _hidden(p: Vector3) -> bool:
-	return p.z > 88.0 or absf(p.x) > Portals.end_x(0 if p.z > -50.0 else 1)
+	return g.cruise.unseen(p)
+
+
+func _all() -> Array:
+	return g.traffic.cars + g.cruise.cars
 
 
 func _physics_process(_d: float) -> void:
@@ -71,7 +75,7 @@ func _physics_process(_d: float) -> void:
 	cost += Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)
 	ticks += 1
 	var now := {}
-	for c in g.traffic.cars:
+	for c: Dictionary in _all():
 		var id: int = c.node.get_instance_id()
 		var p: Vector3 = c.node.position
 		now[id] = p
@@ -83,12 +87,14 @@ func _physics_process(_d: float) -> void:
 					print("  appeared at ", p)
 			else:
 				worst_jump = maxf(worst_jump, p.distance_to(seen[id]))
+				if p.distance_to(seen[id]) > 0.5:
+					print("  jumped from ", seen[id], " to ", p)
 	for id: int in seen:
 		if not now.has(id) and not _hidden(seen[id]):
 			popped += 1
 			print("  vanished at ", seen[id])
 	seen = now
-	var cars := g.traffic.cars
+	var cars := _all()
 	for i in cars.size():
 		for j in range(i + 1, cars.size()):
 			if (cars[i].speed > 0.3 or cars[j].speed > 0.3) and _over(cars[i], cars[j]):

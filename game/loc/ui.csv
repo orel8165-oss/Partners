@@ -61,6 +61,8 @@ ACT_RUN,ריצה,Run,,Touch button
 ACT_ENTER_CAR,להיכנס לרכב,Get in,,Touch button
 ACT_EXIT_CAR,לצאת מהרכב,Get out,,Touch button
 ACT_BRAKE,בלם,Brake,,Touch button
+ACT_SPRINT,ספרינט,Sprint,,Touch button for running fast
+ACT_SWITCH,החלפה,Switch,,Touch button for switching brother
 ACT_GAS,גז,Gas,,Touch button
 ACT_SIREN,סירנה,Siren,,Touch button
 ACT_STOP_CARS,לעצור,Stop,,Ethan halting traffic
@@ -69,7 +71,7 @@ HINT_MOVE,גוררים בצד שמאל כדי לזוז,Drag on the left side to 
 HINT_MOVE_LEFTY,גוררים בצד ימין כדי לזוז,Drag on the right side to move,,Left-handed layout
 HINT_LOOK,גוררים בצד ימין כדי להסתכל,Drag on the right side to look around,,
 HINT_LOOK_LEFTY,גוררים בצד שמאל כדי להסתכל,Drag on the left side to look around,,Left-handed layout
-HINT_SWITCH,נוגעים בתמונה של {name} כדי לעבור אליו,Tap {name}'s portrait to switch to him,,Fill with NAME_ETHAN or NAME_NOAH
+HINT_SWITCH,לוחצים על כפתור ההחלפה כדי לעבור אל {name},Tap the switch button to play as {name},,Fill with NAME_ETHAN or NAME_NOAH
 HINT_SENSE_ETHAN,מחזיקים את התמונה כדי לראות מה איתן שם לב אליו,Hold the portrait to see what Ethan notices,,
 HINT_SENSE_NOAH,מחזיקים את התמונה כדי לראות מערכות וכבלים,Hold the portrait to see systems and cables,,
 HINT_DIRECT,עוצרים נתיב אחד כדי לשחרר את השני,Stop one lane to free the other,,

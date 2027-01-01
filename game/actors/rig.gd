@@ -17,6 +17,11 @@ var shape := SphereShape3D.new()
 var shot := {}
 var drift := 0.0
 var free := true
+## The move between the brothers: 0 is the normal view, 1 is right behind the head and turned to the side.
+var near := 0.0
+var near_to := 0.0
+var near_speed := 1.0
+var near_turn := 0.0
 
 
 func _ready() -> void:
@@ -59,6 +64,23 @@ func bump(k: float) -> void:
 		shake = maxf(shake, k)
 
 
+func lean_in() -> void:
+	near_to = 1.0
+	near_speed = 3.6
+	near_turn = 0.0
+
+
+func hold_close() -> void:
+	near = 1.0
+	near_to = 1.0
+	near_turn = 1.15
+
+
+func pull_back() -> void:
+	near_to = 0.0
+	near_speed = 1.15
+
+
 func forward() -> Vector3:
 	return Vector3(sin(yaw), 0, cos(yaw))
 
@@ -74,6 +96,7 @@ func _process(delta: float) -> void:
 func _update(delta: float) -> void:
 	var turn := Controls.take_look(delta) if is_inside_tree() else Vector2.ZERO
 	shake = move_toward(shake, 0.0, delta * 1.4)
+	near = move_toward(near, near_to, delta * near_speed)
 	if not shot.is_empty():
 		drift += delta
 		var p: Vector3 = shot.pos.call() if shot.pos is Callable else shot.pos
@@ -108,7 +131,10 @@ func _update(delta: float) -> void:
 		var a := target as Actor
 		if a and a.wish.length() > 0.2 and idle_look < 0.0 and Controls.device != "keys":
 			yaw = lerp_angle(yaw, a.yaw, (1.0 - exp(-delta * 0.9)) * clampf(1.0 - a.wish.normalized().dot(-forward()), 0.0, 1.0))
-	var b := Basis.from_euler(Vector3(pitch, yaw + PI, 0))
+	var e := near * near * (3.0 - 2.0 * near)
+	d *= lerpf(1.0, 0.42, e)
+	fov *= lerpf(1.0, 0.8, e)
+	var b := Basis.from_euler(Vector3(pitch, yaw + PI + near_turn * e, 0))
 	var from := pivot
 	if side != 0.0:
 		from = pivot + b.x * side * _clear(pivot, b.x * side, 0.0)
@@ -116,7 +142,7 @@ func _update(delta: float) -> void:
 	var k := _clear(from, back)
 	cam.global_basis = b
 	cam.global_position = from + back * k
-	cam.fov = lerpf(cam.fov, fov, 1.0 - exp(-delta * 4.0))
+	cam.fov = lerpf(cam.fov, fov, 1.0 - exp(-delta * (4.0 if near <= 0.0 else 14.0)))
 	if shake > 0.0:
 		cam.h_offset = randf_range(-1, 1) * shake * 0.06
 		cam.v_offset = randf_range(-1, 1) * shake * 0.06

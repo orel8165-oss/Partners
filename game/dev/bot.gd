@@ -101,7 +101,7 @@ func _physics_process(delta: float) -> void:
 			cool = 0.3
 			tap("act")
 		return
-	if a.test == "switch" and cool < 0.0 and g.hud.can_switch and randf() < 0.25 and switches < 90:
+	if a.test == "switch" and cool < 0.0 and m.i >= m._ix("orders") and randf() < 0.25 and switches < 90:
 		_do_switch()
 		return
 	if a.test == "save" and cool < 0.0 and randf() < 0.02 and m.phase == "main" and reopened.get(step_id, 0) < 2:
@@ -183,6 +183,7 @@ func _to(who: Actor, p: Vector3, delta: float) -> void:
 	var f := g.rig.forward()
 	Controls.bot_move = Vector2(dir.dot(Vector3(-f.z, 0, f.x)), -dir.dot(f))
 	Controls.bot_run = d.length() > 3.0 and a.test != "listen"
+	Controls.bot_sprint = d.length() > 8.0 and a.test != "listen"
 
 
 func _direct(m: Mission) -> void:
@@ -212,13 +213,20 @@ func _direct(m: Mission) -> void:
 
 
 func _do_switch() -> void:
-	cool = 0.9
+	cool = 1.3
 	var m := g.mission
 	var from := g.active
 	states[from] = [g.person(from).global_position, m.objectives[from]]
-	tap("switch")
+	if g.hud.can_switch:
+		tap("switch")
+	else:
+		# a player is not offered this one: first see that it stays locked, then force it to prove the state survives
+		tap("switch")
+		if g.switching:
+			problems.append("switch was not locked in %s" % step_id)
+		g.switch_to(m.other(from))
 	switches += 1
-	await get_tree().create_timer(0.3, false).timeout
+	await get_tree().create_timer(0.8, false).timeout
 	if g.active == from:
 		problems.append("switch %d did nothing" % switches)
 	elif states.has(g.active) and m.step.type != "run":

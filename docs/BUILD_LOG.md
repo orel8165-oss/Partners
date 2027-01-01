@@ -67,6 +67,13 @@ Fixes after Orel played 0.2 on the phone.
 - **New cars and characters** from PR 5 and PR 6 are included, with the new fall clip. Each car carries its own far versions, because the ones Godot makes opened dark cracks along the body seams. The junction view draws about 530,000 triangles at 1900x886, well below the 1.2 to 1.5 million that held 60 fps in the phone speed test.
 - Not run on a phone or on Windows by us.
 
+## Lost Signal 0.4, in progress
+
+- The portrait shows the brother being played, with his name under it. Holding it still shows what he notices.
+- Switching has its own button at the bottom right. `hud.can_switch` is only true when the step needs the other brother, so the button stays hidden and Tab is ignored until then.
+- Sprint button: a tap keeps it on until the stick is let go, and holding it works too. On a keyboard, Shift sprints and plain movement jogs.
+- Switching plays a short move: the camera leans in, a sweep in the other brother's colour shows his face, and the camera pulls back from him. With reduced motion it is a plain fade.
+
 ## Godot link
 
 Run `node tools/setup_godot_mcp.mjs` and set `GODOT_PATH` to the Godot 4.8 program. **Undo:** delete `tools/vendor/` and the `godot` entry in `.mcp.json`.

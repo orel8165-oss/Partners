@@ -593,17 +593,29 @@ func switch_to(w: String) -> void:
 	hud.release_all()
 	Sfx.play("swap", 0.7)
 	stand_still()
-	hud.fade(1.0, 9.0)
-	await get_tree().create_timer(0.13, false).timeout
+	hud.show_board(false)
+	# the camera leans in on one brother, his colour sweeps over the screen with the other's face, and the camera pulls back from him
+	var calm: bool = Settings.values.reduced_motion
+	if calm:
+		hud.fade(1.0, 6.0)
+	else:
+		rig.lean_in()
+		hud.sweep(w)
+	await get_tree().create_timer(0.3, false).timeout
 	if not playing:
 		switching = false
+		hud.stop_sweep()
 		return
 	set_active(w)
 	_follow()
-	hud.fade(0.0, 5.0)
-	switching = false
-	hud.show_board(false)
 	mission.switched()
+	if not calm:
+		rig.hold_close()
+		await get_tree().create_timer(0.42, false).timeout
+		rig.pull_back()
+	hud.fade(0.0, 5.0)
+	hud.end_sweep()
+	switching = false
 
 
 ## Camera set-ups by name, for scenes.
@@ -762,7 +774,8 @@ func _control() -> void:
 		dir = Vector3(-f.z, 0, f.x) * m.x - f * m.y
 	var busy: bool = mission.phase == "busy" or mission.phase == "failed" or not a.solid
 	a.wish = Vector3.ZERO if busy else dir
-	a.wish_run = Controls.running()
+	a.wish_sprint = Controls.sprinting() and dir.length() > 0.5
+	a.wish_run = Controls.running() or a.wish_sprint
 	if active == "noah" and hud.board.visible and m.length() < 0.05:
 		if noah.held_clip == "":
 			noah.face_to(Vault.AT + Vector3(0, 0, -30))

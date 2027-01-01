@@ -70,6 +70,8 @@ func _ready() -> void:
 		g.hud.title.hide()
 		g.hud.fader.color.a = 0.0
 		g.hud.fade_to = 0.0
+		# nothing is drawn while the step plays, which is many times faster without a graphics card. Needs --fixed-fps.
+		RenderingServer.render_loop_enabled = false
 		var t := 0.0
 		while t < secs:
 			await get_tree().process_frame
@@ -79,6 +81,13 @@ func _ready() -> void:
 				g.steer_along(g.resp, 20.0, -2000.0)
 				Controls.bot_move = Vector2(g.resp.turn, 0)
 				Controls.bot_gas = g.resp.gas
+		RenderingServer.render_loop_enabled = true
+		for k in 6:
+			await get_tree().process_frame
+		var t0 := Time.get_ticks_msec()
+		for k in 3:
+			await RenderingServer.frame_post_draw
+		print(id, " ms per drawn frame: ", (Time.get_ticks_msec() - t0) / 3)
 		if a.fall != "":
 			g._struck(g.ethan, Vector3(0, 0, -1), 7.0)
 			await get_tree().create_timer(float(a.fall)).timeout

@@ -18,6 +18,8 @@ func _ready() -> void:
 	for s in OS.get_cmdline_user_args():
 		var k := s.trim_prefix("--").split("=")
 		a[k[0]] = k[1]
+	# frames are only drawn for pictures. Needs --fixed-fps 60.
+	RenderingServer.render_loop_enabled = false
 	seed(int(a.seed))
 	Save.path = "user://roam_test.json"
 	Settings.values.language = a.lang
@@ -132,10 +134,13 @@ func _wait(s: float) -> void:
 func _shot(n: String) -> void:
 	if a.shots == "":
 		return
-	await get_tree().process_frame
+	RenderingServer.render_loop_enabled = true
+	for k in 5:
+		await get_tree().process_frame
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_jpg("%s_%s.jpg" % [a.shots, n], 0.9)
 	print(n, " tris ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME), " draws ", RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+	RenderingServer.render_loop_enabled = false
 
 
 func _hands(turn: float, gas: float, brake: float) -> void:

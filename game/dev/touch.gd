@@ -36,6 +36,8 @@ func check(ok: bool, what: String) -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	# nothing here looks at pixels. Needs --fixed-fps.
+	RenderingServer.render_loop_enabled = false
 	Save.path = "user://touch.json"
 	Save.clear()
 	Controls.device = "touch"

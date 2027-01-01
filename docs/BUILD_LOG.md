@@ -67,7 +67,7 @@ Fixes after Orel played 0.2 on the phone.
 - **New cars and characters** from PR 5 and PR 6 are included, with the new fall clip. Each car carries its own far versions, because the ones Godot makes opened dark cracks along the body seams. The junction view draws about 530,000 triangles at 1900x886, well below the 1.2 to 1.5 million that held 60 fps in the phone speed test.
 - Not run on a phone or on Windows by us.
 
-## Lost Signal 0.4, in progress
+## 2027-01-01: Lost Signal 0.4
 
 - The portrait shows the brother being played, with his name under it. Holding it still shows what he notices.
 - Switching has its own button at the bottom right. `hud.can_switch` is only true when the step needs the other brother, so the button stays hidden and Tab is ignored until then.
@@ -76,6 +76,8 @@ Fixes after Orel played 0.2 on the phone.
 - People go where they face, swing round smoothly, lean into curves, and step up kerbs without a jump. Changing between walk, run and sprint keeps the legs in step. Footsteps sound when a foot lands.
 - Planted feet slide less. In `game/dev/moves.tscn`, which plays every movement in a row, Ethan went from 0.72 to 0.23 m/s walking and from 0.95 to 0.29 running.
 - Sprinting widens the view a little. Settings ends with the credits that the movement recordings and the voices ask for.
+- Merged: voices (PR 7), movement (PR 8), and the bigger city, map and free roam (PR 9). On the combined game the full, save, retry and switch runs, the touch test, the crossing test and the free roam test passed.
+- `game/dev/cost.tscn` times drawn frames at three places on the drive. On the cloud machine the bigger city costs about the same as 0.3, within its noise. Times there only mean something side by side, and only as a median. The phone is not measured.
 - Switching plays a short move: the camera leans in, a sweep in the other brother's colour shows his face, and the camera pulls back from him. With reduced motion it is a plain fade.
 
 ## Godot link

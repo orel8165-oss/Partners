@@ -83,6 +83,7 @@ static func dress(root: Node) -> void:
 
 
 ## Joins every part of a vehicle, wheels included, into one mesh with one material.
+## The far versions are built in tools/vehicles/lods.py, because the ones Godot makes open cracks between materials.
 static func vehicle(n: String) -> ArrayMesh:
 	var key := "mesh_" + n
 	if cache.has(key):
@@ -96,8 +97,12 @@ static func vehicle(n: String) -> ArrayMesh:
 	var cu := PackedFloat32Array()
 	var shade := PackedFloat32Array()
 	var idx := PackedInt32Array()
+	var far := {}  # the far versions: error in metres, and triangles
 	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		var wheel := m.name.begins_with("Wheel")
+		var wheel := m.name.contains("Wheel")
+		var level := int(str(m.name).substr(1, 1)) if m.name.begins_with("L") else 0
+		if level > 0 and not far.has(level):
+			far[level] = [0.0, PackedInt32Array()]
 		var t := m.transform
 		for s in m.mesh.get_surface_count():
 			var a := m.mesh.surface_get_arrays(s)
@@ -115,8 +120,14 @@ static func vehicle(n: String) -> ArrayMesh:
 				uv2.append(Vector2(c[4], c[5]))
 				shade.append_array([us[i].x, us[i].y])
 				cu.append_array([t.origin.x, t.origin.y, t.origin.z, 1.0 if wheel else 0.0])
+			var to := PackedInt32Array()
 			for i: int in a[Mesh.ARRAY_INDEX]:
-				idx.append(base + i)
+				to.append(base + i)
+			if level == 0:
+				idx.append_array(to)
+			else:
+				far[level][0] = us[0].y
+				far[level][1].append_array(to)
 	root.free()
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
@@ -128,10 +139,11 @@ static func vehicle(n: String) -> ArrayMesh:
 	arr[Mesh.ARRAY_CUSTOM0] = cu
 	arr[Mesh.ARRAY_CUSTOM1] = shade
 	arr[Mesh.ARRAY_INDEX] = idx
-	var im := ImporterMesh.new()
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, null, "", (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
-	im.generate_lods(50.0, 25.0, [])
-	var am := im.get_mesh()
+	var lods := {}
+	for l: int in far:
+		lods[far[l][0]] = far[l][1]
+	var am := ArrayMesh.new()
+	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], lods, (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
 	am.surface_set_material(0, car_material(n))
 	cache[key] = am
 	return am
@@ -143,6 +155,4 @@ static func vehicle_node(n: String, paint: Color) -> MeshInstance3D:
 	m.layers = City.LAYER_MOVING
 	m.visibility_range_end = 230.0
 	m.set_instance_shader_parameter("paint", paint)
-	# the far versions open dark cracks along the body seams, so they wait until the car is further away
-	m.lod_bias = 2.5
 	return m

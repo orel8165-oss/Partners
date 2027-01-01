@@ -1,7 +1,7 @@
 shader_type spatial;
 // A whole vehicle in one draw call. Colour and surface are packed per vertex when the vehicle loads:
 // UV is roughness and metal, UV2 is glow and part (1 body paint, 2 beacon A, 3 beacon B, 4 brake light, 5 metal, 6 window, 7 lamp cover).
-// CUSTOM0 is the wheel's axle, CUSTOM1 is the place in the baked shading map.
+// CUSTOM0 is the wheel's axle, CUSTOM1 is the place in the baked shading map (far versions: x = -1 - light).
 #include "city.gdshaderinc"
 instance uniform vec3 paint : source_color = vec3(0.5);
 instance uniform float roll = 0.0;
@@ -56,7 +56,7 @@ vec3 street(vec3 r) {
 void fragment() {
 	float part = floor(UV2.y + 0.5);
 	vec3 c = part == 1.0 ? paint : COLOR.rgb;
-	float ao = smoothstep(0.0, 0.85, texture(shade_tex, su).r);
+	float ao = smoothstep(0.0, 0.85, su.x < -0.5 ? -1.0 - su.x : texture(shade_tex, su).r);
 	float n1 = texture(noise_tex, op.zy * vec2(0.31, 0.5) + op.xx * 0.2).r;
 	float dirt = smoothstep(0.85, 0.12, op.y + (n1 - 0.5) * 0.35) * 0.4 * step(part, 5.5);
 	ao = part == 5.0 ? mix(ao, 1.0, 0.45) : ao;

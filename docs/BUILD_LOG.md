@@ -64,7 +64,7 @@ Fixes after Orel played 0.2 on the phone.
 - **Being hit.** A slow touch pushes Ethan and hurts. A hard hit knocks him down and returns to the last checkpoint.
 - **Map.** A small map under the objective and a full map (tap it, M, or Back on a controller), both with the goal marked.
 - **Checks.** `game/dev/traffic_test.gd` has four tests: cross, stand, jump and flow. Run the tests with `--fixed-fps 60`: a raised `Engine.time_scale` also makes physics steps bigger and gives false results.
-- **New cars and characters** from PR 5 are included, with the new fall clip. Cars keep their detailed version for longer (`lod_bias` 2.5), because the far versions opened dark cracks along the body seams. The junction view draws about 820,000 triangles at 1900x886, below the 1.2 to 1.5 million that held 60 fps in the phone speed test.
+- **New cars and characters** from PR 5 are included, with the new fall clip. The far versions of the cars are built in `tools/vehicles/lods.py`, because the ones Godot makes opened dark cracks along the body seams. The junction view (`shoot.gd`, step `direct`) draws 533,000 triangles at 1900x886, down from 828,000 with the earlier workaround (`lod_bias` 2.5), which still left a few cracks.
 - Not run on a phone or on Windows by us.
 
 ## Godot link

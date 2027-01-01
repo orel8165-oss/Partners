@@ -28,7 +28,7 @@ Edit `data/loc/*.csv`, then run `python3 tools/sync_loc.py`. Lips come from the 
 
 - Lamp and sign light on the street is baked into two small maps, so the street needs no real lamps. Five moving lights only touch people and cars.
 - Rooms behind windows are drawn inside the glass shader and add no shapes.
-- Each vehicle, wheels included, is one mesh with one material and automatic detail levels.
+- Each vehicle, wheels included, is one mesh with one material. Its three far versions are stored in the same `.glb`, built by `tools/vehicles/lods.py`.
 - The road mirror draws at 30 to 60% size, without ground or small detail. The low setting has none.
 - Sun shadows fade out before full night, which saves a whole pass.
 
@@ -39,7 +39,7 @@ Measured in the Mobile renderer, medium setting: 90,000 to 360,000 triangles and
 | Assets | Command |
 |---|---|
 | Street, textures, light maps | `python3 tools/city/textures.py`, then `tools/city/build.py` and `tools/city/vault.py` |
-| Vehicles | `GLTFPACK=<gltfpack> python3 tools/vehicles/build.py`. The needed packages are listed at the top of the file |
+| Vehicles | `GLTFPACK=<gltfpack> MESHOPT_LIB=<libmeshopt.so> python3 tools/vehicles/build.py`. The needed packages are listed at the top of the file |
 | People | `python3 tools/characters/build.py`, with `MH_DATA` pointing at the MakeHuman data and `GLTFPACK` at gltfpack |
 | Sounds and music | `python3 tools/audio/build.py` |
 

@@ -36,6 +36,15 @@ var fader: ColorRect
 var bars: Array[ColorRect] = []
 var toast_label: Label
 var fps: Label
+var fps_box: PanelContainer
+var map_disc: Control
+var map: MapView
+var map_ring: Control
+var big_map: MapView
+var hurt_rect: TextureRect
+var hurt := 0.0
+var title_tween: Tween
+var mark_name := ""
 var faces := {}
 
 var fingers := {}
@@ -159,6 +168,8 @@ func _ready() -> void:
 	for i in 2:
 		bars.append(_rect(Color.BLACK))
 	marker = Control.new()
+	# full size: with no size, a right-to-left layout puts it at the right edge and draws the mark off the screen
+	marker.set_anchors_preset(Control.PRESET_FULL_RECT)
 	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	marker.draw.connect(_draw_marker)
 	root.add_child(marker)
@@ -186,6 +197,21 @@ func _ready() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.draw.connect(_draw_bar)
 	play.add_child(bar)
+	# the small map is cut to a circle, and its ring is drawn on top
+	map_disc = Control.new()
+	map_disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_disc.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+	map_disc.size = Vector2(164, 164)
+	map_disc.draw.connect(func() -> void: map_disc.draw_circle(map_disc.size * 0.5, 82, Color.WHITE, true, -1, true))
+	play.add_child(map_disc)
+	map = MapView.new()
+	map.size = map_disc.size
+	map_disc.add_child(map)
+	map_ring = Control.new()
+	map_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	map_ring.size = map_disc.size
+	map_ring.draw.connect(func() -> void: map.draw_ring(map_ring))
+	play.add_child(map_ring)
 	hint_box = PanelContainer.new()
 	hint_box.add_theme_stylebox_override("panel", box(Color(0.16, 0.115, 0.06, 0.82), 20, 22, 9))
 	hint_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -226,10 +252,35 @@ func _ready() -> void:
 	toast_label.add_theme_font_size_override("font_size", 18)
 	toast_label.modulate.a = 0.0
 	root.add_child(toast_label)
+	hurt_rect = TextureRect.new()
+	hurt_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hurt_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	hurt_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	hurt_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	var red := GradientTexture2D.new()
+	red.fill = GradientTexture2D.FILL_RADIAL
+	red.fill_from = Vector2(0.5, 0.5)
+	red.fill_to = Vector2(1.0, 0.95)
+	red.gradient = Gradient.new()
+	red.gradient.set_color(0, Color(0.6, 0.05, 0.02, 0.0))
+	red.gradient.add_point(0.55, Color(0.6, 0.05, 0.02, 0.06))
+	red.gradient.set_color(red.gradient.get_point_count() - 1, Color(0.55, 0.04, 0.02, 0.85))
+	hurt_rect.texture = red
+	root.add_child(hurt_rect)
+	root.move_child(hurt_rect, 1)
+	big_map = MapView.new()
+	big_map.full = true
+	big_map.set_anchors_preset(Control.PRESET_FULL_RECT)
+	big_map.hide()
+	root.add_child(big_map)
+	# In a container, because a bare label in a right-to-left layout grows out of the left edge of the screen.
+	fps_box = PanelContainer.new()
+	fps_box.add_theme_stylebox_override("panel", box(INK, 6, 10, 3))
+	fps_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fps = Label.new()
-	fps.add_theme_font_size_override("font_size", 16)
-	fps.position = Vector2(12, 4)
-	root.add_child(fps)
+	fps.add_theme_font_size_override("font_size", 18)
+	fps_box.add_child(fps)
+	root.add_child(fps_box)
 	Settings.changed.connect(_layout)
 	get_viewport().size_changed.connect(_layout)
 	Controls.device_changed.connect(_layout)
@@ -324,6 +375,8 @@ func _layout() -> void:
 	pause.position = Vector2(s.position.x + 112 if rtl else s.end.x - 166, s.position.y + 20)
 	objective_box.reset_size()
 	objective_box.position = Vector2(s.end.x - objective_box.size.x if rtl else s.position.x, s.position.y + 4)
+	map_disc.position = Vector2(s.end.x - map_disc.size.x if rtl else s.position.x, s.position.y + 62)
+	map_ring.position = map_disc.position
 	bar.size = Vector2(300, 30)
 	bar.position = Vector2(v.x * 0.5 - 150, s.position.y + 10)
 	bars[0].size = Vector2(v.x, v.y * 0.1)
@@ -419,7 +472,10 @@ func show_title(a: String, b: String, seconds: float) -> void:
 	title.reset_size()
 	var v := root.get_viewport_rect().size
 	title.position = Vector2(v.x - title.size.x - 90 if Settings.rtl() else 90.0, v.y * 0.6)
+	if title_tween:
+		title_tween.kill()
 	var t := create_tween()
+	title_tween = t
 	t.tween_property(title, "modulate:a", 1.0, 0.8)
 	if seconds > 0.0:
 		t.tween_interval(seconds)
@@ -438,9 +494,12 @@ func reset() -> void:
 	set_hint("")
 	set_act("")
 	set_objective("")
+	if title_tween:
+		title_tween.kill()
 	title.modulate.a = 0.0
 	life = -1.0
 	mark = Vector3.INF
+	hurt = 0.0
 	cine_to = 0.0
 	driving = false
 
@@ -481,9 +540,19 @@ func _process(delta: float) -> void:
 	board.position = Vector2((v.x - board.size.x) * 0.5, v.y - board.size.y - 26)
 	if board.visible or sub_box.visible:
 		_place_sub()
+	# a new line is measured one frame late, so it stays hidden until its box has the right height
+	sub_box.modulate.a = 1.0 if sub_box.size.y < v.y * 0.36 else 0.0
 	fps.visible = Settings.values.show_fps
+	fps_box.visible = fps.visible and not big_map.visible
 	if fps.visible:
-		fps.text = "%d" % Engine.get_frames_per_second()
+		fps.text = "FPS %d" % Engine.get_frames_per_second()
+		fps_box.reset_size()
+		var s := safe()
+		# under the portrait, clear of the camera hole and the round corners
+		fps_box.position = Vector2(s.position.x + 4 if Settings.rtl() else s.end.x - fps_box.size.x - 4, s.position.y + 106)
+	hurt = move_toward(hurt, 0.0, delta * 0.35)
+	hurt_rect.visible = hurt > 0.01
+	hurt_rect.modulate.a = clampf(hurt, 0.0, 1.0)
 
 
 func _draw_bar() -> void:
@@ -521,8 +590,11 @@ func _draw_marker() -> void:
 	marker.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -s - 2), q + Vector2(s, 0), q + Vector2(0, s + 2), q + Vector2(-s, 0)]), AMBER)
 	var d := int(cam.global_position.distance_to(mark))
 	if d > 7:
-		marker.draw_string_outline(theme_font(), q + Vector2(-60, 30), str(d), HORIZONTAL_ALIGNMENT_CENTER, 120, 15, 5, Color(0, 0, 0, 0.6))
-		marker.draw_string(theme_font(), q + Vector2(-60, 30), str(d), HORIZONTAL_ALIGNMENT_CENTER, 120, 15, Color(1, 1, 1, 0.85))
+		var far := tr("MAP_METRES").format({"n": d})
+		for l: Array in [[far, 33, 18], [mark_name, -19, 20]]:
+			if l[0] != "":
+				marker.draw_string_outline(theme_font(), q + Vector2(-150, l[1]), l[0], HORIZONTAL_ALIGNMENT_CENTER, 300, l[2], 6, Color(0, 0, 0, 0.7))
+				marker.draw_string(theme_font(), q + Vector2(-150, l[1]), l[0], HORIZONTAL_ALIGNMENT_CENTER, 300, l[2], Color.WHITE)
 
 
 var _f: Font
@@ -533,6 +605,11 @@ func theme_font() -> Font:
 
 
 func _input(e: InputEvent) -> void:
+	if big_map.visible:
+		if (e is InputEventScreenTouch or e is InputEventMouseButton) and e.pressed:
+			get_viewport().set_input_as_handled()
+			Controls.tap("map")
+		return
 	if not live or get_tree().paused:
 		if not fingers.is_empty():
 			release_all()
@@ -560,6 +637,8 @@ func _press(id: int, p: Vector2) -> void:
 		if (k[0] as Pad).has(p):
 			what = k[1]
 			break
+	if what == "" and map_disc.is_visible_in_tree() and p.distance_to(map_disc.global_position + map_disc.size * 0.5) < 88.0:
+		what = "map"
 	if what == "" and (board.visible and board.get_global_rect().grow(10).has_point(p) or choices.get_child_count() > 0):
 		return
 	if what == "" and id >= 0:
@@ -572,6 +651,8 @@ func _press(id: int, p: Vector2) -> void:
 	match what:
 		"pause":
 			Controls.tap("pause")
+		"map":
+			Controls.tap("map")
 		"portrait":
 			portrait_down = 0.001
 		"gas":

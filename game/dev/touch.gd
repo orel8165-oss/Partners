@@ -89,6 +89,21 @@ func _ready() -> void:
 	check(g.hud.act.visible and g.hud.act.text == tr("ACT_WAVE_CARS"), "the button offers to wave cars")
 	await _tap(_mid(g.hud.act))
 	check(g.traffic.go[0], "pressing it releases the avenue")
+	# the map, the goal and the counter have to be on the screen in both languages
+	for lang in ["en", "he"]:
+		Settings.values.language = lang
+		Settings.values.show_fps = true
+		Settings.apply()
+		await _wait(0.3)
+		var screen := Rect2(Vector2.ZERO, g.hud.root.get_viewport_rect().size)
+		for n: Array in [[g.hud.fps_box, "FPS counter"], [g.hud.map_disc, "map"], [g.hud.objective_box, "objective"]]:
+			check((n[0] as Control).is_visible_in_tree() and screen.encloses((n[0] as Control).get_global_rect()), "%s is inside the screen, %s" % [n[1], lang])
+		check(g.hud.marker.get_global_rect().position.length() < 1.0, "goal mark is drawn from the screen corner, %s" % lang)
+		check(not g.hud.fps_box.get_global_rect().intersects(g.hud.portrait.get_global_rect()), "FPS counter is clear of the portrait, %s" % lang)
+	await _tap(_mid(g.hud.map_disc))
+	check(g.hud.big_map.visible and get_tree().paused, "tapping the map opens it and stops the game")
+	await _tap(Vector2(300, 400))
+	check(not g.hud.big_map.visible and not get_tree().paused, "tapping again goes back to the game")
 	m._enter(m._ix("open_vesper"))
 	g.noah.put(Vault.AT + Vector3(0, 0, -25.4), PI)
 	g.set_active("noah")

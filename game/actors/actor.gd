@@ -33,6 +33,8 @@ var mood := {}
 var step_phase := 0.0
 var wet_ground := 0.0
 var solid := true
+var down := false
+var down_t := 0.0
 
 
 static func make(who: String, lod := 1.0) -> Actor:
@@ -75,6 +77,9 @@ func put(p: Vector3, y: float) -> void:
 	velocity = Vector3.ZERO
 	wish = Vector3.ZERO
 	turn_to = NAN
+	if down:
+		down = false
+		model.transform = Transform3D.IDENTITY
 	reset_physics_interpolation()
 
 
@@ -94,6 +99,37 @@ func act(n: String) -> void:
 		play(n)
 
 
+## A light knock: a step back in the direction of the push.
+func shove(push: Vector3) -> void:
+	velocity = push * 4.2
+	held_clip = ""
+
+
+## Thrown to the ground by a car. Only put() stands the person up again.
+func knock(push: Vector3, speed: float) -> void:
+	down = true
+	down_t = 0.0
+	yaw = atan2(-push.x, -push.z)
+	rotation.y = yaw
+	wish = Vector3.ZERO
+	held_clip = "fall"
+	velocity = push * clampf(speed * 0.75, 2.5, 6.5) + Vector3(0, clampf(speed * 0.3, 1.0, 2.6), 0)
+	if anim.has_animation("fall"):
+		play("fall", 0.08)
+
+
+func _lie(delta: float) -> void:
+	down_t += delta
+	velocity = Vector3(move_toward(velocity.x, 0.0, delta * 7.0 * absf(velocity.normalized().x)), velocity.y - 14.0 * delta, move_toward(velocity.z, 0.0, delta * 7.0 * absf(velocity.normalized().z)))
+	if is_on_floor() and velocity.y < 0.0:
+		velocity.y = -0.5
+	move_and_slide()
+	if not anim.has_animation("fall"):
+		var k := 1.0 - pow(1.0 - clampf(down_t / 0.55, 0.0, 1.0), 2.0)
+		model.rotation.x = -PI * 0.5 * k
+		model.position.y = 0.13 * k
+
+
 func facing() -> Vector3:
 	return Vector3(sin(yaw), 0, cos(yaw))
 
@@ -108,6 +144,9 @@ func head() -> Vector3:
 
 func _physics_process(delta: float) -> void:
 	if not solid:
+		return
+	if down:
+		_lie(delta)
 		return
 	var pace: Array = PACE[id]
 	var moving := wish.length() > 0.08

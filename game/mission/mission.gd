@@ -233,6 +233,11 @@ func _hint(h: String) -> void:
 			g.hud.set_hint(tr("HINT_SENSE_NOAH") if d == "touch" else "", 7.0)
 		"junction":
 			g.hud.set_hint(tr("HINT_JUNCTION"), 8.0)
+		"map":
+			if d == "touch":
+				g.hud.set_hint(tr("HINT_MAP"), 7.0)
+			else:
+				g.hud.set_hint(tr("HINT_KEY_MAP").format({"key": Controls.key_name("map")}), 7.0)
 		"drive":
 			g.hud.set_hint(tr({"touch": "HINT_TOUCH_DRIVE", "pad": "HINT_PAD_DRIVE"}.get(d, "HINT_KEY_DRIVE")), 7.0)
 
@@ -320,6 +325,7 @@ func tick(delta: float) -> void:
 	var a := actor()
 	var mine := _who() == g.active
 	g.hud.mark = Vector3.INF
+	g.hud.mark_name = tr(step.place) if step.has("place") else ""
 	if phase == "failed":
 		if quiet() and t > 1.5:
 			g.fail_reload()
@@ -366,6 +372,24 @@ func tick(delta: float) -> void:
 		"run":
 			_run(delta)
 	_idle(delta, mine)
+
+
+## Where this brother has to go now, for the map. INF when it is the other one's turn or there is nowhere to go.
+func target(who: String) -> Vector3:
+	if not running or phase != "main" or _who() != who or step.get("cine", false):
+		return Vector3.INF
+	match step.type as String:
+		"goto", "use", "look":
+			return _v(step.at)
+		"direct":
+			return Vector3.ZERO
+		"board":
+			return Vector3(400, 0, -25.4)
+		"run":
+			if who == "noah":
+				return Vector3(400, 0, -25.4) if not g.hud.board.visible else City.at(0, junction_z())
+			return City.at(0, junction_z()) if int(vars.j) < 6 else City.at(0, -785.0)
+	return Vector3.INF
 
 
 func _mark(p: Array) -> void:
@@ -466,7 +490,7 @@ func _action(n: String) -> void:
 			if line != "" and line_t > 0.35:
 				line_t = line_len + 1.0
 			return
-		if _who() != g.active and step.type != "direct":
+		if _who() != g.active and step.type != "direct" or g.person(g.active).down:
 			return
 		var a := actor()
 		if step.type == "use" and phase == "main" and not step.has("hold") and _flat(a, step.at) < step.r:
@@ -503,7 +527,7 @@ func _direct(a: Actor, mine: bool) -> void:
 		g.hud.set_act("")
 		return
 	var d := Vector2(a.global_position.x, a.global_position.z).length()
-	if d > 2.6:
+	if d > 1.9:
 		_mark([0, 0, 0])
 		g.hud.set_act("")
 		return
@@ -517,7 +541,7 @@ func _flow() -> int:
 
 
 func _signal_cars(a: Actor) -> void:
-	if Vector2(a.global_position.x, a.global_position.z).length() > 2.6:
+	if Vector2(a.global_position.x, a.global_position.z).length() > 1.9:
 		return
 	var f := _flow()
 	g.traffic.go[f] = not g.traffic.go[f]
@@ -649,9 +673,11 @@ func _run(delta: float) -> void:
 				say([["LS_RUN_HURRY_010"], ["LS_AMB_LATE_010"]][1 if blocked else 0])
 		if g.active == "ethan":
 			g.hud.mark = City.at(0, junction_z(), 3.5)
+			g.hud.mark_name = tr("LS_J_" + BOARD[int(vars.j) + 2])
 	else:
 		if g.active == "ethan":
 			g.hud.mark = City.at(0, -785.0, 2.5)
+			g.hud.mark_name = tr("MAP_BRIDGE")
 		if car.global_position.z < -772.0:
 			g.hud.life = -1.0
 			_next()
@@ -685,6 +711,16 @@ func _run_open() -> void:
 	vars.life = minf(float(vars.life) + 0.07, 1.0)
 	mark_checkpoint()
 	_refresh()
+
+
+## Ethan was run over. Back to the last checkpoint.
+func hit() -> void:
+	phase = "failed"
+	t = -1.2
+	g.hud.cine_to = 1.0
+	g.hud.set_act("")
+	g.hud.show_title(tr("LS_HIT_TITLE"), "", 2.4)
+	say(["LS_HIT_010" if i >= _ix("orders") else "LS_HIT_020"], true)
 
 
 func fail() -> void:

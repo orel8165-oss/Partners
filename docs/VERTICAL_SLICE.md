@@ -47,6 +47,10 @@ An automatic player (`game/dev/bot.gd`) plays the real game through the same con
 
 The numbers in tests 9 to 11 are starting proposals. Step 1 will confirm or change them. 60 fps on the phone is a stretch goal.
 
+## Version 0.3
+
+After the traffic, map and run-over changes, five automatic play-throughs (full, retry, save, switch and listen) finished the mission with no problems, including 20 close-and-reopen cycles. The touch test and the four traffic tests also passed. Tests 9 and 10 still need the phone and the laptop.
+
 ## Not in the slice
 
-Crowds, other districts, a second car to drive, and voices. Traffic is limited to what the mission needs.
+Crowds, other districts, a second car to drive, and voices. Traffic covers only the streets of this mission.

@@ -111,7 +111,7 @@ func _update(delta: float) -> void:
 	var b := Basis.from_euler(Vector3(pitch, yaw + PI, 0))
 	var from := pivot
 	if side != 0.0:
-		from = pivot + b.x * side * _clear(pivot, b.x * side)
+		from = pivot + b.x * side * _clear(pivot, b.x * side, 0.0)
 	var back := b.z * d
 	var k := _clear(from, back)
 	cam.global_basis = b
@@ -126,10 +126,10 @@ func _update(delta: float) -> void:
 
 
 ## How far along a path the camera can move before it touches a wall, 0 to 1.
-func _clear(from: Vector3, motion: Vector3) -> float:
+func _clear(from: Vector3, motion: Vector3, least := 0.03) -> float:
 	var q := PhysicsShapeQueryParameters3D.new()
 	q.shape = shape
 	q.transform = Transform3D(Basis(), from)
 	q.motion = motion
 	q.collision_mask = 1
-	return maxf(get_world_3d().direct_space_state.cast_motion(q)[0], 0.06)
+	return maxf(get_world_3d().direct_space_state.cast_motion(q)[0], least)

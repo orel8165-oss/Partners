@@ -47,6 +47,17 @@ The first playable mission, in `game/`. Results are in [VERTICAL_SLICE.md](VERTI
 - The character tool inside `ara3d` was blocked by the session's safety check and was not run. Only the CC0 data files were used, with our own builder.
 - ElevenLabs voices were not used: the connected account is on the free plan, which does not allow commercial use.
 
+## 2027-01-01: Lost Signal 0.3
+
+Fixes after Orel played 0.2 on the phone.
+
+- **FPS counter and street goal mark off the screen.** In a right-to-left layout, a control with no size is anchored from the right edge and grows out of the screen. Both now sit in boxes with a real size. `game/dev/touch.gd` checks them in Hebrew and English.
+- **Traffic.** Cars follow routes, obey lights, stop for people and at crosswalks, and keep the junction clear. They enter and leave only through underpasses at the street ends.
+- **Being hit.** A slow touch pushes Ethan and hurts. A hard hit knocks him down and returns to the last checkpoint.
+- **Map.** A small map under the objective and a full map (tap it, M, or Back on a controller), both with the goal marked.
+- **Checks.** `game/dev/traffic_test.gd` has four tests: cross, stand, jump and flow. Run the tests with `--fixed-fps 60`: a raised `Engine.time_scale` also makes physics steps bigger and gives false results.
+- Not run on a phone or on Windows by us.
+
 ## Godot link
 
 Run `node tools/setup_godot_mcp.mjs` and set `GODOT_PATH` to the Godot 4.8 program. **Undo:** delete `tools/vendor/` and the `godot` entry in `.mcp.json`.

@@ -1,9 +1,9 @@
 [
  {"id": "title", "type": "wait", "secs": 6.0, "who": "ethan", "cine": true, "shot": "street", "music": "mus_walk", "do": [["title"]]},
- {"id": "walk", "type": "goto", "who": "ethan", "obj": "LS_OBJ_REACH_CROSSING", "at": [7.9, 0, 16], "r": 4.5, "checkpoint": true, "hint": "move", "min_lines": 6,
+ {"id": "walk", "type": "goto", "who": "ethan", "obj": "LS_OBJ_REACH_CROSSING", "at": [7.9, 0, 16], "r": 4.5, "checkpoint": true, "hint": "move", "place": "MAP_CENTRAL", "min_lines": 6,
   "say": ["LS_WALK_010", "LS_WALK_020", "LS_WALK_030", "LS_WALK_040", "LS_WALK_050", "LS_WALK_060", "LS_WALK_070", "LS_WALK_080", "LS_WALK_090", "LS_WALK_100"]},
  {"id": "blackout", "type": "lines", "who": "ethan", "cine": true, "shot": "blackout", "music": "", "do": [["blackout"], ["weather", 0.5, 30]], "say": ["LS_WALK_110"]},
- {"id": "orders", "type": "goto", "who": "ethan", "obj": "LS_OBJ_REACH_CROSSING", "at": [0, 0, 0], "r": 2.2, "checkpoint": true, "music": "mus_street", "min_lines": 8, "do": [["crash"]],
+ {"id": "orders", "place": "MAP_CENTRAL", "hint": "map", "type": "goto", "who": "ethan", "obj": "LS_OBJ_REACH_CROSSING", "at": [0, 0, 0], "r": 2.2, "checkpoint": true, "music": "mus_street", "min_lines": 8, "do": [["crash"]],
   "say": ["LS_OPEN_010", "LS_OPEN_020", "LS_OPEN_030", "LS_OPEN_040", "LS_OPEN_050", "LS_STR_010", "LS_STR_020", "LS_STR_030"]},
  {"id": "direct", "type": "direct", "who": "ethan", "obj": "LS_OBJ_DIRECT", "count": 14, "checkpoint": true, "hint": "direct", "do": [["queue"]], "say": ["LS_DIR_START_010"]},
  {"id": "teen", "type": "lines", "who": "ethan", "cine": true, "do": [["queue_done"], ["weather", 0.72, 40]], "say": ["LS_DIR_DONE_010", "LS_STR_080", "LS_STR_090", "LS_STR_100", "LS_STR_110"]},

@@ -1,10 +1,10 @@
 """Models every vehicle and writes GLB files and shading maps to game/assets/vehicles/.
 Run: GLTFPACK=<path to gltfpack> python3 tools/vehicles/build.py [name ...]
-Needs: pip install numpy scipy shapely mapbox_earcut xatlas embreex pillow. gltfpack comes from meshoptimizer."""
+Needs: pip install numpy scipy shapely mapbox_earcut xatlas embreex pillow. gltfpack comes from meshoptimizer, and so does MESHOPT_LIB (see lods.py)."""
 import os, subprocess, sys, tempfile
 import numpy as np
 from surface import *
-import bake
+import bake, lods
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game/assets/vehicles")
 PACK = os.environ.get("GLTFPACK", "gltfpack")
@@ -399,6 +399,7 @@ def make(name):
     write(f"{OUT}/{name}.glb", nodes, name)
     b = body["p"]
     print(f"{name}: body {len(body['f'])} of {nh * 2}, wheel {len(w['f'])} of {nw}, total {len(body['f']) + 4 * len(w['f'])}, size {np.ptp(b[:, 0]):.2f} x {b[:, 1].max():.2f} x {np.ptp(b[:, 2]):.2f}", flush=True)
+    lods.add(name)
 
 
 if __name__ == "__main__":

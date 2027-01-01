@@ -456,9 +456,9 @@ func _start_trail() -> void:
 	trail_len.clear()
 	amb.visible = true
 	amb.beacon = 1.0
-	var z := resp.global_position.z + 16.0
-	for k in 17:
-		_trail_add(City.at(1.9, z - k).lerp(resp.global_position, float(k) / 16.0))
+	var z := resp.global_position.z + 18.0
+	for k in 19:
+		_trail_add(City.at(1.9, z - k).lerp(resp.global_position, float(k) / 18.0))
 	amb_s = 1.0
 
 
@@ -768,9 +768,9 @@ func _ambulance(delta: float) -> void:
 		_roll_amb(delta)
 	if not amb_follow or trail.size() < 2:
 		return
-	var left := trail_len[-1] - 10.5 - amb_s
+	var left := trail_len[-1] - 16.0 - amb_s
 	amb.speed = move_toward(amb.speed, clampf(left * 1.3, 0.0, 27.0), delta * (11.0 if left > 0.0 else 16.0))
-	amb_s = minf(amb_s + amb.speed * delta, trail_len[-1] - 7.5)
+	amb_s = minf(amb_s + amb.speed * delta, trail_len[-1] - 12.5)
 	var k := trail_len.bsearch(amb_s)
 	k = clampi(k, 1, trail.size() - 1)
 	var f := clampf(inverse_lerp(trail_len[k - 1], trail_len[k], amb_s), 0.0, 1.0)

@@ -6,7 +6,7 @@ Status: playable, waiting for a run on Orel's phone and laptop. Built in Godot 4
 
 ## Order of work
 
-1. **Speed test.** A plain street with lights, rain and moving boxes, run on the phone and laptop. This sets the real art budget, so it comes before any art. Built: see `speed_test/`. Waiting for results from real devices.
+1. **Speed test.** A plain street with lights, rain and moving boxes, run on the phone and laptop. This sets the real art budget, so it comes before any art. Built: see `speed_test/`. First phone results are in `BUILD_LOG.md`. The High level, longer heat and the laptop are still to run.
 2. **Two brothers.** Walking, camera, touch, keyboard and controller input, and switching. Built.
 3. **Car.** Built.
 4. **Mission and dialogue.** Built, without recorded voices.

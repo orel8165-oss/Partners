@@ -117,7 +117,7 @@ interiors, is fully baked. The speed test must include a golden hour to rainy ni
 
 ## 8. Starting budgets
 
-Educated guesses, to be replaced by measurements from the speed test. The phone column is also the laptop's low setting.
+Educated guesses. First phone results: an S23 Ultra held 60 fps with 1.2 to 1.5 million untextured triangles, shadows included (see `BUILD_LOG.md`). Characters and textures are still unmeasured, so these limits stay for now. The phone column is also the laptop's low setting.
 
 | | Phone | PC high |
 |---|---|---|

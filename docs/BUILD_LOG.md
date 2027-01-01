@@ -19,10 +19,24 @@ No game project exists yet, and frame rate has not been measured on any device.
 `speed_test/` is a seeded street at three detail levels, each at golden hour and on a rainy night, with a 15 minute heat test. It shows average fps, the 95th percentile frame time, graphics time and triangle count, and saves `report.json` locally. It sends nothing.
 
 - All six steps and the results screen ran on the cloud machine with software drawing. Those frame rates mean nothing for real devices.
-- The Android file is signed with a throwaway test key and its signature verifies. It has not been run on a phone.
+- The Android file is signed with a throwaway test key and its signature verifies. Orel later ran it on a phone; see the results below.
 - The Windows file has not been run on Windows, and it is not signed.
 - It does not test animated characters, large textures or streaming, so real budgets must sit below its results.
 - Build it again with `speed_test/build.sh`. On the cloud machine, the Android folder Godot checks for was made from Ubuntu's `apksigner`, `zipalign` and `adb` plus empty folders, because this export type does not compile Android code.
+
+### Results: Galaxy S23 Ultra, 2027-01-01
+
+SM-S918B, Adreno 740, Mobile renderer on Vulkan, 3088x1440, capped at 60 Hz.
+
+| Test | Average fps | 95% of frames under (ms) | Graphics (ms) | Triangles |
+|---|---|---|---|---|
+| Low, golden hour | 60 | 21.5 | 10.3 | 0.25 M |
+| Low, rainy night | 60 | 21.7 | 11.4 | 0.42 M |
+| Medium, golden hour | 60 | 21.9 | 12.3 | 1.48 M |
+| Medium, rainy night | 60 | 21.6 | 12.5 | 1.20 M |
+| Heat test, minute 1 (Medium, rainy night) | 60 | 20.3 | 12.5 | 1.72 M |
+
+Not measured yet: the High level, heat after one minute, and the laptop.
 
 ## 2027-01-01: Lost Signal 0.2
 

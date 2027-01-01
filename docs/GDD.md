@@ -6,9 +6,9 @@ Single-player, open-world, story-driven action thriller with two playable brothe
 Five chapters, 38 main missions, about 20.75 planned hours.
 
 **Related documents:** [Story bible](STORY_BIBLE.md) · [Mission list](MISSION_LIST.md) · [Scene scripts](scripts/README.md) ·
-[City map](CITY_MAP.md) · [Branching](BRANCHING.md) · [Continuity](CONTINUITY.md) · [Asset list](ASSET_LIST.md)
+[City map](CITY_MAP.md) · [Branching](BRANCHING.md) · [Continuity](CONTINUITY.md) · [Art guide](ART_BIBLE.md) · [Asset list](ASSET_LIST.md)
 
-This document is engine-neutral. Engine choice, technical budgets and the first playable slice are decided separately.
+The engine is Godot 4.8. Technical budgets and the first playable slice are decided separately.
 
 ## 1. What makes it PARTNERS
 
@@ -167,5 +167,4 @@ technical plan makes the final choice.
 ## 17. Still to do
 
 - Radio lines, street conversations, combat lines and optional scenes.
-- Art bible with colour, shape and material rules per district.
 - Playtesting. Every length in these documents is a target until someone has played it.

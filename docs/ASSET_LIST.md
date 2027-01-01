@@ -93,13 +93,13 @@ from a distance (C) · ORACLE's tree of light (C) · dawn on the salt flats (C)
 | Rain, traffic, crowd and radio chatter | A |
 | Ethan theme, Noah theme, written to play together | A as sketches |
 | District ambience, 5 sets | B |
-| Voices for 8 main characters | Placeholder for A, final later |
+| Voices for 8 main characters, Hebrew first | Placeholder for A, final later |
 | Samuel's recordings, 4 pieces, with age differences | B and C |
 
 ## Interface
 
 Switch portraits with an empty-frame state · route line with its snapping animation · paper chart and Maya's map · touch
-buttons · subtitles · phone message screen · choice display · save and chapter menu · accessibility menu
+buttons · mirrored right-to-left layout · Hebrew font · subtitles · phone message screen · choice display · save and chapter menu · accessibility menu
 
 ## Rules
 

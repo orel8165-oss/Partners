@@ -3,9 +3,9 @@
 *Two Brothers. One Dangerous World. A Story That Never Ends.*
 
 Single-player, open-world, story-driven action thriller with two playable brothers. Nova City, 2042.
-Five chapters, 38 main missions, about 20.75 planned hours.
+Five chapters, 38 main missions, about 20.75 planned hours. Hebrew is the default language, with English as the second.
 
-**Related documents:** [Story bible](STORY_BIBLE.md) · [Mission list](MISSION_LIST.md) · [Scene scripts](scripts/README.md) ·
+**Related documents:** [Story bible](STORY_BIBLE.md) · [Mission list](MISSION_LIST.md) · [Scene scripts](scripts/README.md) · [Hebrew version](HEBREW.md) ·
 [City map](CITY_MAP.md) · [Branching](BRANCHING.md) · [Continuity](CONTINUITY.md) · [Art guide](ART_BIBLE.md) · [Asset list](ASSET_LIST.md)
 
 The engine is Godot 4.8. Technical budgets and the first playable slice are decided separately.
@@ -35,6 +35,7 @@ Every feature must work on the phone. The PC version may look better and never p
 | Split missions | Only one brother's location is fully active at a time. |
 | Look | Mood comes from colour, light baked in advance, fog and wet-looking materials. Costly effects are PC extras. |
 | Text | Subtitles and menus must be readable at arm's length on a 6.8-inch screen. |
+| Language | Every screen is designed in Hebrew first, right to left, then checked in English. |
 | Downloads | Plan chapters as separate downloads so the whole game never has to be installed at once. |
 
 The crowd and traffic numbers are starting guesses. The first playable slice should measure them on a real phone.
@@ -139,7 +140,7 @@ There are no collectibles without a story, and no towers to climb for map icons.
 
 ## 13. Accessibility
 
-Subtitles with speaker names and adjustable size, sound cues shown on screen, colour-safe markers (green and red lights also
+Hebrew and English subtitles with speaker names and adjustable size, sound cues shown on screen, colour-safe markers (green and red lights also
 differ in shape), one-handed layout, hold or toggle for every held action, reduced motion and camera shake, difficulty
 settings separate for combat, driving and puzzles, and a content note before 4.5.
 

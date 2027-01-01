@@ -141,6 +141,7 @@ Educated guesses, to be replaced by measurements from the speed test. The phone 
 - **Ethan's interface** is warm, sparse and rounded. **Noah's** is cooler and annotated. Layout never changes between them.
 - The route line is thin, signal green and a little too smooth. It snaps in 4.6. Maya's map replaces it with brown ink on paper.
 - The switch portrait shows the other brother's real surroundings. When locked it is an empty frame, not a greyed-out face.
+- Screens are designed in Hebrew first and mirrored for English. Rules are in [HEBREW.md](HEBREW.md).
 - Text needs strong contrast and must be readable on a 6.8-inch screen in sunlight.
 
 ## 10. Checklist for every asset

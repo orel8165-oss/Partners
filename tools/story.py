@@ -98,8 +98,10 @@ def check(story, chapters):
     if start.year - lost.year != story["canon"]["years_believed_dead"]:
         bad.append("years believed dead does not match the dates")
     for m in missions:
-        if not re.search(rf"^## {re.escape(m['id'])} ", (ROOT / f"docs/scripts/chapter-{m['id'][0]}.md").read_text("utf-8"), re.M):
-            bad.append(f"{m['id']} has no script scene")
+        for lang, folder in (("English", "scripts"), ("Hebrew", "scripts/he")):
+            text = (ROOT / f"docs/{folder}/chapter-{m['id'][0]}.md").read_text("utf-8")
+            if not re.search(rf"^## {re.escape(m['id'])} ", text, re.M):
+                bad.append(f"{m['id']} has no {lang} scene")
     print(f"{len(missions)} missions, {hours:.2f} h planned, Ethan {share:.0%} / Noah {1 - share:.0%}, "
           f"{len(story['clues'])} clues, {len(ids)} choices, {2 ** len(ids)} choice combinations checked")
     return bad

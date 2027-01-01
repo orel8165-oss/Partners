@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Map of Nova City with five districts, Greywater Station to the north, ocean to the west and harbour to the south">
+<rect width="1200" height="900" fill="#16344a"/>
+<path d="M260 0 L1200 0 L1200 760 L900 790 L760 740 L640 800 L470 770 L330 790 L250 680 L215 520 L250 360 L230 210 Z" fill="#e9dfc8"/>
+<path d="M260 0 L1200 0 L1200 130 L238 130 Z" fill="#f4efe2"/>
+<path d="M238 180 L470 180 L470 560 L232 560 L222 520 L250 360 Z" fill="#f2b56b" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+<path d="M485 180 L760 180 L760 560 L485 560 Z" fill="#8fb7d6" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+<path d="M775 340 L1170 340 L1170 560 L775 560 Z" fill="#c79be0" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+<path d="M775 180 L1170 180 L1170 325 L775 325 Z" fill="#a9c99a" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+<path d="M236 575 L1170 575 L1170 752 L900 780 L760 730 L640 790 L470 760 L335 780 L256 680 Z" fill="#d9978a" stroke="#fff" stroke-width="4" stroke-linejoin="round"/>
+<path d="M455 330 Q455 300 485 300 H945 Q975 300 975 330 V590 Q975 620 945 620 H485 Q455 620 455 590 Z" fill="none" stroke="#1d2b3a" stroke-width="9"/><path d="M455 330 Q455 300 485 300 H945 Q975 300 975 330 V590 Q975 620 945 620 H485 Q455 620 455 590 Z" fill="none" stroke="#ffe27a" stroke-width="3"/>
+<path d="M330 690 Q262 620 262 500 Q285 360 262 230 Q300 120 560 75" fill="none" stroke="#7a5b3a" stroke-width="5" stroke-dasharray="12 7"/>
+<text x="290" y="207" font-size="23" font-weight="700" fill="#14202c">WESTSIDE</text>
+<circle cx="330" cy="255" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="343" y="261" font-size="17" fill="#14202c">Observatory Hill</text>
+<circle cx="300" cy="330" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="313" y="336" font-size="17" fill="#14202c">Alder Street</text>
+<circle cx="290" cy="395" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="303" y="401" font-size="17" fill="#14202c">Esplanade</text>
+<circle cx="350" cy="460" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="363" y="466" font-size="17" fill="#14202c">The Marlin</text>
+<circle cx="320" cy="525" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="333" y="531" font-size="17" fill="#14202c">Corran Court</text>
+<text x="500" y="207" font-size="23" font-weight="700" fill="#14202c">DOWNTOWN</text>
+<circle cx="545" cy="260" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="558" y="266" font-size="17" fill="#14202c">Hall of Records</text>
+<circle cx="530" cy="385" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="543" y="391" font-size="17" fill="#14202c">Calder Street</text>
+<circle cx="610" cy="300" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="623" y="306" font-size="17" fill="#14202c"></text>
+<circle cx="540" cy="455" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="553" y="461" font-size="17" fill="#14202c">Hotel Marisol</text>
+<circle cx="600" cy="520" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="613" y="526" font-size="17" fill="#14202c">VANTAGE Tower</text>
+<text x="790" y="367" font-size="23" font-weight="700" fill="#14202c">NEON DISTRICT</text>
+<circle cx="830" cy="410" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="843" y="416" font-size="17" fill="#14202c">Lantern Row</text>
+<circle cx="1000" cy="410" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="1013" y="416" font-size="17" fill="#14202c">Pixel Orchard</text>
+<circle cx="850" cy="490" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="863" y="496" font-size="17" fill="#14202c">Vesper Street</text>
+<circle cx="1010" cy="520" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="1023" y="526" font-size="17" fill="#14202c">Tannery Lofts</text>
+<text x="790" y="207" font-size="23" font-weight="700" fill="#14202c">SKYLINE HILLS</text>
+<circle cx="850" cy="255" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="863" y="261" font-size="17" fill="#14202c">Overlook</text>
+<circle cx="1010" cy="280" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="1023" y="286" font-size="17" fill="#14202c">Aster Clinic</text>
+<text x="306" y="604" font-size="23" font-weight="700" fill="#14202c">THE DOCKS</text>
+<circle cx="330" cy="690" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="343" y="696" font-size="17" fill="#14202c">Sallow Creek</text>
+<circle cx="480" cy="650" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="493" y="656" font-size="17" fill="#14202c">Station 6</text>
+<circle cx="600" cy="735" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="613" y="741" font-size="17" fill="#14202c">Pier 9 memorial</text>
+<circle cx="760" cy="660" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="773" y="666" font-size="17" fill="#14202c">Warehouse 12</text>
+<circle cx="960" cy="700" r="7" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="973" y="706" font-size="17" fill="#14202c">Gantry 4</text>
+<text x="498" y="332" font-size="17" fill="#14202c">Central Exchange / THE CORE</text>
+<circle cx="560" cy="75" r="8" fill="#14202c" stroke="#fff" stroke-width="2"/><text x="576" y="81" font-size="18" fill="#14202c">Greywater Station</text>
+<text x="800" y="60" font-size="20" font-weight="700" fill="#6b5d45">SALT FLATS</text><text x="800" y="84" font-size="16" fill="#6b5d45">Outside the city, story missions only</text>
+<text x="40" y="400" font-size="26" fill="#a9c8dc" font-style="italic">Ocean</text><text x="560" y="855" font-size="24" fill="#a9c8dc" font-style="italic">Harbour</text>
+<g font-size="16" fill="#e8f1f7"><path d="M30 822 h44" stroke="#1d2b3a" stroke-width="9"/><path d="M30 822 h44" stroke="#ffe27a" stroke-width="3"/><text x="84" y="828">Halo Line</text><path d="M30 854 h44" stroke="#c99a63" stroke-width="5" stroke-dasharray="12 7"/><text x="84" y="860">Coast road</text></g>
+<g fill="#e8f1f7"><path d="M100 60 l14 44 l-14 -9 l-14 9 Z"/><text x="92" y="50" font-size="22" font-weight="700">N</text></g>
+</svg>

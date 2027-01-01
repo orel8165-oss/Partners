@@ -1,0 +1,171 @@
+chapter: 3
+title: THE BETRAYAL
+target_hours: [4, 5]
+turn: Ethan was the last person to see their father. He will not explain. The brothers separate and switching stops.
+arc: >-
+  Everybody in this chapter has a good reason for keeping quiet, and the reasons add up to a disaster. The player has
+  seen both sides and cannot fix it, which is the point.
+missions:
+  - id: "3.1"
+    title: Clean Hands
+    lead: Both
+    minutes: {ethan: 17, noah: 18}
+    when: 27 October 2042, day
+    where: [Neon District]
+    places: [Tannery Lofts, rooftop gardens]
+    tags: [moral turn]
+    purpose: VANTAGE asks them to do something wrong in a reasonable voice.
+    beats:
+      - Marcus promotes the brothers and sends them to stop a group said to be sabotaging the transit network.
+      - The player clears Tannery Lofts using both brothers. Inside are students with sensors, measuring why warnings never reach Corran Court.
+      - One student has a chart that matches Noah's own log from the signal failure.
+      - A second VANTAGE team arrives to seize everything. Ethan talks them down for long enough. Noah copies the chart.
+      - The official report is already written when they get back. It describes a raid that did not happen.
+      - Marcus thanks them for their discretion. He did not ask for it. He thanked them in advance.
+    switching: {mode: TANDEM, note: Free switching. Ethan can open doors by talking, Noah by circuits.}
+    reveal: VANTAGE writes its reports before its events.
+    fail: Force against the students is never required and ends the attempt. The scene restarts at the stairwell with the door already open.
+    transition: Noah stays late to find out who writes the future.
+  - id: "3.2"
+    title: Ghost Traffic
+    lead: Noah
+    minutes: {ethan: 0, noah: 35}
+    when: 28 October 2042, night
+    where: [Neon District, Downtown]
+    places: [Halo Line upper deck, relay mast at Vesper Street]
+    tags: [chase, set piece]
+    purpose: Noah follows the false data to its source and finds his brother's name on it.
+    beats:
+      - Noah tracks falsified traffic records to relays hidden in the elevated line.
+      - The player rides a maintenance bike along the upper deck between trains, tapping each relay as it passes.
+      - Driverless maintenance carts begin moving to block him. Nobody is driving them and nobody is angry. It feels like weather.
+      - At the Vesper Street mast he opens the relay queue. Most of it is traffic. Some of it is text messages to one phone.
+      - The phone is Ethan's. The messages go back weeks. Noah reads "what you did that night" standing in the wind.
+      - He has a suspicion and treats it as proof. He calls Ethan, hears his voice and hangs up.
+    switching: {mode: SINGLE, note: Noah only. The switch control shows Ethan as calling and cannot be answered.}
+    reveal: The system falsifying the city is also writing to Ethan, and Ethan never said so.
+    fail: Falling returns Noah to the last relay. Trains are signalled by the chime, which doubles as the timing cue.
+    phone: The deck is a narrow path above the city, so streets below can use the lightest models. Steering is one thumb.
+    transition: Ethan's door. Noah has been sitting outside it for an hour.
+  - id: "3.3"
+    title: Read Receipts
+    lead: Both
+    minutes: {ethan: 13, noah: 12}
+    when: 29 October 2042, early morning
+    where: [Westside]
+    places: [Ethan's sublet, stairwell, laundromat]
+    tags: [quiet scene, choice]
+    purpose: The first open break. Written so that both of them are right.
+    beats:
+      - Noah asks for Ethan's phone. Ethan asks why Noah was reading his messages. Neither answers.
+      - The player holds Noah's side first and searches the room for what Ethan is not saying.
+      - Control passes to Ethan. CHOICE. Hand over the phone and every message, or show only the harmless ones.
+      - If he shows everything, Noah softens, then asks the one question left, what happened that night. Ethan says he can't.
+      - If he shows some, Noah already knows the number. He read them all on the mast.
+      - They end in the laundromat below, folding somebody else's sheets because neither will leave first.
+    switching: {mode: SCRIPTED, note: One hand-off at the moment of the choice.}
+    reveal: Ethan admits there is a night he will not talk about.
+    fail: No failure state.
+    transition: Maya calls. She has the whole thing and needs a witness by tonight.
+  - id: "3.4"
+    title: Off the Record
+    lead: Ethan
+    minutes: {ethan: 35, noah: 0}
+    when: 29 October 2042, night
+    where: [Westside, The Docks]
+    places: [Maya's office, print shop, tidal flats]
+    tags: [defence, escape]
+    purpose: Maya gets her proof, and Ethan is asked to be a source instead of a guard.
+    beats:
+      - Maya lays out the Ledger, printed pages listing two hundred and twelve warnings that ORACLE raised and VANTAGE withheld.
+      - She wants Ethan on the record about Pier 9. He offers protection instead. She says those are not the same thing.
+      - Men cut the building's power. The player gets Maya and the pages down through the print shop, using noise, paper dust and darkness.
+      - They escape across the tidal flats by skiff. Maya splits the Ledger and will publish tomorrow night.
+      - She tells him about a place she would go if things went wrong, somewhere a father once took his boys to look at stars. She found it in the Calder Street files.
+      - His phone at 23:14, no sender. "Tell him before they do."
+    switching: {mode: SINGLE, note: Ethan only. Noah does not pick up.}
+    reveal: VANTAGE knew about hundreds of disasters and chose which ones to mention.
+    fail: If Maya is taken before the stairs, the scene restarts at the blackout. Lost pages reduce what Ethan can read later and never block the story.
+    transition: An invitation under the door, heavy card, VANTAGE gala, Hotel Marisol. Marcus has written "Bring your brother."
+  - id: "3.5"
+    title: No Way Out
+    lead: Both
+    minutes: {ethan: 25, noah: 25}
+    when: 30 October 2042, night
+    where: [Downtown, Westside]
+    places: [Hotel Marisol ballroom and roof, Maya's office, print shop]
+    tags: [set piece, split mission]
+    purpose: The evening everything breaks, seen from the best room in the city and the worst.
+    beats:
+      - Ethan attends the gala in a borrowed suit. Marcus presents a city with forty percent fewer emergencies. The applause is sincere.
+      - Noah goes to Maya's office and finds it emptied in the same calm order as Calder Street.
+      - The player works the ballroom as Ethan, reading donors and guards, and Maya's trail as Noah, a dropped glove, a bus stub, a smear of printer's ink.
+      - Her story is due at ten. At ten exactly, the city fails. Signals, transit, doors and phones.
+      - Ethan brings three hundred guests down forty dark floors. Marcus helps carry a waiter. He is good in a crisis, and that is the frightening part.
+      - Noah is trapped in a stopped Halo car above the street and has to get a carriage of strangers out on foot.
+      - Ethan tells him over a dying radio the only thing he has. Somewhere a father took his boys to look at stars.
+    switching: {mode: SPLIT, note: Simultaneous. Switches are free until the blackout, then forced at each brother's worst moment.}
+    reveal: The blackout began at the minute Maya was due to publish.
+    fail: Separate checkpoints for each brother. Failing one does not repeat the other.
+    phone: Four hundred guests are heard, not drawn. Show about 30 detailed guests in small ballroom sections. The blackout then removes most of the lighting cost.
+    transition: The radio dies. Two small lights start moving across a black city towards the same place.
+  - id: "3.6"
+    title: Dark City
+    lead: Both
+    minutes: {ethan: 17, noah: 18}
+    when: 30 October 2042, midnight
+    where: [Downtown, Neon District, Westside]
+    places: [Mercy General, unlit Lantern Row, Observatory Hill]
+    tags: [open traversal, choice]
+    purpose: Show the city without its machine. It is frightening, and then it is kind.
+    beats:
+      - No map, no markers. The player crosses Nova City by landmarks, first as one brother, then the other.
+      - Lantern Row is lit by candles. The stallholder Noah insulted on his first night gives him a flashlight.
+      - Mercy General is running on a failing generator.
+      - CHOICE. Stop and help for a while, or keep to Maya's trail. Helping costs time and a clue at the planetarium. It is remembered in the epilogue.
+      - Ethan drives a stranger's pickup through streets where people have begun directing traffic themselves, with his own hand signals from Lost Signal.
+      - Both reach Observatory Hill at nearly the same time. Neither is surprised.
+    switching: {mode: FREE, note: The player decides who travels when. Both must arrive.}
+    reveal: People cope better without ORACLE than Marcus says they do.
+    fail: Night hazards return the player to the last landmark reached. There is no timer, whatever the brothers say.
+    transition: The planetarium door is open. The projector inside is warm.
+  - id: "3.7"
+    title: If You're Watching This Together
+    lead: Both
+    minutes: {ethan: 10, noah: 15}
+    when: 31 October 2042, before dawn
+    where: [Westside]
+    places: [Orrery Planetarium]
+    tags: [quiet scene, reveal]
+    purpose: Their father speaks to both of them, and for three minutes they are a family.
+    beats:
+      - Maya is gone. Her scarf and half the Ledger are on a seat.
+      - The brothers run the old projector together, one at the lamp and one at the reel. It needs two people.
+      - Their father appears on the dome in October 2030. "If you're watching this together, it means I failed to stop them."
+      - He says ORACLE was built to warn people. He says he split the key and that neither half is any use alone.
+      - He points at a pair of stars and ends with the old call. "Partners?" The film runs out before anyone answers.
+      - Noah is crying and smiling. Ethan cannot look at the dome. The player, as Noah, sees that.
+    switching: {mode: TANDEM, note: Both are needed for the projector. Control rests with Noah for the film.}
+    reveal: Samuel knew he was in danger and left the way in to both sons, in halves.
+    fail: No failure state. The projector puzzle gives a hint after a minute.
+    transition: At the back of Maya's pages is a still from a pier camera. A station wagon. Two people in it.
+  - id: "3.8"
+    title: The Last Person
+    lead: Both
+    minutes: {ethan: 15, noah: 15}
+    when: 31 October 2042, dawn
+    where: [Westside]
+    places: [Observatory Hill, coast road]
+    tags: [chapter finale, separation]
+    purpose: Break them, honestly.
+    beats:
+      - Noah lays the still on the projector bench. 14 October 2030. Their father in the passenger seat. Ethan driving.
+      - The player, as Noah, asks. Every line offered is a real question and there is no right one.
+      - Ethan says he drove him there. He says he left. He will not say why, or what the messages mean, and he looks as if he is about to.
+      - Noah says he has known for twelve years that Ethan was not in bed that night, and waited twelve years to be told.
+      - Ethan, now under the player's control, walks after him down the hill in the rain. He can call out. Nothing he says is the thing that matters.
+      - Noah takes the coast road on foot. Ethan drives the other way. The player reaches for the switch control and it is empty.
+    switching: {mode: LOCKED, note: Two scripted hand-offs, then the switch portrait is removed from the screen. It stays gone until 4.7.}
+    reveal: Ethan drove their father to the pier and has lied about it for twelve years.
+    fail: No failure state.
+    transition: Black. The sound of one car. Chapter title.

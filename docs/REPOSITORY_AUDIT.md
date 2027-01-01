@@ -84,6 +84,14 @@ Client samples for an NVIDIA service that turns speech into face animation. The 
 - **Engine plugins:** [NVIDIA lists Maya and Unreal 5.5 and 5.6](https://developer.nvidia.com/blog/nvidia-open-sources-audio2face-animation-model). None for Godot.
 - **Plan for the slice:** mouth shapes driven by timed dialogue. That also suits a phone better. An offline lip-sync tool is still to be chosen and audited.
 
+## CMU motion capture recordings
+
+Recorded movement of real people, used for walking, running, sprinting, turning, standing and talking.
+
+- **Rights:** the database says the data is "free for use in research and commercial projects worldwide". It asks published work to carry this text, so it belongs in the game's credits: "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
+- **Safety:** plain text files of joint angles. Nothing from the repository is run. Our own `tools/characters/mocap.py` reads them.
+- **Limits:** no fingers, rough wrists, and some takes (subjects 141 and 143) play at twice their real speed. The fastest usable run is about 4.8 m/s, so the sprint is that run with slightly larger movements.
+
 ## Other candidates named in the brief
 
 | Candidate | Finding |

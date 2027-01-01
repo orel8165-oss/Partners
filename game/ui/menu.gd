@@ -81,6 +81,7 @@ func open(p: String) -> void:
 			_row("SET_GRAPHICS", ["SET_LOW", "SET_MID", "SET_HIGH"], "quality", [0, 1, 2])
 			_row("SET_SUB_SIZE", ["SET_SMALL", "SET_MEDIUM", "SET_LARGE"], "subtitle_size", [0, 1, 2])
 			_slide("SET_MUSIC", "music", 0.0, 1.0)
+			_slide("SET_VOICES", "voices", 0.0, 1.0)
 			_slide("SET_EFFECTS", "effects", 0.0, 1.0)
 			_slide("SET_CAMERA_SPEED", "camera_speed", 0.3, 2.0)
 			_row("SET_INVERT", ["SET_OFF", "SET_ON"], "invert", [false, true])
@@ -88,6 +89,10 @@ func open(p: String) -> void:
 			_row("SET_REDUCED_MOTION", ["SET_OFF", "SET_ON"], "reduced_motion", [false, true])
 			_row("FPS", ["SET_OFF", "SET_ON"], "show_fps", [false, true])
 			_button("UI_BACK", func() -> void: open(from))
+			_gap(14)
+			_text("UI_CREDITS", 20, 700)
+			_credit("The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.")
+			_credit("Voices: ElevenLabs (elevenlabs.io)")
 	_place()
 	if Controls.device != "touch":
 		for c in box.find_children("*", "Button", true, false):
@@ -117,6 +122,15 @@ func _text(k: String, size: int, weight: int) -> void:
 	l.add_theme_font_size_override("font_size", size)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if size < 40 else TextServer.AUTOWRAP_OFF
 	box.add_child(l)
+
+
+## Credits keep the wording their owners ask for, so they are not translated.
+func _credit(t: String) -> void:
+	_text(t, 15, 400)
+	var l: Label = box.get_child(-1)
+	l.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
+	l.text_direction = Control.TEXT_DIRECTION_LTR
+	l.modulate.a = 0.75
 
 
 func _gap(h: float) -> void:

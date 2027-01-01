@@ -45,7 +45,7 @@ The first playable mission, in `game/`. Results are in [VERTICAL_SLICE.md](VERTI
 - Build with `game/build.sh`. The Android file is signed with a throwaway test key, so remove an older version from the phone before installing a newer one.
 - The exported game was started on Linux and drew the title screen. The Android and Windows files have not been run on a phone or on Windows.
 - The character tool inside `ara3d` was blocked by the session's safety check and was not run. Only the CC0 data files were used, with our own builder.
-- ElevenLabs voices were not used: the connected account is on the free plan, which does not allow commercial use.
+- Voices: 76 of the brothers' 117 Hebrew lines were made with ElevenLabs at Orel's request, on the free plan, which does not allow commercial use. They must be made again on a paid plan before the game is sold. The sound has not been checked by a Hebrew speaker yet.
 
 ## 2027-01-01: new vehicles and better characters
 
@@ -72,6 +72,10 @@ Fixes after Orel played 0.2 on the phone.
 - The portrait shows the brother being played, with his name under it. Holding it still shows what he notices.
 - Switching has its own button at the bottom right. `hud.can_switch` is only true when the step needs the other brother, so the button stays hidden and Tab is ignored until then.
 - Sprint button: a tap keeps it on until the stick is let go, and holding it works too. On a keyboard, Shift sprints and plain movement jogs.
+- **Movement.** Walking, running, sprinting, turning on the spot, standing and talking now come from recordings of real people (`tools/characters/mocap.py`). Each character walks like a different person.
+- People go where they face, swing round smoothly, lean into curves, and step up kerbs without a jump. Changing between walk, run and sprint keeps the legs in step. Footsteps sound when a foot lands.
+- Planted feet slide less. In `game/dev/moves.tscn`, which plays every movement in a row, Ethan went from 0.72 to 0.23 m/s walking and from 0.95 to 0.29 running.
+- Sprinting widens the view a little. Settings ends with the credits that the movement recordings and the voices ask for.
 - Switching plays a short move: the camera leans in, a sweep in the other brother's colour shows his face, and the camera pulls back from him. With reduced motion it is a plain fade.
 
 ## Godot link

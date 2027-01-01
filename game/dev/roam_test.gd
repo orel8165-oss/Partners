@@ -102,7 +102,8 @@ func _reach() -> void:
 	g.cruise.set_physics_process(false)
 	for p: Array in Roam.PLACES:
 		g.roam.found = {}
-		g.ethan.put((g.cruise._snap(p[1])[0] as Vector3) + Vector3(0, 0.3, 0), 0.0)
+		# a warehouse stands between the street and the pier, so he starts behind it
+		g.ethan.put(Vector3(-40, 0.3, 160) if p[0] == "PLACE_PIER" else (g.cruise._snap(p[1])[0] as Vector3) + Vector3(0, 0.3, 0), 0.0)
 		var t := 0.0
 		while t < 30.0 and not g.roam.found.has(p[0]):
 			var d: Vector3 = p[1] - g.ethan.global_position

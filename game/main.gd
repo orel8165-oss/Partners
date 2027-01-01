@@ -775,7 +775,8 @@ func _sounds() -> void:
 	Sfx.loop("rain", (0.55 if up else 0.08) * w)
 	Sfx.loop("city", 0.4 if up else 0.05)
 	Sfx.loop("vault", 0.0 if up else 0.55)
-	Sfx.loop("engine", 0.34 + 0.2 * resp.gas if drive else 0.0, 0.7 + absf(resp.speed) * 0.045, 4.0)
+	# the engine is as loud as a voice on the radio, so it steps further back while someone speaks
+	Sfx.loop("engine", (0.34 + 0.2 * resp.gas) * (0.45 if Sfx.voice.playing else 1.0) if drive else 0.0, 0.7 + absf(resp.speed) * 0.045, 4.0)
 	Sfx.loop("tyres", clampf(absf(resp.speed) / 30.0, 0.0, 0.55) if drive else 0.0, 0.9 + resp.speed * 0.01, 4.0)
 	var siren := amb.visible and playing and mission.i <= mission._ix("over")
 	Sfx.loop("siren", (0.16 if up else 0.03) if siren else 0.0)

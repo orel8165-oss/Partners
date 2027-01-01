@@ -7,7 +7,7 @@ const PATH := "user://settings.cfg"
 const LANGS := ["he", "en"]
 
 var values := {
-	"language": "he", "quality": 1, "subtitle_size": 1, "music": 0.7, "effects": 0.9,
+	"language": "he", "quality": 1, "subtitle_size": 1, "music": 0.7, "voices": 1.0, "effects": 0.9,
 	"camera_speed": 1.0, "invert": false, "left_handed": false, "reduced_motion": false, "show_fps": false,
 }
 
@@ -33,7 +33,7 @@ func put(key: String, value: Variant) -> void:
 
 func apply() -> void:
 	TranslationServer.set_locale(values.language)
-	for b: Array in [["Music", values.music], ["Effects", values.effects]]:
+	for b: Array in [["Music", values.music], ["Voices", values.voices], ["Effects", values.effects]]:
 		var i := AudioServer.get_bus_index(b[0])
 		if i >= 0:
 			AudioServer.set_bus_volume_db(i, linear_to_db(maxf(b[1], 0.0001)))

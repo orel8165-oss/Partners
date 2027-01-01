@@ -129,6 +129,9 @@ func _update(delta: float) -> void:
 		fov = 62.0 + (0.0 if Settings.values.reduced_motion else absf(car.speed) * 0.42)
 	else:
 		var a := target as Actor
+		if a and a.wish_sprint and a.shown > 4.4 and not Settings.values.reduced_motion:
+			fov = 64.0
+			d += 0.35
 		if a and a.wish.length() > 0.2 and idle_look < 0.0 and Controls.device != "keys":
 			yaw = lerp_angle(yaw, a.yaw, (1.0 - exp(-delta * 0.9)) * clampf(1.0 - a.wish.normalized().dot(-forward()), 0.0, 1.0))
 	var e := near * near * (3.0 - 2.0 * near)

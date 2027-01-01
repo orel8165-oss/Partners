@@ -61,6 +61,7 @@ ACT_RUN,ריצה,Run,,Touch button
 ACT_ENTER_CAR,להיכנס לרכב,Get in,,Touch button
 ACT_EXIT_CAR,לצאת מהרכב,Get out,,Touch button
 ACT_BRAKE,בלם,Brake,,Touch button
+UI_CREDITS,קרדיטים,Credits,,Heading at the end of the settings
 ACT_SPRINT,ספרינט,Sprint,,Touch button for running fast
 ACT_SWITCH,החלפה,Switch,,Touch button for switching brother
 ACT_GAS,גז,Gas,,Touch button

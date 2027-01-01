@@ -75,6 +75,7 @@ Fixes after Orel played 0.2 on the phone.
 - **Movement.** Walking, running, sprinting, turning on the spot, standing and talking now come from recordings of real people (`tools/characters/mocap.py`). Each character walks like a different person.
 - People go where they face, swing round smoothly, lean into curves, and step up kerbs without a jump. Changing between walk, run and sprint keeps the legs in step. Footsteps sound when a foot lands.
 - Planted feet slide less. In `game/dev/moves.tscn`, which plays every movement in a row, Ethan went from 0.72 to 0.23 m/s walking and from 0.95 to 0.29 running.
+- Sprinting widens the view a little. Settings ends with the credits that the movement recordings and the voices ask for.
 - Switching plays a short move: the camera leans in, a sweep in the other brother's colour shows his face, and the camera pulls back from him. With reduced motion it is a plain fade.
 
 ## Godot link

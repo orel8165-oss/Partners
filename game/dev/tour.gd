@@ -3,7 +3,7 @@ extends Node3D
 const VIEWS := {
 	"side": [Vector3(-14, 1.9, -226), Vector3(-200, 9, -231)], "esplanade": [Vector3(-309, 2.0, -150), Vector3(-325, 8, -250)], "beach": [Vector3(-334, 1.6, -190), Vector3(-414, 18, -232)],
 	"west": [Vector3(-157, 2, -250), Vector3(-168, 7, -330)], "neon": [Vector3(163, 2, -130), Vector3(155, 8, -220)], "neon2": [Vector3(240, 2, -341), Vector3(150, 7, -347)],
-	"park": [Vector3(-118, 2.2, -384), Vector3(-88, 2.5, -404)], "tower": [Vector3(150, 2, -215), Vector3(85, 45, -165)], "docks": [Vector3(30, 2, 158), Vector3(110, 10, 165)], "light": [Vector3(-180, 2, 165), Vector3(-306, 10, 214)],
+	"park": [Vector3(-106, 2.2, -386), Vector3(-92, 2.5, -404)], "tower": [Vector3(150, 2, -215), Vector3(85, 45, -165)], "docks": [Vector3(30, 2, 158), Vector3(110, 10, 165)], "light": [Vector3(-180, 2, 165), Vector3(-306, 10, 214)],
 	"planet": [Vector3(-230, 2, -592), Vector3(-230, 9, -640)], "river": [Vector3(-120, 2, -706), Vector3(60, 9, -770)], "mercy": [Vector3(2, 2, 40), Vector3(1, 5, -60)], "cross": [Vector3(10, 2, 2), Vector3(200, 6, -1)], "over": [Vector3(-420, 210, 260), Vector3(0, 0, -250)],
 }
 

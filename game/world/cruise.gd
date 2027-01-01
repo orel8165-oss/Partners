@@ -308,6 +308,10 @@ func _parked() -> void:
 	body.collision_layer = 4
 	body.collision_mask = 0
 	add_child(body)
+	# loads the bus now, so the first one does not make the game stutter
+	var bus := Mats.vehicle_node("bus", Color.WHITE)
+	bus.visible = false
+	add_child(bus)
 	for p: Array in city.layout.parked:
 		var k: String = ["sedan", "hatch", "suv", "sedan", "van"][r.randi() % 5]
 		var m := Mats.vehicle_node(k, Color(Traffic.PAINT[r.randi() % Traffic.PAINT.size()]))

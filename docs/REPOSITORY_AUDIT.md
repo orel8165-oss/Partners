@@ -12,6 +12,10 @@ Target hardware: a laptop with a GTX 960, 16 GB DDR3 and about 50 GB free, and a
 | godot-mcp | `1209744` (2026-04-16) | MIT | Godot | **Use**, built from source. Tested |
 | UnrealClaude | `1f97837` (2026-06-26), v1.5.1 | MIT | Unreal 5.7 only | **Not used.** The engine is Godot. Not tested |
 | claude-code-game-studios | `abc0de7` (2026-11-09), v1.3.0 | MIT | Any | **Reference only** for now |
+| blender-skills | `7867ac6` (2026-12-29), v2.2.0 | MIT | Any | **Reference.** Its vehicle, hard-surface and budget guides were followed |
+| meshoptimizer / gltfpack | `f098fa6` (2026-12-30), v1.3 | MIT | Any | **Use.** Tested: thins out every vehicle and the city people |
+| xatlas | `f700c77` (2022-07-26); Python binding 0.0.11 | MIT | Any | **Use.** Tested: lays out the vehicles' shading maps |
+| autoremesher | `1068b15` (2026-12-07) | MIT | Any | **Not used in the build.** Tested, see below |
 | ACE-Step 1.5 | `2e59c9d` (2026-12-14) | MIT code and model | Any | **Optional, not on this laptop** |
 | Audio2Face-3D-Samples | `a2d0150` (2026-03-11) | Apache-2.0 samples; separate NVIDIA terms for the service and models | Unreal and Maya plugins | **Do not install.** The laptop cannot run it |
 
@@ -25,6 +29,16 @@ Lets Claude build and edit models in Blender.
 - **Paid and online extras:** Meshy, Tripo, Hyper3D, World Labs, RenderBoy and others need keys or credit. Do not use them without approval. Poly Haven assets are CC0; Sketchfab models each have their own licence.
 - **Licence:** GPL covers the tool. We do not ship it in the game.
 - **Install script:** `install.sh` pipes a remote script and always takes the latest version. We use the pinned package instead.
+
+## Model tools added on 2027-01-01
+
+Orel asked for these for the car and character models. None of them ships inside the game.
+
+- **blender-skills:** 95 text guides plus a small copy script. No network calls were found in the scripts or the skills, except one optional skill for Meshy, a paid service, which is not used. Its `.mcp.json` starts an unpinned `blender-mcp`, so do not copy that file over ours. We read the guides and did not install the pack: most of its 95 skills do not concern this game.
+- **meshoptimizer:** built from source. `gltfpack` runs offline. `tools/vehicles/build.py` and `tools/characters/build.py` call it. Godot uses the same library for its detail levels.
+- **xatlas:** no commits since 2022, but small, finished and without dependencies. We use the [Python binding](https://github.com/mworchel/xatlas-python) that its README links to.
+- **autoremesher:** built from source and run on the sedan's paintwork: 3,326 triangles became 943 quads in 0.3 seconds. It reads and writes OBJ only, so materials, texture positions and bone weights are lost. Our models need all three. It would help with a raw sculpt or a 3D scan.
+- **mcp-for-blender:** already set up, see above. The models are built by scripts so that they can be rebuilt exactly, so it was not needed for this step.
 
 ## godot-mcp
 

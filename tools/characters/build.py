@@ -63,6 +63,61 @@ def raster(uv, tris, vals, size):
     return out
 
 
+def spread(a, ok, steps=8):
+    """Grows painted pixels outwards, so that filtering never picks up an empty one."""
+    a = a.copy(); ok = ok.copy(); a[~ok] = 0
+    for _ in range(steps):
+        t = np.zeros_like(a); c = np.zeros(ok.shape)
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                t += np.roll(a, (dy, dx), (0, 1)); c += np.roll(ok, (dy, dx), (0, 1))
+        new = (~ok) & (c > 0); a[new] = (t[new].T / c[new]).T; ok |= new
+    return a, ok
+
+
+def shade(part, solid, size, rays=36, reach=.22):
+    """How open each spot is: soft shadow under the chin, in the collar, the armpits and the folds."""
+    from embreex import rtcore_scene as rt
+    from embreex.mesh_construction import TriangleMesh
+    z = 512
+    m = raster(part["uv"], part["tri"], np.concatenate([part["pos"], part["nrm"]], 1), z); ok = ~np.isnan(m[..., 0])
+    P, N = m[ok][:, :3], m[ok][:, 3:]; N = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+    S = rt.EmbreeScene(); off = 0; V = []; F = []
+    for q in solid:
+        V.append(q["pos"]); F.append(q["tri"] + off); off += len(q["pos"])
+    TriangleMesh(S, np.concatenate(V).astype("f4")[np.concatenate(F)])
+    T = np.cross(N, np.where(np.abs(N[:, :1]) > .8, [[0, 1., 0]], [[1., 0, 0]])); T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9); B = np.cross(N, T)
+    hit = np.zeros(len(P))
+    for a, b in np.random.default_rng(3).random((rays, 2)):
+        r, t = np.sqrt(a), 2 * np.pi * b
+        D = T * r * np.cos(t) + B * r * np.sin(t) + N * np.sqrt(1 - a)
+        d = S.run((P + N * .006).astype("f4"), D.astype("f4"), query="DISTANCE")
+        hit += np.clip(1 - d / reach, 0, 1) ** .6
+    o = np.zeros((z, z)); o[ok] = 1 - hit / rays
+    o, k = spread(o, ok); o[~k] = 1
+    im = Image.fromarray((np.clip(o, 0, 1) * 255).astype("u1")).filter(ImageFilter.GaussianBlur(1)).resize((size, size), Image.BICUBIC)
+    return np.asarray(im) / 255.
+
+
+def scalp(part, hair, size, colour):
+    """Tints the skin under and just outside the hair, so the hairline fades in instead of starting with an edge."""
+    from scipy.spatial import cKDTree
+    z = 512
+    m = raster(part["uv"], part["tri"], part["pos"], z); ok = ~np.isnan(m[..., 0]); d = np.ones((z, z))
+    tri = hair["pos"][hair["tri"]]; g = [(i / 5, j / 5, 1 - (i + j) / 5) for i in range(6) for j in range(6 - i)]
+    pts = np.concatenate([tri[:, 0] * i + tri[:, 1] * j + tri[:, 2] * k for i, j, k in g])
+    d[ok] = cKDTree(pts).query(m[ok], distance_upper_bound=.1)[0].clip(0, 1)
+    im = lambda a: np.asarray(Image.fromarray((np.clip(a, 0, 1) * 255).astype("u1")).resize((size, size), Image.BICUBIC)) / 255.
+    k = im(np.clip(1 - (d - .001) / .009, 0, 1) ** 1.5 * ok)
+    return np.clip(k * .62 * (.9 + .1 * noise(size, 2, 11)), 0, 1), hexc(colour) * .8, im(np.clip(1 - (d - .008) / .03, 0, 1) * ok)
+
+
+def bump(a, strength=1.5):
+    """A normal map from the light and dark of a picture."""
+    g = a[..., :3].mean(2); dy, dx = np.gradient(g); n = np.stack([-dx * strength * 8, dy * strength * 8, np.ones_like(g)], -1)
+    return n / np.linalg.norm(n, axis=-1, keepdims=True) * .5 + .5
+
+
 def noise(size, cell, seed=0):
     r = np.random.default_rng(seed)
     g = Image.fromarray((r.random((size // cell + 2,) * 2) * 255).astype("u1")).resize((size, size), Image.BICUBIC)
@@ -133,7 +188,7 @@ class Person:
         return dict(pos=self.m(self.p.copy())[vi], nrm=N[vi], uv=uv, tri=t, w=WEIGHTS[vi], morphs=morphs)
 
 
-def skin_texture(P, body, spec, size=1024):
+def skin_texture(P, body, spec, size=1024, hair=None, ao=None):
     a = arr(tex(spec["skin"]), size)
     a = a * np.array(spec.get("tone", (1, 1, 1)))
     pm = raster(body["uv"], body["tri"], body["pos"], size)
@@ -150,6 +205,19 @@ def skin_texture(P, body, spec, size=1024):
     # dirt and tiredness under the eyes
     bag = np.exp(-((y - eye[1] + .016) / .007) ** 2 - ((np.abs(x) - eye[0]) / .014) ** 2) * (z > hd[2] + .04)
     a *= 1 - .1 * bag[..., None] * np.array([.6, 1, .8])
+    # blood shows through at the cheeks, the nose, the ears and the lips
+    face = (z > hd[2] + .03) * ok
+    flush = np.exp(-((y - eye[1] + .04) / .018) ** 2 - ((np.abs(x) - .042) / .018) ** 2) * face * .5 + np.exp(-((y - eye[1] + .036) / .012) ** 2 - (x / .013) ** 2) * (z > hd[2] + .08) * .5
+    flush += (np.abs(x) > .068) * np.exp(-((y - eye[1] + .015) / .03) ** 2) * ok * .45
+    dark = spec.get("tone", (1, 1, 1))[0] * a[ok].mean()
+    a *= 1 + flush[..., None] * np.array([.05, -.16, -.15]) * np.clip(dark * 2, .3, 1)
+    if hair is not None:
+        k, c, near_ = scalp(body, hair, size, spec["hairc"])
+        # the source pictures are pale along the hairline, so borrow the colour of the forehead
+        fore = a[ok & (np.abs(x) < .03) & (np.abs(y - eye[1] - .03) < .008) & (z > hd[2] + .05)].mean(0); near_ = (near_ * .75 * (y > eye[1] - .05))[..., None]
+        a = a * (1 - near_) + fore * (.95 + .1 * mid)[..., None] * near_; a = a * (1 - k[..., None] * np.array([.74, .73, .72])) + c * .12 * k[..., None]
+    if ao is not None:
+        a *= np.clip(ao, .25, 1)[..., None] ** np.array([.75, 1.05, 1.1])
     return a
 
 
@@ -162,7 +230,7 @@ def stars(x, y, pts, r):
     return m
 
 
-def cloth(P, part, spec, size=1024):
+def cloth(P, part, spec, size=1024, ao=None):
     """Recolours plain grey cloth by where it sits on the body, then adds panels, bands, seams and wear."""
     base = arr(tex(spec["tex"]), size).mean(2)
     base = base / np.median(base[base > .3]) if (base > .3).any() else base
@@ -185,6 +253,10 @@ def cloth(P, part, spec, size=1024):
     sg = np.sign(x)
     ua = np.linalg.norm(pm[..., :3] - np.where(sg[..., None] > 0, J[INDEX["uarm.L"]], J[INDEX["uarm.R"]]), axis=-1)
     armw = sum(W[..., INDEX[f"{b}.{s}"]] for b in ("uarm", "farm") for s in SIDES)
+    # how far out along the arm, so that seams follow the sleeve and not the triangles
+    out_ = np.zeros_like(x)
+    for sd, side in ((1, "L"), (-1, "R")):
+        o = J[INDEX[f"uarm.{side}"]]; d = np.array([sd, -.12 * 1, 0.]); out_ = np.where(sg * sd > 0, (pm[..., :3] - o) @ d, out_)
     chest = J[INDEX["chest"]][1]; neck = J[INDEX["neck"]][1]
     near = lambda d, r: np.clip(.5 + (r - np.abs(d)) / .0022, 0, 1)
     def put(mask, c, r=None, k=1.):
@@ -203,7 +275,17 @@ def cloth(P, part, spec, size=1024):
         elif kind == "cuff":
             put(top * near(ua - it[2], it[3]) * (armw > .5), it[1], .25)
         elif kind == "sleeve":
-            put(top & (armw > .45), it[1])
+            on = np.clip((out_ + .012) / .0025, 0, 1) * (armw > .1); put(top * on, it[1]); put(top * near(out_ + .012, .0022) * (armw > .1), it[2] if len(it) > 2 else "#0d121b")
+        elif kind == "seam":
+            put(top * near(out_ + .012, .0016) * (armw > .1), it[1]); put(top * near(out_ + .018, .0007) * (armw > .1) * (np.sin(y * 1500) > 0), it[2])
+        elif kind == "pocket":
+            cx, cy, w, h = it[2]; fx, fy = np.abs(np.abs(x) - cx), y - cy - chest; fr = (z > J[INDEX["chest"]][2]) * top * (armw < .4)
+            edge = np.maximum(fx - w, np.abs(fy) - h); put(near(edge, .0018) * fr, it[1]); put(near(edge + .005, .0006) * fr, "#6b7076", k=.6)
+            put(near(fy - h * .45, .0016) * (fx < w) * fr, it[1])
+        elif kind == "elbow":
+            put(top * np.clip((.055 - np.abs(ua - it[2])) / .004, 0, 1) * (armw > .5), it[1])
+        elif kind == "belt":
+            put(near(y - waist + .03, .016) * (armw < .2), it[1], .4); put(near(y - waist + .03, .012) * near(x, .02) * (z > J[INDEX["hips"]][2]) * (armw < .2), "#8d9193", .3)
         elif kind == "zip":
             put(top * near(x, .005) * (z > J[INDEX["chest"]][2]) * (armw < .2), it[1], .35)
         elif kind == "patch":
@@ -222,7 +304,9 @@ def cloth(P, part, spec, size=1024):
     out = out * (1 - wear[..., None]) + wear[..., None] * (out * 1.5 + .05)
     wet = np.clip((.14 - y) / .14, 0, 1)
     out *= (1 - .45 * wet)[..., None]
-    out[~ok] = hexc(spec["top"]) * .7
+    if ao is not None:
+        out *= (np.clip(ao, .2, 1) ** 1.15)[..., None]
+    out, k = spread(out, ok); out[~k] = hexc(spec["top"]) * .7
     return out, rough
 
 
@@ -240,10 +324,12 @@ def atlas_bits(eye, brow, lash, teeth, browc):
     for k, (n, box, c) in dict(eyes=(eye, (0, 0, 512), None), eyebrows=(brow, (512, 0, 512), browc), eyelashes=(lash, (0, 512, 512), "#1a1412"), teeth=(teeth, (512, 512, 512), None)).items():
         im = tex(n).convert("RGBA")
         if c:
-            im = Image.fromarray((np.clip(dyed(n, c), 0, 1) * 255).astype("u1"), "RGBA")
+            q = dyed(n, c)
+            if k == "eyebrows": q[..., :3] = q[..., :3] * .7 + hexc(c) * .75; q[..., 3] = np.clip(q[..., 3] * 1.35, 0, 1)
+            im = Image.fromarray((np.clip(q, 0, 1) * 255).astype("u1"), "RGBA")
         im = im.resize((box[2],) * 2, Image.LANCZOS)
         if k == "eyes":
-            im = Image.fromarray(np.clip(np.asarray(im).astype(float) * [1.25, 1.2, 1.15, 1], 0, 255).astype("u1"), "RGBA"); im.putalpha(255)
+            im = Image.fromarray(np.clip(np.asarray(im).astype(float) * ([1.02, 1.14, 1.18, 1] if eye == "eyes_brown.png" else [1.15, 1.15, 1.12, 1]), 0, 255).astype("u1"), "RGBA"); im.putalpha(255)
         A.paste(im, box[:2]); rects[k] = (box[0] / 1024, box[1] / 1024, box[2] / 1024)
     p = f"{TMP}/bits.png"; A.save(p)
     return p, rects
@@ -313,6 +399,11 @@ def write(P, name, groups, style):
         g.j["animations"].append(an)
     os.makedirs(OUT, exist_ok=True)
     g.save(f"{OUT}/{name}.glb")
+    if style == "npc":
+        # city people are never seen as close as the brothers, so gltfpack (meshoptimizer) thins them out
+        import subprocess
+        subprocess.run([os.environ.get("GLTFPACK", "gltfpack"), "-i", f"{OUT}/{name}.glb", "-o", f"{TMP}/{name}.glb", "-noq", "-kn", "-km", "-af", "0", "-ac", "-si", f"{12000 / total:.3f}", "-se", "0.004"], check=True, stdout=subprocess.DEVNULL)
+        import shutil; shutil.copy(f"{TMP}/{name}.glb", f"{OUT}/{name}.glb")
     print(name, "triangles", total, "height %.2f" % (P.p[:13380, 1].max() * .1 - J.floor), {k: round(v, 2) for k, v in info.items()}, "%.1f MB" % (os.path.getsize(f"{OUT}/{name}.glb") / 1e6))
 
 
@@ -326,16 +417,18 @@ def hero(name, s):
     for k, (kind, id_) in dict(eyes=("eyeMesh", 0), eyebrows=("eyebrows", s["brows"]), eyelashes=("eyelashes", "eyelashes01"), teeth=("teeth", "teeth_base")).items():
         q = P.pack(kind, id_); u, v, z = rect[k]; q["uv"] = np.clip(q["uv"], 0, 1) * z + [u, v]; parts.append(q)
     hair = P.pack("hair", s["hair"])
-    skin = save(skin_texture(P, body, s), "skin.jpg")
-    c, r = cloth(P, fit_, s["cloth"])
+    solid = [body, fit_, shoes, hair]
+    skin = save(skin_texture(P, body, s, 1024, hair, shade(body, solid, 1024)), "skin.jpg", 95)
+    c, r = cloth(P, fit_, s["cloth"], 2048, shade(fit_, solid, 2048))
     ct = save(c, "cloth.jpg")
     hm = item("hair", s["hair"])["material"]; om = item("outfits", s["outfit"])["material"]; sm = item("shoes", s["shoes"])["material"]
-    ht = save(dyed(hm.get("dye", hm["diffuse"]), s["hairc"], 1.3), "hair.png")
+    hc = dyed(hm.get("dye", hm["diffuse"]), s["hairc"], 1.15); hs_ = shade(hair, [hair, body], hc.shape[0], reach=.05)
+    hc[..., :3] *= (.45 + .6 * hs_)[..., None]; ht = save(hc, "hair.png"); hn = save(bump(hc), "hair_n.jpg", 94)
     st = save(arr(tex(sm["diffuse"]), 512) * np.array(s.get("shoetone", (1, 1, 1))), "shoes.jpg")
     norm = lambda m: save(arr(tex(m["normal"]), 1024), m["normal"].rsplit(".", 1)[0] + ".jpg", 94) if m.get("normal") else None
     write(P, name, [("Face", [(body, dict(name="skin", tex=skin, rough=.55)), (merge(parts), dict(name="bits", tex=bits, rough=.25, mask=True, double=True, cutoff=.35))]),
                     ("Clothes", [(fit_, dict(name="cloth", tex=ct, normal=norm(om), rough=.75, double=True)), (shoes, dict(name="shoes", tex=st, normal=norm(sm), rough=.45)),
-                                 (hair, dict(name="hair", tex=ht, rough=.5, mask=True, double=True, cutoff=.4))])], name)
+                                 (hair, dict(name="hair", tex=ht, normal=hn, rough=.62, mask=True, double=True, cutoff=.4))])], name)
 
 
 def extra(name, s):
@@ -350,31 +443,37 @@ def extra(name, s):
     def put(a, x, y, z):
         im = Image.fromarray((np.clip(a, 0, 1) * 255).astype("u1")).convert("RGBA").resize((z, z), Image.LANCZOS); A.paste(im, (x, y))
         return x / size, y / size, z / size
-    c, _ = cloth(P, fit_, s["cloth"], 1024)
-    R = [put(skin_texture(P, body, s, 1024), 0, 0, 512), put(c, 512, 0, 512), put(dyed(hm.get("dye", hm["diffuse"]), s["hairc"], 1.3), 0, 512, 512),
+    solid = [body, fit_, shoes, hair]
+    c, _ = cloth(P, fit_, s["cloth"], 1024, shade(fit_, solid, 1024))
+    R = [put(skin_texture(P, body, s, 1024, hair, shade(body, solid, 1024)), 0, 0, 512), put(c, 512, 0, 512), put(dyed(hm.get("dye", hm["diffuse"]), s["hairc"], 1.3), 0, 512, 512),
          put(arr(tex(sm["diffuse"]), 256), 512, 512, 256), put(dyed(item("eyebrows", s["brows"])["material"]["diffuse"], s["hairc"]), 768, 512, 256), put(arr(tex(s["eyes"]), 256), 512, 768, 256)]
     parts = [body, fit_, hair, shoes, brow, eye]
     for q, (u, v, z) in zip(parts, R):
         q["uv"] = np.clip(q["uv"], 0, 1) * z + [u, v]; q["morphs"] = None
     p = f"{TMP}/{name}.png"; A.save(p)
-    write(P, name, [("Body", [(merge(parts), dict(name="person", tex=p, rough=.7, mask=True, double=True, cutoff=.4))])], "npc")
+    # one normal map for the same layout: the clothes' own folds, and strands for the hair
+    Nn = Image.new("RGB", (size, size), (128, 128, 255)); om = item("outfits", s["outfit"])["material"]
+    if om.get("normal"): Nn.paste(Image.open(DATA + "textures/" + om["normal"]).convert("RGB").resize((512, 512), Image.LANCZOS), (512, 0))
+    Nn.paste(Image.fromarray((bump(np.asarray(A.crop((0, 512, 512, 1024))).astype(float) / 255, 1.) * 255).astype("u1")), (0, 512))
+    np_ = f"{TMP}/{name}_n.jpg"; Nn.save(np_, quality=93)
+    write(P, name, [("Body", [(merge(parts), dict(name="person", tex=p, normal=np_, rough=.7, mask=True, double=True, cutoff=.4))])], "npc")
 
 
 SILVER = "#aeb6ba"
 BROTHER = {"nose/nose-hump-incr": .25, "nose/nose-scale-vert-incr": .15, "mouth/mouth-scale-horiz-incr": .1, "eyebrows/eyebrows-trans-down": .2}
 HEROES = {
-    "ethan": dict(face=True, body=dict(age=.1, muscle=.72, weight=.56, height=.54, ideal=.75, race=dict(caucasian=.82, african=.1, asian=.08),
+    "ethan": dict(face=True, body=dict(age=.1, muscle=.64, weight=.5, height=.54, ideal=.75, race=dict(caucasian=.82, african=.1, asian=.08),
                   details={**BROTHER, "head/head-square": .35, "chin/chin-width-incr": .35, "chin/chin-prominent-incr": .3, "chin/chin-bones-incr": .25, "cheek-bones": 0} | {"eyebrows/eyebrows-angle-down": .15, "neck/neck-scale-horiz-incr": .3}),
                   skin="skin_young_caucasian_male2.jpg", tone=(.93, .87, .82), stubble=.5, eyes="eyes_darkbrown.png", brows="eyebrow001", hair="short01", hairc="#2b1e17",
-                  outfit="male_casualsuit03", shoes="shoes04", grow=lambda v: np.where(v[:, 1] > .9, .13, .03)[:, None],
+                  outfit="male_casualsuit03", shoes="shoes04", grow=lambda v: np.where(v[:, 1] > .9, .07, .02)[:, None],
                   cloth=dict(tex="outfit_male_casualsuit03_solid.jpg", top="#33373c", legs="#1d2126", hem=.03,
-                             paint=[("yoke", "#22262b", .085), ("band", SILVER, -.02, .016, "#f2a541"), ("cuff", SILVER, .2, .014), ("zip", "#8b8f92"), ("patch", "#f2a541", (.085, .085), .026, .009), ("side", "#3b4046"), ("knee", "#15181c")])),
+                             paint=[("yoke", "#22262b", .085), ("band", SILVER, -.02, .016, "#f2a541"), ("cuff", SILVER, .2, .014), ("seam", "#0f1113", "#6b7076"), ("pocket", "#15181b", (.078, .058, .042, .034)), ("elbow", "#1d2125", .28), ("zip", "#8b8f92"), ("patch", "#f2a541", (.085, .105), .024, .007), ("belt", "#14110f"), ("side", "#3b4046"), ("knee", "#15181c")])),
     "noah": dict(face=True, body=dict(age=0., muscle=.46, weight=.4, height=.5, ideal=.7, race=dict(caucasian=.82, african=.1, asian=.08),
                  details={**BROTHER, "head/head-oval": .5, "chin/chin-width-decr": .2, "chin/chin-height-incr": .1, "mouth/mouth-angles-up": .25, "eyes/eye-scale-incr": .25, "cheek-bones": 0}),
                  skin="skin_young_caucasian_male.jpg", tone=(.95, .88, .84), stubble=.14, eyes="eyes_brown.png", brows="eyebrow007", hair="culturalibre_hair_02", hairc="#4d3423",
                  outfit="male_casualsuit05", shoes="shoes02", grow=.05,
                  cloth=dict(tex="outfit_male_casualsuit05_solid.jpg", top="#1f2f4a", legs="#39424f", hem=.04,
-                            paint=[("sleeve", "#6c7884"), ("band", "#45c4e6", .1, .006, "#16233a"), ("patch", "#101b2e", (-.085, .06), .034, .028), ("stars", "#e6f0f5", (-.085, .06)), ("knee", "#2b323c")])),
+                            paint=[("sleeve", "#66727e", "#0e1726"), ("band", "#45c4e6", .1, .006, "#16233a"), ("patch", "#101b2e", (-.085, .06), .034, .028), ("stars", "#e6f0f5", (-.085, .06)), ("knee", "#2b323c")])),
 }
 for h in HEROES.values():
     h["body"]["details"].pop("cheek-bones", None)
@@ -389,7 +488,7 @@ AF, AS = dict(race=dict(african=1.)), dict(race=dict(asian=1.))
 PEOPLE = {
     "luis": npc("male", "skin_middleage_caucasian_male.jpg", "short02", "#211a17", "male_casualsuit03", "#7a4a2c", "#2c3440", age=.28, weight=.7, muscle=.5, tone=(.84, .74, .66), paint=[("zip", "#d8d0c0")]),
     "teen": npc("male", "skin_young_african_male.jpg", "afro01", "#15110f", "male_casualsuit03", "#b8862f", "#27313d", "shoes02", age=0., muscle=.3, weight=.35, height=.3, paint=[("band", "#efe6d2", .05, .03, "#7a5518")], **AF),
-    "walker_a": npc("female", "skin_young_asian_female.jpg", "bob01", "#171314", "female_casualsuit01", "#8a3b46", "#262b36", weight=.42, **AS),
+    "walker_a": npc("female", "skin_young_asian_female.jpg", "bob02", "#171314", "female_casualsuit01", "#8a3b46", "#262b36", weight=.42, **AS),
     "walker_b": npc("male", "skin_middleage_african_male.jpg", "short01", "#171412", "male_elegantsuit01", "#2e3540", "#232831", "shoes03", age=.3, weight=.6, **AF),
     "walker_c": npc("female", "skin_middleage_caucasian_female.jpg", "ponytail01", "#6b4630", "toigo_female_double-breasted_suit", "#a5896a", "#3a3430", age=.25, weight=.55),
     "walker_d": npc("male", "skin_old_caucasian_male.jpg", "short02", "#a9a6a2", "male_casualsuit03", "#54685f", "#4a4338", age=.65, weight=.6, paint=[("band", "#e0d8c8", .04, .012, "#3c4b44")]),

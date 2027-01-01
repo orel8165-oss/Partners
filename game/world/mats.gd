@@ -51,24 +51,29 @@ static func city(n: String) -> Material:
 	return m
 
 
-## Vehicle parts: colour, roughness, metal, glow, part number for the shader.
-const CAR := {
-	"paint": [Color(1, 1, 1), 0.25, 0.3, 0.0, 1], "glass": [Color(0.1, 0.12, 0.14), 0.06, 0.5, 0.0, 5], "trim": [Color(0.13, 0.135, 0.14), 0.55, 0.0, 0.0, 0],
-	"rim": [Color(0.72, 0.74, 0.77), 0.3, 0.9, 0.0, 5], "rubber": [Color(0.12, 0.12, 0.125), 0.9, 0.0, 0.0, 0], "dark": [Color(0.08, 0.08, 0.085), 0.8, 0.0, 0.0, 0],
-	"plate": [Color(0.85, 0.86, 0.84), 0.55, 0.0, 0.0, 0], "white": [Color(0.86, 0.88, 0.9), 0.3, 0.1, 0.0, 0], "stripe_red": [Color(0.82, 0.1, 0.1), 0.35, 0.0, 0.05, 0],
-	"stripe_amber": [Color(0.95, 0.55, 0.14), 0.35, 0.0, 0.25, 0], "stripe_silver": [Color(0.75, 0.78, 0.8), 0.25, 0.2, 0.2, 0], "headlight": [Color(1, 0.94, 0.82), 0.2, 0.0, 3.4, 0],
-	"taillight": [Color(1, 0.05, 0.03), 0.3, 0.0, 1.3, 4], "indicator": [Color(1, 0.5, 0.08), 0.3, 0.0, 0.5, 0], "buswindow": [Color(1, 0.8, 0.55), 0.2, 0.0, 0.8, 0],
-	"busdest": [Color(1, 0.6, 0.15), 0.3, 0.0, 1.5, 0], "beacon_a": [Color(1, 0.08, 0.05), 0.2, 0.0, 0.6, 2], "beacon_b": [Color(0.55, 0.75, 1), 0.2, 0.0, 0.6, 3],
-}
+## Vehicle parts in the order of PARTS in tools/vehicles/surface.py: colour, roughness, metal, glow, and how the shader treats it.
+## 0 plain, 1 body paint, 2 beacon A, 3 beacon B, 4 brake light, 5 metal, 6 window, 7 lamp cover
+const CAR := [
+	["paint", Color(1, 1, 1), 0.24, 0.25, 0.0, 1], ["glass", Color(0.075, 0.09, 0.105), 0.05, 0.3, 0.0, 6], ["trim", Color(0.1, 0.104, 0.11), 0.55, 0.0, 0.0, 0],
+	["rim", Color(0.66, 0.68, 0.71), 0.28, 0.85, 0.0, 5], ["rubber", Color(0.1, 0.1, 0.104), 0.88, 0.0, 0.0, 0], ["dark", Color(0.045, 0.046, 0.05), 0.85, 0.0, 0.0, 0],
+	["plate", Color(0.85, 0.86, 0.84), 0.5, 0.0, 0.0, 0], ["white", Color(0.86, 0.88, 0.9), 0.28, 0.1, 0.0, 5], ["stripe_red", Color(0.8, 0.08, 0.08), 0.3, 0.0, 0.05, 0],
+	["stripe_amber", Color(0.95, 0.52, 0.12), 0.32, 0.0, 0.2, 0], ["stripe_silver", Color(0.75, 0.78, 0.8), 0.25, 0.2, 0.16, 0], ["headlight", Color(1, 0.95, 0.86), 0.2, 0.0, 3.4, 0],
+	["taillight", Color(1, 0.05, 0.03), 0.3, 0.0, 1.5, 4], ["indicator", Color(1, 0.5, 0.08), 0.3, 0.0, 0.35, 0], ["buswindow", Color(1, 0.8, 0.55), 0.12, 0.0, 0.55, 6],
+	["busdest", Color(1, 0.6, 0.15), 0.3, 0.0, 1.5, 0], ["beacon_a", Color(1, 0.08, 0.05), 0.15, 0.0, 0.6, 2], ["beacon_b", Color(0.55, 0.75, 1), 0.15, 0.0, 0.6, 3],
+	["lens", Color(0.055, 0.06, 0.068), 0.08, 0.2, 0.0, 7], ["redlens", Color(0.3, 0.012, 0.012), 0.1, 0.0, 0.06, 7], ["chrome", Color(0.62, 0.64, 0.66), 0.22, 0.9, 0.0, 5],
+	["gap", Color(0.02, 0.02, 0.022), 0.9, 0.0, 0.0, 0], ["disc", Color(0.42, 0.42, 0.43), 0.45, 0.8, 0.0, 0], ["sign", Color(1, 1, 1), 0.3, 0.0, 1.0, 0],
+]
 
 
-static func car_material() -> ShaderMaterial:
-	if not cache.has("car"):
+static func car_material(n: String) -> ShaderMaterial:
+	var key := "car_" + n
+	if not cache.has(key):
 		var m := ShaderMaterial.new()
 		m.shader = preload("res://shaders/car.gdshader")
 		m.set_shader_parameter("noise_tex", load(C + "noise.png"))
-		cache["car"] = m
-	return cache["car"]
+		m.set_shader_parameter("shade_tex", load("res://assets/vehicles/%s_shade.png" % n))
+		cache[key] = m
+	return cache[key]
 
 
 static func dress(root: Node) -> void:
@@ -89,22 +94,26 @@ static func vehicle(n: String) -> ArrayMesh:
 	var uv := PackedVector2Array()
 	var uv2 := PackedVector2Array()
 	var cu := PackedFloat32Array()
+	var shade := PackedFloat32Array()
 	var idx := PackedInt32Array()
 	for m: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var wheel := m.name.begins_with("Wheel")
 		var t := m.transform
 		for s in m.mesh.get_surface_count():
 			var a := m.mesh.surface_get_arrays(s)
-			var c: Array = CAR.get(m.mesh.surface_get_material(s).resource_name.get_slice(".", 0), CAR.trim)
 			var base := v.size()
 			var vs: PackedVector3Array = a[Mesh.ARRAY_VERTEX]
 			var ns: PackedVector3Array = a[Mesh.ARRAY_NORMAL]
+			var ps: PackedColorArray = a[Mesh.ARRAY_COLOR]
+			var us: PackedVector2Array = a[Mesh.ARRAY_TEX_UV]
 			for i in vs.size():
+				var c: Array = CAR[clampi(roundi((ps[i].r * 255.0 - 4.0) / 8.0), 0, CAR.size() - 1)]
 				v.append(t * vs[i])
 				nr.append(t.basis * ns[i])
-				col.append((c[0] as Color).srgb_to_linear())
-				uv.append(Vector2(c[1], c[2]))
-				uv2.append(Vector2(c[3], c[4]))
+				col.append((c[1] as Color).srgb_to_linear())
+				uv.append(Vector2(c[2], c[3]))
+				uv2.append(Vector2(c[4], c[5]))
+				shade.append_array([us[i].x, us[i].y])
 				cu.append_array([t.origin.x, t.origin.y, t.origin.z, 1.0 if wheel else 0.0])
 			for i: int in a[Mesh.ARRAY_INDEX]:
 				idx.append(base + i)
@@ -117,12 +126,13 @@ static func vehicle(n: String) -> ArrayMesh:
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_CUSTOM0] = cu
+	arr[Mesh.ARRAY_CUSTOM1] = shade
 	arr[Mesh.ARRAY_INDEX] = idx
 	var im := ImporterMesh.new()
-	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, null, "", Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, null, "", (Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RG_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
 	im.generate_lods(50.0, 25.0, [])
 	var am := im.get_mesh()
-	am.surface_set_material(0, car_material())
+	am.surface_set_material(0, car_material(n))
 	cache[key] = am
 	return am
 

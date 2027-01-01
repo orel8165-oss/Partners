@@ -11,9 +11,9 @@ def clips(style):
     e = style == "ethan"; n = style == "noah"
     gait = dict(ethan=dict(stride=1., swing=17, elbow=14, lean=2, loose=.7, abd=9, toeout=6, head=1),
                 noah=dict(stride=.96, swing=26, elbow=20, lean=5, loose=1.35, abd=6, toeout=3, head=4)).get(style, dict(stride=.88, swing=18, elbow=16, lean=2, loose=1., abd=6))
-    stand = dict(ethan=dict(legl=(-1, 5, 9, 2, 0, 0), legr=(1, 5, 9, 2, 0, 0), arml=(-2, 9, 0, 16, 10, 0), armr=(-2, 9, 0, 16, 10, 0), cx=-2, curl=28),
+    stand = dict(ethan=dict(legl=(-1, 5, 9, 2, 0, 0), legr=(1, 5, 9, 2, 0, 0), arml=(-1, 6, 0, 17, 10, 0), armr=(-2, 6, 0, 15, 10, 0), cx=-2, curl=28),
                  noah=dict(legl=(3, 4, 12, 9, 3, 0), legr=(-3, 3, 4, 1, 1, 0), hz=-3, sz=3, cx=5, sx=2, nx=6, dx=-8, arml=(4, 5, 0, 20, 12, 0), armr=(8, 8, 10, 34, 20, 0), curl=30)).get(style,
-                 dict(legl=(1, 3, 7, 3, 0, 0), legr=(-1, 3, 7, 2, 0, 0), arml=(2, 6, 0, 18, 8, 0), armr=(4, 6, 0, 22, 8, 0), curl=26))
+                 dict(legl=(1, 3, 7, 3, 0, 0), legr=(-1, 3, 7, 2, 0, 0), arml=(2, 4, 0, 18, 8, 0), armr=(4, 4, 0, 22, 8, 0), curl=26))
     S = lambda **k: {**stand, **k}
     c = {}
     c["idle"] = (8., True, lambda t: add(add(stand, breathe(t)), sway(t, 8., 1 if e else 1.6)))
@@ -34,6 +34,14 @@ def clips(style):
 
     c["reach"] = (1.4, False, keys([(0, S()), (.45, S(armr=(68, 6, 4, 26, 20, 0), cx=6, cy=12)), (.95, S(armr=(66, 6, 4, 30, 20, 0), cx=6, cy=12)), (1.4, S())]))
 
+    if e or n:
+        # hit by a car: thrown back, flat on the ground towards -Z with the feet where they were, then up again
+        flat = dict(ground=0., hx=-89, oy=-.84, oz=-.9, cx=-2, dx=4, dy=14, legl=(3, 12, 14, 8, -20, 0), legr=(20, 9, 10, 34, -10, 0), arml=(8, 58, 0, 34, 20, 0), armr=(14, 42, 0, 58, 20, 0), curl=30)
+        c["fall"] = (1., False, keys([(0, S()), (.14, dict(ground=1., hx=-10, sx=10, cx=14, dx=16, oz=-.08, legl=(22, 6, 6, 16, 0, 0), legr=(8, 6, 6, 24, 0, 0), arml=(46, 30, 0, 40, 0, 0), armr=(52, 34, 0, 46, 0, 0), curl=12)),
+                                      (.42, dict(ground=0., hx=-48, oy=-.4, oz=-.5, sx=8, cx=12, dx=22, legl=(52, 8, 6, 44, 0, 0), legr=(38, 8, 6, 30, 0, 0), arml=(40, 62, 0, 30, 0, 0), armr=(30, 66, 0, 34, 0, 0), curl=10)),
+                                      (.66, dict(flat, hx=-84, oy=-.82, dx=20, legl=(30, 12, 10, 26, -10, 0), legr=(36, 9, 10, 44, -10, 0), arml=(16, 66, 0, 20, 20, 0), armr=(20, 58, 0, 30, 20, 0))), (.8, dict(flat, dx=-4)), (1., flat)]))
+        c["getup"] = (1.5, False, keys([(0, flat), (.5, dict(ground=0., hx=-22, oy=-.82, oz=-.62, sx=22, cx=18, dx=-6, legl=(74, 12, 8, 96, 10, 0), legr=(52, 12, 8, 62, 0, 0), arml=(-38, 22, 0, 24, 0, 0), armr=(-30, 24, 0, 30, 0, 0), curl=8)),
+                                        (.95, dict(ground=1., hx=34, oz=-.2, sx=14, cx=8, dx=-20, legl=(104, 10, 10, 112, 14, 0), legr=(66, 8, 8, 104, 4, 20), arml=(40, 16, 10, 40, 30, 0), armr=(62, 10, 14, 34, 40, 0), curl=26)), (1.5, S())]))
     if e or style == "npc":
         c["stop"] = (4., True, lambda t: add(S(armr=(88, 14, 0, 12, -90, 0, 74), curlr=(14, 2, 2, 2, 2), arml=(6, 26, 0, 26, 10, 0), cx=-2, cy=10, dy=-6, legl=(9, 6, 6, 6, 2, 0), legr=(-7, 6, 12, 2, 2, 0)), breathe(t)))
         w1 = S(arml=(64, 44, 10, 20, 70, 0), armr=(56, 22, 20, 48, 70, 0), cy=-12, dy=14, curl=10, legl=(6, 7, 8, 5, 2, 0), legr=(-5, 7, 12, 2, 2, 0))

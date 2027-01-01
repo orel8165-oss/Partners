@@ -1,12 +1,12 @@
 # Vertical slice
 
-Status: proposed, not approved. The same tests apply to either engine. Story details come from the mission documents.
+Status: proposed. Built in Godot 4.8. Story details come from the mission documents.
 
 **Goal:** 10 to 15 minutes that prove both brothers, one street, one interior, one car and one scene work together on the phone and the laptop.
 
 ## Order of work
 
-1. **Speed test.** A plain street with lights, rain and moving boxes, run on the phone and laptop. This sets the real art budget, so it comes before any art.
+1. **Speed test.** A plain street with lights, rain and moving boxes, run on the phone and laptop. This sets the real art budget, so it comes before any art. Built: see `speed_test/`. Waiting for results from real devices.
 2. **Two brothers.** Walking, camera, touch and controller input, and switching.
 3. **Car.**
 4. **Mission and dialogue.**

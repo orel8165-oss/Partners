@@ -26,14 +26,15 @@ Still unknown: exact GPU variant and video memory, CPU, Windows version, SSD or 
 
 **Godot on a phone.** [Godot's Mobile renderer](https://docs.godotengine.org/en/stable/tutorials/rendering/renderers.html) has no volumetric fog, screen-space reflections, screen-space ambient occlusion, SDFGI or subsurface scattering. The phone look would rely on baked light, reflection probes, glow, depth fog and wet-surface materials. Forward+ can add the rest on a strong PC.
 
-**Recommendation:** Godot 4.8 on current hardware. Unreal is the better visual match for the brief, and the right choice if a stronger PC becomes available.
+**Outcome:** Godot 4.8. Unreal is the better visual match for the brief, but does not fit the laptop.
 
 ## Decision log
 
 | Date | Decision | Status |
 |---|---|---|
 | 2027-01-01 | Add a high-end phone as a target | Decided by Orel |
-| 2027-01-01 | Use Unreal Engine | Orel's pick, made before the disk and hardware figures above were reported. Waiting for confirmation |
+| 2027-01-01 | Use Godot 4.8 | Decided by Orel after seeing the disk and hardware figures above. Replaces an earlier pick of Unreal the same day |
+| 2027-01-01 | Use the Mobile renderer as the shared base for phone and laptop | Proposed. The speed test will confirm it |
 | 2027-01-01 | Use Blender through mcp-for-blender, pinned to 2.7.1, safe mode on, telemetry off | Done, reversible |
 | 2027-01-01 | Leave out Audio2Face | Hardware cannot run it |
 | 2027-01-01 | Install only one engine integration | From the brief |

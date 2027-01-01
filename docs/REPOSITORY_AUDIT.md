@@ -9,8 +9,8 @@ Target hardware: a laptop with a GTX 960, 16 GB DDR3 and about 50 GB free, and a
 | Tool | Commit | Licence | Engine | Verdict |
 |---|---|---|---|---|
 | mcp-for-blender | `b4b723b` (2026-12-29), v2.7.1 | GPL-3.0-or-later | Any | **Use.** Tested |
-| godot-mcp | `1209744` (2026-04-16) | MIT | Godot | **Use only if Godot is chosen**, built from source. Tested |
-| UnrealClaude | `1f97837` (2026-06-26), v1.5.1 | MIT | Unreal 5.7 only | **Prefer Epic's built-in server** if Unreal is chosen. Not tested |
+| godot-mcp | `1209744` (2026-04-16) | MIT | Godot | **Use**, built from source. Tested |
+| UnrealClaude | `1f97837` (2026-06-26), v1.5.1 | MIT | Unreal 5.7 only | **Not used.** The engine is Godot. Not tested |
 | claude-code-game-studios | `abc0de7` (2026-11-09), v1.3.0 | MIT | Any | **Reference only** for now |
 | ACE-Step 1.5 | `2e59c9d` (2026-12-14) | MIT code and model | Any | **Optional, not on this laptop** |
 | Audio2Face-3D-Samples | `a2d0150` (2026-03-11) | Apache-2.0 samples; separate NVIDIA terms for the service and models | Unreal and Maya plugins | **Do not install.** The laptop cannot run it |
@@ -51,7 +51,7 @@ A project template with 49 agent roles, about 75 skills and a set of hooks.
 - **Fit:** its README says the Godot, Unity and Unreal route has not been tested the way its browser-game route has.
 - **Cost and friction:** roles ask before every file write and can start more agents, which uses a lot of a Claude plan.
 - **Safety:** hooks are local shell scripts. The only network call found in the hooks is an update check to GitHub.
-- **Plan:** not copied in wholesale, because it would replace this repository's `CLAUDE.md`, settings and workflow. Once an engine is chosen, borrow individual checklists, such as engine notes and performance review.
+- **Plan:** not copied in wholesale, because it would replace this repository's `CLAUDE.md`, settings and workflow. Borrow individual checklists, such as engine notes and performance review.
 
 ## ACE-Step 1.5
 

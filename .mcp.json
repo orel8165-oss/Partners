@@ -2,11 +2,21 @@
   "mcpServers": {
     "blender": {
       "command": "uvx",
-      "args": ["--python", "3.11", "mcp-for-blender==2.7.1"],
+      "args": [
+        "--python",
+        "3.11",
+        "mcp-for-blender==2.7.1"
+      ],
       "env": {
         "BLENDER_MCP_SAFE_MODE": "1",
         "DISABLE_TELEMETRY": "true"
       }
+    },
+    "godot": {
+      "command": "node",
+      "args": [
+        "tools/vendor/godot-mcp/build/index.js"
+      ]
     }
   }
 }

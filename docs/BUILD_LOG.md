@@ -14,6 +14,20 @@ Everything here ran on a temporary cloud machine (Ubuntu 24.04, no graphics card
 
 No game project exists yet, and frame rate has not been measured on any device.
 
+## 2027-01-01: speed test 0.1
+
+`speed_test/` is a seeded street at three detail levels, each at golden hour and on a rainy night, with a 15 minute heat test. It shows average fps, the 95th percentile frame time, graphics time and triangle count, and saves `report.json` locally. It sends nothing.
+
+- All six steps and the results screen ran on the cloud machine with software drawing. Those frame rates mean nothing for real devices.
+- The Android file is signed with a throwaway test key and its signature verifies. It has not been run on a phone.
+- The Windows file has not been run on Windows, and it is not signed.
+- It does not test animated characters, large textures or streaming, so real budgets must sit below its results.
+- Build it again with `speed_test/build.sh`. On the cloud machine, the Android folder Godot checks for was made from Ubuntu's `apksigner`, `zipalign` and `adb` plus empty folders, because this export type does not compile Android code.
+
+## Godot link
+
+Run `node tools/setup_godot_mcp.mjs` and set `GODOT_PATH` to the Godot 4.8 program. **Undo:** delete `tools/vendor/` and the `godot` entry in `.mcp.json`.
+
 ## Blender link on the laptop
 
 Needs [Blender](https://www.blender.org/download/) and [uv](https://docs.astral.sh/uv/). No administrator rights are needed for these two steps.

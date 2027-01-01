@@ -77,6 +77,7 @@ func open(p: String) -> void:
 			_row("SET_GRAPHICS", ["SET_LOW", "SET_MID", "SET_HIGH"], "quality", [0, 1, 2])
 			_row("SET_SUB_SIZE", ["SET_SMALL", "SET_MEDIUM", "SET_LARGE"], "subtitle_size", [0, 1, 2])
 			_slide("SET_MUSIC", "music", 0.0, 1.0)
+			_slide("SET_VOICES", "voices", 0.0, 1.0)
 			_slide("SET_EFFECTS", "effects", 0.0, 1.0)
 			_slide("SET_CAMERA_SPEED", "camera_speed", 0.3, 2.0)
 			_row("SET_INVERT", ["SET_OFF", "SET_ON"], "invert", [false, true])

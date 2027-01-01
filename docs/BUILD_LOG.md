@@ -1,0 +1,54 @@
+# Build log
+
+## 2027-01-01: audit and tool setup
+
+Everything here ran on a temporary cloud machine (Ubuntu 24.04, no graphics card). **Nothing has been installed on the laptop or phone.**
+
+| Step | Result |
+|---|---|
+| Cloned the six repositories and read their docs, install scripts and key code | Done |
+| mcp-for-blender 2.7.1 with Blender 4.0.2 | Passed: connected, read the scene, added an object, and safe mode blocked a script importing `os` |
+| Godot 4.8 stable, checksum verified | Runs |
+| godot-mcp built from `1209744` | Passed: 14 tools, created a scene, refused a script path as a node type |
+| UnrealClaude, ACE-Step, Audio2Face | Not run. See the audit |
+
+No game project exists yet, and frame rate has not been measured on any device.
+
+## 2027-01-01: speed test 0.1
+
+`speed_test/` is a seeded street at three detail levels, each at golden hour and on a rainy night, with a 15 minute heat test. It shows average fps, the 95th percentile frame time, graphics time and triangle count, and saves `report.json` locally. It sends nothing.
+
+- All six steps and the results screen ran on the cloud machine with software drawing. Those frame rates mean nothing for real devices.
+- The Android file is signed with a throwaway test key and its signature verifies. Orel later ran it on a phone; see the results below.
+- The Windows file has not been run on Windows, and it is not signed.
+- It does not test animated characters, large textures or streaming, so real budgets must sit below its results.
+- Build it again with `speed_test/build.sh`. On the cloud machine, the Android folder Godot checks for was made from Ubuntu's `apksigner`, `zipalign` and `adb` plus empty folders, because this export type does not compile Android code.
+
+### Results: Galaxy S23 Ultra, 2027-01-01
+
+SM-S918B, Adreno 740, Mobile renderer on Vulkan, 3088x1440, capped at 60 Hz.
+
+| Test | Average fps | 95% of frames under (ms) | Graphics (ms) | Triangles |
+|---|---|---|---|---|
+| Low, golden hour | 60 | 21.5 | 10.3 | 0.25 M |
+| Low, rainy night | 60 | 21.7 | 11.4 | 0.42 M |
+| Medium, golden hour | 60 | 21.9 | 12.3 | 1.48 M |
+| Medium, rainy night | 60 | 21.6 | 12.5 | 1.20 M |
+| Heat test, minute 1 (Medium, rainy night) | 60 | 20.3 | 12.5 | 1.72 M |
+
+Not measured yet: the High level, heat after one minute, and the laptop.
+
+## Godot link
+
+Run `node tools/setup_godot_mcp.mjs` and set `GODOT_PATH` to the Godot 4.8 program. **Undo:** delete `tools/vendor/` and the `godot` entry in `.mcp.json`.
+
+## Blender link on the laptop
+
+Needs [Blender](https://www.blender.org/download/) and [uv](https://docs.astral.sh/uv/). No administrator rights are needed for these two steps.
+
+1. Run `uvx mcp-for-blender==2.7.1 install-addon`.
+2. In Blender, open Edit > Preferences > Add-ons and enable "MCP for Blender". Leave the telemetry consent box unticked.
+
+Claude Code then picks up `.mcp.json` when opened in this folder.
+
+**Undo:** disable and remove the add-on in Blender, delete `.mcp.json`, and run `uv cache clean mcp-for-blender`.

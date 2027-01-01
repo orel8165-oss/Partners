@@ -10,6 +10,7 @@ const LAYER_GROUND := 8
 const LAYER_RAIN := 16
 
 var env: Environment
+var world_env: WorldEnvironment
 var sky: ShaderMaterial
 var sun: DirectionalLight3D
 var layout: Dictionary
@@ -113,9 +114,9 @@ func _sky() -> void:
 	env.fog_sky_affect = 0.25
 	env.fog_aerial_perspective = 0.35
 	env.adjustment_enabled = true
-	var we := WorldEnvironment.new()
-	we.environment = env
-	add_child(we)
+	world_env = WorldEnvironment.new()
+	world_env.environment = env
+	add_child(world_env)
 	sun = DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -292,6 +293,8 @@ func _apply() -> void:
 	e.fog_density = env.fog_density
 	e.ambient_light_energy = env.ambient_light_energy
 	e.ambient_light_color = env.ambient_light_color
+	if not is_visible_in_tree():
+		return
 	RenderingServer.global_shader_parameter_set("night", f.call("night"))
 	RenderingServer.global_shader_parameter_set("wetness", f.call("wet"))
 	RenderingServer.global_shader_parameter_set("raining", f.call("rain"))
@@ -315,6 +318,9 @@ func _process(delta: float) -> void:
 	train.position.x -= 24.0 * delta
 	if train.position.x < -700.0:
 		train.position.x = 420.0
+	if not is_visible_in_tree():
+		mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
+		return
 	train.visible = absf(train.position.x) < 190.0
 	var cam := get_viewport().get_camera_3d()
 	if cam == null:
@@ -322,7 +328,7 @@ func _process(delta: float) -> void:
 	rain.global_position = cam.global_position
 	_place_lamps(cam.global_position - cam.global_basis.z * 7.0)
 	var q := Settings.quality()
-	var on := q > 0 and visible and cam.global_position.y > 0.0 and weather > 0.1
+	var on := q > 0 and is_visible_in_tree() and cam.global_position.y > 0.0 and weather > 0.1
 	mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	var k := clampf(weather * 3.0, 0.0, 1.0) if on else 0.0
 	for n: String in ["road", "walk"]:
@@ -349,3 +355,7 @@ func _place_lamps(p: Vector3) -> void:
 		lamps[i].visible = i < order.size() and weather > 0.15
 		if i < order.size():
 			lamps[i].global_position = order[i][1]
+
+
+func wet() -> float:
+	return clampf(weather * 1.3 - 0.3, 0.0, 1.0)

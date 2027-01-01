@@ -66,7 +66,8 @@ void fragment() {
 		float lane = abs(abs(abs(UV.x) - 3.5) - 1.75);
 		c *= 1.0 - 0.16 * smoothstep(0.55, 0.0, abs(lane - 0.75)) * (COLOR.r < 0.75 ? 1.0 : 0.0);
 		float p = paint(UV, COLOR.r) * smoothstep(0.24, 0.5, fine + 0.18 * t.a + 0.04);
-		vec3 pc = COLOR.r < 0.75 && abs(UV.x) < 0.4 ? vec3(0.78, 0.5, 0.12) : vec3(0.72, 0.72, 0.68);
+		float jz = abs(mod(-UV.y + 57.5, 115.0) - 57.5);
+		vec3 pc = COLOR.r < 0.75 && abs(UV.x) < 0.4 && (jz > 11.45 || UV.y < -712.0) ? vec3(0.78, 0.5, 0.12) : vec3(0.72, 0.72, 0.68);
 		c = mix(c, pc, p * 0.82);
 	}
 	float curbside = paving ? 0.0 : smoothstep(5.2, 6.9, abs(UV.x)) * 0.12 * (COLOR.r < 0.75 ? 1.0 : 0.0);

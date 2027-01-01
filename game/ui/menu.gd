@@ -1,0 +1,170 @@
+class_name Menu
+extends CanvasLayer
+## Title screen, pause and settings. Containers mirror themselves in Hebrew.
+
+signal new_game
+signal resume_save
+signal resumed
+signal retry
+signal restart
+signal to_title
+
+var root: Control
+var shade: ColorRect
+var box: VBoxContainer
+var scroll: ScrollContainer
+var page := ""
+var from := "title"
+
+
+func _ready() -> void:
+	layer = 10
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	root = Control.new()
+	root.theme = Hud.theme()
+	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(root)
+	shade = ColorRect.new()
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(shade)
+	scroll = ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	root.add_child(scroll)
+	box = VBoxContainer.new()
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override("separation", 10)
+	scroll.add_child(box)
+	get_viewport().size_changed.connect(_place)
+	close()
+
+
+func close() -> void:
+	page = ""
+	root.hide()
+
+
+func open(p: String) -> void:
+	page = p
+	root.show()
+	root.layout_direction = Control.LAYOUT_DIRECTION_RTL if Settings.rtl() else Control.LAYOUT_DIRECTION_LTR
+	for c in box.get_children():
+		box.remove_child(c)
+		c.queue_free()
+	shade.color = Color(0.01, 0.015, 0.025, 0.25 if p == "title" else 0.72)
+	match p:
+		"title":
+			_text("GAME_TITLE", 92, 700)
+			_text("GAME_TAGLINE", 21, 400)
+			_gap(20)
+			if Save.has():
+				_button("UI_CONTINUE", resume_save.emit)
+			_button("UI_NEW_GAME", new_game.emit)
+			_button("UI_SETTINGS", func() -> void: _settings("title"))
+			if not OS.has_feature("mobile"):
+				_button("UI_QUIT", get_tree().quit)
+		"pause":
+			_text("UI_PAUSE", 48, 700)
+			_gap(8)
+			_button("UI_RESUME", resumed.emit)
+			_button("UI_RETRY", retry.emit)
+			_button("UI_RESTART_MISSION", restart.emit)
+			_button("UI_SETTINGS", func() -> void: _settings("pause"))
+			_button("UI_QUIT", to_title.emit)
+		"settings":
+			_text("UI_SETTINGS", 40, 700)
+			_row("SET_LANGUAGE", ["SET_LANG_HE", "SET_LANG_EN"], "language", ["he", "en"])
+			_row("SET_GRAPHICS", ["SET_LOW", "SET_MID", "SET_HIGH"], "quality", [0, 1, 2])
+			_row("SET_SUB_SIZE", ["SET_SMALL", "SET_MEDIUM", "SET_LARGE"], "subtitle_size", [0, 1, 2])
+			_slide("SET_MUSIC", "music", 0.0, 1.0)
+			_slide("SET_EFFECTS", "effects", 0.0, 1.0)
+			_slide("SET_CAMERA_SPEED", "camera_speed", 0.3, 2.0)
+			_row("SET_INVERT", ["SET_OFF", "SET_ON"], "invert", [false, true])
+			_row("SET_LEFT_HANDED", ["SET_OFF", "SET_ON"], "left_handed", [false, true])
+			_row("SET_REDUCED_MOTION", ["SET_OFF", "SET_ON"], "reduced_motion", [false, true])
+			_row("FPS", ["SET_OFF", "SET_ON"], "show_fps", [false, true])
+			_button("UI_BACK", func() -> void: open(from))
+	_place()
+	if Controls.device != "touch":
+		for c in box.find_children("*", "Button", true, false):
+			c.grab_focus()
+			break
+
+
+func _settings(f: String) -> void:
+	from = f
+	open("settings")
+
+
+func _place() -> void:
+	var v := root.get_viewport_rect().size
+	var w := 620.0 if page == "settings" else 430.0
+	var h := minf(box.get_combined_minimum_size().y, v.y - 40)
+	scroll.size = Vector2(w + 14, h)
+	var side := 84.0
+	var x := (v.x - w) * 0.5 if page == "settings" else (v.x - w - side if Settings.rtl() else side)
+	scroll.position = Vector2(x, (v.y - h) * 0.5)
+
+
+func _text(k: String, size: int, weight: int) -> void:
+	var l := Label.new()
+	l.text = k
+	l.add_theme_font_override("font", Hud.font(weight))
+	l.add_theme_font_size_override("font_size", size)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if size < 40 else TextServer.AUTOWRAP_OFF
+	box.add_child(l)
+
+
+func _gap(h: float) -> void:
+	var c := Control.new()
+	c.custom_minimum_size.y = h
+	box.add_child(c)
+
+
+func _button(k: String, f: Callable) -> void:
+	var b := Button.new()
+	b.text = k
+	b.custom_minimum_size.y = 56
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.pressed.connect(func() -> void:
+		Sfx.play("tap")
+		f.call())
+	box.add_child(b)
+
+
+func _line(k: String) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	var l := Label.new()
+	l.text = k
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	h.add_child(l)
+	box.add_child(h)
+	return h
+
+
+func _row(k: String, names: Array, key: String, vals: Array) -> void:
+	var h := _line(k)
+	for i in names.size():
+		var b := Button.new()
+		b.text = names[i]
+		b.custom_minimum_size = Vector2(96, 44)
+		if Settings.values[key] == vals[i]:
+			b.add_theme_stylebox_override("normal", root.theme.get_stylebox("pressed", "Button"))
+		b.pressed.connect(func() -> void:
+			Sfx.play("tap")
+			Settings.put(key, vals[i])
+			open.call_deferred("settings"))
+		h.add_child(b)
+
+
+func _slide(k: String, key: String, lo: float, hi: float) -> void:
+	var h := _line(k)
+	var s := HSlider.new()
+	s.min_value = lo
+	s.max_value = hi
+	s.step = 0.05
+	s.value = Settings.values[key]
+	s.custom_minimum_size = Vector2(305, 44)
+	s.value_changed.connect(func(v: float) -> void: Settings.put(key, v))
+	h.add_child(s)

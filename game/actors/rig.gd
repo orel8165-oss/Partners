@@ -1,0 +1,122 @@
+class_name Rig
+extends Node3D
+## The camera. It follows a brother or the car, or holds a shot in a scene, and never goes through a wall.
+
+var cam: Camera3D
+var target: Node3D
+var mode := "walk"
+var yaw := PI
+var pitch := -0.08
+var dist := 3.3
+var shoulder := 0.42
+var shake := 0.0
+var idle_look := 0.0
+var shape := SphereShape3D.new()
+var shot := {}
+var drift := 0.0
+var free := true
+
+
+func _ready() -> void:
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	process_priority = 10
+	cam = Camera3D.new()
+	cam.far = 950.0
+	cam.near = 0.06
+	cam.fov = 58.0
+	add_child(cam)
+	cam.make_current()
+	shape.radius = 0.16
+
+
+func follow(t: Node3D, m: String, y := NAN) -> void:
+	target = t
+	mode = m
+	shot = {}
+	if not is_nan(y):
+		yaw = y
+		pitch = -0.08 if m == "walk" else -0.16
+	_update(1.0)
+
+
+## Holds on a place. look and pos are world points, or a callable that returns them.
+func hold(pos: Variant, look: Variant, fov := 40.0) -> void:
+	shot = {"pos": pos, "look": look, "fov": fov}
+	drift = 0.0
+
+
+func bump(k: float) -> void:
+	if not Settings.values.reduced_motion:
+		shake = maxf(shake, k)
+
+
+func forward() -> Vector3:
+	return Vector3(sin(yaw), 0, cos(yaw))
+
+
+func _process(delta: float) -> void:
+	_update(delta)
+
+
+func _update(delta: float) -> void:
+	var turn := Controls.take_look(delta) if is_inside_tree() else Vector2.ZERO
+	shake = move_toward(shake, 0.0, delta * 1.4)
+	if not shot.is_empty():
+		drift += delta
+		var p: Vector3 = shot.pos.call() if shot.pos is Callable else shot.pos
+		var l: Vector3 = shot.look.call() if shot.look is Callable else shot.look
+		cam.fov = shot.fov
+		var side := (l - p).cross(Vector3.UP).normalized()
+		cam.global_position = p + side * (0.0 if Settings.values.reduced_motion else sin(drift * 0.35) * 0.05 * (l - p).length() * 0.35)
+		cam.look_at(l)
+		return
+	if target == null or not free:
+		return
+	var at := target.get_global_transform_interpolated().origin if target.is_inside_tree() else target.position
+	if turn.length() > 0.0005:
+		idle_look = 1.6
+	idle_look -= delta
+	yaw -= turn.x
+	pitch = clampf(pitch - turn.y, -1.1, 0.65)
+	var d := dist
+	var pivot := at + Vector3(0, 1.52, 0)
+	var side := shoulder
+	var fov := 58.0
+	if mode == "car":
+		var car: Car = target
+		if idle_look < 0.0:
+			yaw = lerp_angle(yaw, car.yaw, 1.0 - exp(-delta * 3.4))
+			pitch = lerpf(pitch, -0.17, 1.0 - exp(-delta * 2.0))
+		d = 6.6 + absf(car.speed) * 0.045
+		pivot = at + Vector3(0, 1.75, 0)
+		side = 0.0
+		fov = 62.0 + (0.0 if Settings.values.reduced_motion else absf(car.speed) * 0.42)
+	else:
+		var a := target as Actor
+		if a and a.wish.length() > 0.2 and idle_look < 0.0 and Controls.device != "keys":
+			yaw = lerp_angle(yaw, a.yaw, (1.0 - exp(-delta * 0.9)) * clampf(1.0 - a.wish.normalized().dot(-forward()), 0.0, 1.0))
+	var b := Basis.from_euler(Vector3(pitch, yaw + PI, 0))
+	var from := pivot
+	if side != 0.0:
+		from = pivot + b.x * side * _clear(pivot, b.x * side)
+	var back := b.z * d
+	var k := _clear(from, back)
+	cam.global_basis = b
+	cam.global_position = from + back * k
+	cam.fov = lerpf(cam.fov, fov, 1.0 - exp(-delta * 4.0))
+	if shake > 0.0:
+		cam.h_offset = randf_range(-1, 1) * shake * 0.06
+		cam.v_offset = randf_range(-1, 1) * shake * 0.06
+	else:
+		cam.h_offset = 0.0
+		cam.v_offset = 0.0
+
+
+## How far along a path the camera can move before it touches a wall, 0 to 1.
+func _clear(from: Vector3, motion: Vector3) -> float:
+	var q := PhysicsShapeQueryParameters3D.new()
+	q.shape = shape
+	q.transform = Transform3D(Basis(), from)
+	q.motion = motion
+	q.collision_mask = 1
+	return maxf(get_world_3d().direct_space_state.cast_motion(q)[0], 0.06)

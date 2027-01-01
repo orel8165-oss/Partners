@@ -14,6 +14,7 @@ config/icon="res://icon.svg"
 
 Settings="*res://core/settings.gd"
 Save="*res://core/save.gd"
+Controls="*res://core/controls.gd"
 Sfx="*res://core/sfx.gd"
 
 [display]

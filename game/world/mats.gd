@@ -38,6 +38,13 @@ static func city(n: String) -> Material:
 			m.shader = preload("res://shaders/glow.gdshader")
 		"leaf":
 			m.shader = preload("res://shaders/leaf.gdshader")
+		"lamp", "led", "screen":
+			var u := StandardMaterial3D.new()
+			u.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			u.vertex_color_use_as_albedo = true
+			u.albedo_color = Color(1.6, 1.6, 1.6) if n == "led" else Color(0.05, 0.05, 0.05)
+			cache[n] = u
+			return u
 		_:
 			return city("glass")
 	cache[n] = m

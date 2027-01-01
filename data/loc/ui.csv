@@ -75,3 +75,19 @@ HINT_SENSE_NOAH,מחזיקים את התמונה כדי לראות מערכות 
 HINT_DIRECT,עוצרים נתיב אחד כדי לשחרר את השני,Stop one lane to free the other,,
 HINT_JUNCTION,מחברים את הכבלים לפי מה שאיתן אומר,Connect the cables the way Ethan tells you,,
 HINT_CHECKPOINT,המשחק נשמר מעצמו,The game saves by itself,,
+NAME_PARAMEDIC,חובשת,Paramedic,,Subtitle name
+UI_CHECKPOINT,נקודת שמירה,Checkpoint saved,,
+UI_SWITCH,להחליף אח,Switch brother,,
+SET_SOUND,שמע,Sound,,
+SET_CAMERA_SPEED,מהירות המצלמה,Camera speed,,
+SET_INVERT,היפוך ציר אנכי,Invert vertical look,,
+SET_REDUCED_MOTION,פחות תנועה על המסך,Reduced motion,,
+HINT_KEY_MOVE,זזים עם W A S D,Move with W A S D,,Keyboard
+HINT_KEY_LOOK,מסתכלים עם העכבר,Look with the mouse,,Keyboard
+HINT_KEY_INTERACT,לחיצה על {key} לפעולה,Press {key} to interact,,Keyboard or controller. Fill with the real button
+HINT_KEY_SWITCH,לחיצה על {key} כדי לעבור אל {name},Press {key} to switch to {name},,Keyboard or controller
+HINT_PAD_MOVE,זזים עם הסטיק השמאלי,Move with the left stick,,Controller
+HINT_PAD_LOOK,מסתכלים עם הסטיק הימני,Look with the right stick,,Controller
+HINT_PAD_DRIVE,"הדק ימני לגז, שמאלי לבלם","Right trigger for gas, left for brake",,Controller
+HINT_KEY_DRIVE,"W לגז, S לבלם","W for gas, S for brake",,Keyboard
+HINT_TOUCH_DRIVE,נוגעים בדוושות כדי לנסוע ולבלום,Tap the pedals to drive and brake,,Touch

@@ -1,5 +1,5 @@
 """Animation clips written as joint angles over time, in degrees, for a body facing +Z.
-Walking and running follow published average gait curves (hip, knee, ankle against the gait cycle)."""
+Walking, running and sprinting are real recorded people, read by mocap.py."""
 import numpy as np
 from mh import BONES, INDEX, PARENT, SIDES, joint
 from math import pi, sin, cos, radians as rad
@@ -56,21 +56,6 @@ def slerp(a, b, t):
     return nrm(a + (b - a) * t)
 
 
-def curve(keys):
-    """A smooth repeating curve through (phase, value) points."""
-    k = sorted(keys)
-    p = np.array([x[0] for x in k]); v = np.array([x[1] for x in k], float)
-    p3 = np.concatenate([p-1, p, p+1]); v3 = np.tile(v, 3)
-    m = np.gradient(v3, p3)
-
-    def f(t):
-        t %= 1.
-        i = np.searchsorted(p3, t, "right") - 1
-        h = p3[i+1]-p3[i]; u = (t-p3[i])/h
-        return (2*u**3-3*u*u+1)*v3[i] + (u**3-2*u*u+u)*h*m[i] + (-2*u**3+3*u*u)*v3[i+1] + (u**3-u*u)*h*m[i+1]
-    return f
-
-
 REST = dict(hx=0., hy=0., hz=0., ox=0., oy=0., oz=0., sx=0., sy=0., sz=0., cx=0., cy=0., cz=0., nx=0., ny=0., nz=0., dx=0., dy=0., dz=0.,
             arm=(4., 7., 0., 14., 0., 0.), leg=(0., 2., 6., 2., 0., 0.), curl=22., clav=0., ground=True)
 
@@ -104,6 +89,8 @@ class Rig:
             for f in range(1, 6):
                 dd = g(f"f{f}3")-g(f"f{f}1")
                 self.curlaxis[f"{f}.{s}"] = nrm(np.cross(dd, palm))
+            # a relaxed thumb rests by the index finger, and the model's stands out
+            self.curlaxis[f"thumb.{s}"] = nrm(np.cross(g("f13") - g("f11"), g("f23") - g("f21")))
             self.A[f"uleg.{s}"] = align(g("lleg")-g("uleg"), np.array([0, 0, 1.]), (0, -1, 0), (0, 0, 1))
             self.A[f"lleg.{s}"] = align(g("foot")-g("lleg"), np.array([0, 0, 1.]), (0, -1, 0), (0, 0, 1))
             f = g("toe")-g("foot"); yaw = np.degrees(np.arctan2(f[0], f[2]))
@@ -165,6 +152,9 @@ class Rig:
                 a = self.curlaxis[f"{f}.{s}"]
                 h = rad(c) / 2
                 l = np.array([cos(h), *(a * sin(h))])
+                if f == 1 and j == 1 and not isinstance(sides[s][2], (list, tuple)):
+                    h = rad(min(sides[s][2], 36) * .95) / 2
+                    l = qm(np.array([cos(h), *(self.curlaxis[f"thumb.{s}"] * sin(h))]), l)
             elif b == "uleg":
                 f, ab, tw, *_ = sides[s][1]
                 clean[name] = qm(G[0], qm(ax(-f), qm(ax(z=sg * ab), ax(y=sg * tw))))
@@ -177,6 +167,12 @@ class Rig:
                 g = qm(clean[name], self.A[name])
             elif b == "toe":
                 l = ax(-sides[s][1][5])
+            if "raw" in P:
+                # recorded movement: whole turns for the body, arms and legs. Collarbones, fingers and eyes stay as written here
+                m = P["raw"].get(name)
+                if m is not None:
+                    clean[name] = m
+                    g = qm(qm(m, ax(x=-4, y=sg * 6)), self.A[name]) if b == "hand" else qm(m, self.A[name]) if b in ("uarm", "farm", "uleg", "lleg", "foot") else m
             if g is None:
                 g = qm(gp, l)
             G[i] = nrm(g)
@@ -193,35 +189,26 @@ class Rig:
         return loc, self.local[0] + off, feet
 
 
-HIP = curve([(0, 28), (.12, 22), (.3, 4), (.5, -11), (.62, -2), (.75, 20), (.87, 30), (.95, 29)])
-KNEE = curve([(0, 5), (.13, 19), (.28, 10), (.4, 6), (.5, 13), (.62, 42), (.73, 61), (.85, 34), (.95, 6)])
-ANK = curve([(0, 0), (.07, -6), (.25, 5), (.45, 11), (.55, 0), (.62, -17), (.72, -6), (.85, 1)])
-TOE = curve([(0, 8), (.1, 0), (.4, 2), (.55, 24), (.62, 14), (.7, 0), (.9, 6)])
-RHIP = curve([(0, 38), (.15, 24), (.38, -14), (.5, 4), (.7, 52), (.85, 50)])
-RKNEE = curve([(0, 18), (.14, 42), (.35, 22), (.45, 44), (.65, 104), (.8, 78), (.94, 18)])
-RANK = curve([(0, 4), (.15, 20), (.36, -22), (.5, -14), (.75, 2)])
+def recorded(*take, kind="cycle", arms=0., lean=0., head=0., curl=26, flip=False, **how):
+    """A loop from a recording (see mocap.py). arms: degrees further from the body, for clothes. lean and head: degrees forward. flip: swaps left and right."""
+    import mocap
+    T, speed, turns, hips, low = getattr(mocap, kind)(*take, **how); n = len(low)
+    if flip and kind != "turning": turns, hips = mocap.mirror(turns), hips * [-1, 1, 1]
+    elif flip: turns = mocap.mirror(turns)
+    Q = {k: np.array([q_from_m(m) for m in v]) for k, v in turns.items()}
+    level = np.degrees(np.arcsin(np.clip(-turns["head"][:, 1, 2], -1, 1))).mean()  # how far the recording looks down on average
 
-
-def walk(t, k):
-    """k: stride scale, arm swing, chest lean, looseness, elbow bend."""
-    L, R = t, t + .5
-    s = k["stride"]; w = 2 * pi * t
-    leg = lambda p: (HIP(p) * s + 1, 1.5 + k.get("open", 0), k.get("toeout", 5), 3 + KNEE(p) * (.5 + .5 * s), ANK(p), TOE(p))
-    arm = lambda p: (-2 + k["swing"] * cos(2*pi*p), k.get("abd", 6), 0, k["elbow"] + k["swing"] * .45 * (1 + cos(2*pi*p)), 8, 0)
-    tw = k["loose"]
-    return dict(hy=-5 * tw * cos(w), hz=3.5 * tw * sin(w), hx=2, ox=.018 * tw * sin(w),
-                sy=5 * tw * cos(w), sz=-2.5 * tw * sin(w), sx=k["lean"] * .5, cy=6 * tw * cos(w), cz=-2 * tw * sin(w), cx=k["lean"] * .5 + 1.2 * cos(2*w),
-                dy=-6 * tw * cos(w) * .9, dx=k.get("head", 0) - 1.2 * cos(2*w), dz=1.2 * tw * sin(w),
-                legl=leg(L), legr=leg(R), arml=arm(L + .5), armr=arm(R + .5), curl=k.get("curl", 26))
-
-
-def run(t, k):
-    w = 2 * pi * t
-    leg = lambda p: (RHIP(p) * k["stride"], 1, 4, RKNEE(p), RANK(p), 12 * max(0, sin(2*pi*(p-.15))))
-    arm = lambda p: (-4 + 38 * k["swing"] * cos(2*pi*p), 12, 10, 82 + 14 * cos(2*pi*p), 10, 0)
-    air = .05 * abs(sin(w + .9))
-    return dict(hy=-8 * cos(w), hz=3 * sin(w), hx=7, oy=air, sy=8 * cos(w), cy=9 * cos(w), sx=6, cx=5, dx=-9, dy=-9 * cos(w),
-                legl=leg(t), legr=leg(t + .5), arml=arm(t + .5), armr=arm(t), curl=48)
+    def f(t):
+        u = t / T % 1. * n; i = int(u); w = u - i; j = (i + 1) % n; raw = {k: slerp(q[i % n], q[j], w) for k, q in Q.items()}
+        for k, d in (("spine", .6), ("chest", 1.), ("neck", .5)):
+            raw[k] = qm(ax(lean * d), raw[k])
+        raw["head"] = qm(ax(head - level), raw["head"])
+        for s, sg in (("L", 1), ("R", -1)):
+            for k in ("uarm", "farm", "hand"): raw[f"{k}.{s}"] = qm(ax(lean * .5, 0, sg * arms * (1 if k == "uarm" else .5)), raw[f"{k}.{s}"])
+        h = hips[i % n] * (1 - w) + hips[j] * w
+        return dict(raw=raw, ox=h[0], oz=h[2], oy=low[i % n] * (1 - w) + low[j] * w, curl=curl)
+    f.speed = speed
+    return T, True, f
 
 
 def breathe(t, period=4., **extra):

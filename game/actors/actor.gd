@@ -2,11 +2,16 @@ class_name Actor
 extends CharacterBody3D
 ## A person: walking, clips, gaze, blinking and lips. The model and the node both face +Z.
 
-## walk speed, run speed, and the ground speed each clip was made for
+## top speed walking, running and sprinting, then the ground speed each of those clips was recorded at (tools/characters prints them)
 const PACE := {
-	"ethan": [1.5, 3.9, 1.12, 3.08], "noah": [1.5, 4.3, 1.09, 3.54], "luis": [1.0, 3.5, 0.94, 3.5], "teen": [1.1, 3.3, 0.86, 3.27],
-	"walker_a": [1.0, 3.2, 0.9, 3.0], "walker_b": [1.0, 3.2, 0.95, 3.0], "walker_c": [1.0, 3.2, 0.95, 3.0], "walker_d": [1.0, 3.2, 1.0, 3.2],
+	"ethan": [1.6, 3.7, 5.8, 1.71, 3.4, 5.7], "noah": [1.6, 4.1, 6.1, 1.56, 4.15, 5.1],
+	"luis": [1.1, 3.2, 3.2, 1.1, 3.05, 3.05], "teen": [1.3, 3.0, 3.0, 1.35, 2.92, 2.92],
+	"walker_a": [1.0, 2.8, 2.8, 0.99, 2.52, 2.52], "walker_b": [1.2, 3.2, 3.2, 1.24, 3.2, 3.2],
+	"walker_c": [1.15, 2.9, 2.9, 1.21, 2.7, 2.7], "walker_d": [0.95, 2.9, 2.9, 0.99, 3.06, 3.06],
 }
+const GAITS: Array[String] = ["walk", "run", "sprint"]
+## how far the body turns during one round of the turn clips
+const TURN_CLIP := deg_to_rad(82.0)
 const SHAPES := ["open", "wide", "round", "closed", "smile", "sad", "blink", "squint", "brow_up", "brow_down", "worry"]
 
 var id := ""
@@ -31,6 +36,11 @@ var track: Array = []
 var track_t := 0.0
 var track_len := 0.0
 var mood := {}
+var gait := 0
+var shown := 0.0  # smoothed ground speed, for choosing and timing clips
+var turn_v := 0.0
+var lean := Vector2.ZERO
+var lift := 0.0  # hides the jump of the capsule at a kerb
 var step_phase := 0.0
 var wet_ground := 0.0
 var solid := true
@@ -78,19 +88,30 @@ func put(p: Vector3, y: float) -> void:
 	velocity = Vector3.ZERO
 	wish = Vector3.ZERO
 	turn_to = NAN
-	if down:
-		down = false
-		model.transform = Transform3D.IDENTITY
+	turn_v = 0.0
+	shown = 0.0
+	lean = Vector2.ZERO
+	lift = 0.0
+	down = false
+	model.transform = Transform3D.IDENTITY
 	reset_physics_interpolation()
 
 
 func play(n: String, blend := 0.28, speed := 1.0) -> void:
-	if clip != n:
-		clip = n
-		anim.play(n, blend, speed)
-	else:
+	if clip == n:
 		anim.speed_scale = 1.0
 		anim.play(n, -1, speed)
+		return
+	# walking, running and sprinting all start as the left foot lands, so the legs carry on where they were
+	var at := 0.0
+	if n in GAITS:
+		at = anim.current_animation_position / anim.current_animation_length if clip in GAITS and anim.current_animation == clip else 0.3
+	elif n == "idle":
+		at = randf()
+	clip = n
+	anim.play(n, blend, speed)
+	if at > 0.0:
+		anim.seek(at * anim.current_animation_length)
 
 
 ## Holds a clip until act("") or the person is told to walk.
@@ -114,6 +135,8 @@ func knock(push: Vector3, speed: float) -> void:
 	rotation.y = yaw
 	wish = Vector3.ZERO
 	held_clip = "fall"
+	model.transform = Transform3D.IDENTITY
+	lift = 0.0
 	velocity = push * clampf(speed * 0.75, 2.5, 6.5) + Vector3(0, clampf(speed * 0.3, 1.0, 2.6), 0)
 	if anim.has_animation("fall"):
 		play("fall", 0.08)
@@ -145,48 +168,88 @@ func head() -> Vector3:
 
 func _physics_process(delta: float) -> void:
 	if not solid:
+		model.transform = Transform3D.IDENTITY
 		return
 	if down:
 		_lie(delta)
 		return
 	var pace: Array = PACE[id]
 	var moving := wish.length() > 0.08
+	var off := 0.0
 	if moving:
 		held_clip = ""
 		turn_to = NAN
-		var want := atan2(wish.x, wish.z)
-		yaw = rotate_toward(yaw, want, delta * lerpf(5.0, 11.0, clampf(absf(angle_difference(yaw, want)), 0.0, 1.0)))
+		off = angle_difference(yaw, atan2(wish.x, wish.z))
 	elif not is_nan(turn_to):
-		yaw = rotate_toward(yaw, turn_to, delta * 4.5)
+		off = angle_difference(yaw, turn_to)
+	var ahead := Vector3(velocity.x, 0, velocity.z).dot(facing())
+	# the body swings round smoothly: fast when slow on the feet, in a wider curve at a sprint
+	var most := remap(clampf(ahead, 1.5, 6.0), 1.5, 6.0, 10.0, 5.5) if moving else 2.8
+	turn_v = move_toward(turn_v, clampf(off * (11.0 if moving else 6.0), -most, most), delta * 70.0)
+	if absf(turn_v * delta) > absf(off) and signf(turn_v) == signf(off):
+		turn_v = off / delta
+	yaw = wrapf(yaw + turn_v * delta, -PI, PI)
 	rotation.y = yaw
-	var top: float = (pace[1] if wish_run else pace[0]) * clampf(wish.length(), 0.0, 1.0)
-	var flat := Vector3(velocity.x, 0, velocity.z)
-	flat = flat.move_toward(wish.normalized() * top if moving else Vector3.ZERO, delta * (9.0 if moving else 13.0))
+	# people go where they face, and slow down for a sharp turn
+	var slide := Vector3(velocity.x, 0, velocity.z) - facing() * ahead
+	var top := 0.0
+	if moving:
+		top = float(pace[2] if wish_sprint else (pace[1] if wish_run else pace[0])) * clampf(wish.length(), 0.0, 1.0) * clampf(cos(off) * 1.15, 0.0, 1.0)
+	var before := ahead
+	ahead = move_toward(ahead, top, delta * (7.5 if top > ahead else 11.0))
+	slide = slide.move_toward(Vector3.ZERO, delta * 16.0)
+	var flat := facing() * ahead + slide
 	velocity = Vector3(flat.x, -1.0 if is_on_floor() else velocity.y - 14.0 * delta, flat.z)
+	var floor_was := is_on_floor()
+	var y_was := global_position.y
 	move_and_slide()
 	# Kerbs are low, so the capsule is lifted over them instead of stopping.
 	if moving and is_on_wall() and is_on_floor():
 		var up := Transform3D(global_basis, global_position + Vector3(0, 0.22, 0))
 		if not test_move(up, wish.normalized() * 0.12):
 			global_position += Vector3(0, 0.18, 0) + wish.normalized() * 0.03
+	var rise := global_position.y - y_was
+	if floor_was and absf(rise) > 0.03 and absf(rise) < 0.4:
+		lift -= rise
+	lift *= exp(-delta * 11.0)
+	# into a curve, and a little forward when setting off
+	lean = lean.lerp(Vector2(clampf((ahead - before) / delta * 0.011, -0.07, 0.08), clampf(-turn_v * ahead * 0.011, -0.16, 0.16)), 1.0 - exp(-delta * 9.0))
+	model.transform = Transform3D(Basis.from_euler(Vector3(lean.x, 0, lean.y)), Vector3(0, lift, 0))
 	var v := Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	shown = lerpf(shown, v, 1.0 - exp(-delta * 16.0))
 	if held_clip == "":
-		if v < 0.25:
-			play("idle")
-		elif v < (pace[0] + pace[1]) * 0.45:
-			play("walk", 0.25, v / pace[2])
-		else:
-			play("run", 0.25, v / pace[3])
-	_steps(v, delta)
+		_gait(pace)
+	_steps(delta)
 
 
-func _steps(v: float, delta: float) -> void:
-	if v < 0.3 or not is_on_floor() or not is_visible_in_tree():
+## Picks the clip for the speed, and plays it just fast enough for the feet to hold the ground.
+func _gait(pace: Array) -> void:
+	if shown < 0.25:
+		if absf(turn_v) > 0.5:
+			play("turn_l" if turn_v > 0.0 else "turn_r", 0.16, minf(absf(turn_v) / TURN_CLIP * 1.2, 3.0))
+		elif clip == "idle" or not clip.begins_with("turn") or absf(turn_v) < 0.1:
+			play("idle", 0.3)
 		return
-	step_phase += delta * v / (0.72 if v < 2.5 else 1.15)
-	if step_phase > 1.0:
-		step_phase = 0.0
-		Sfx.play_at(("splash%d" if randf() < wet_ground * 0.7 else "step%d") % (randi() % 4), global_position, (0.25 if v < 2.5 else 0.45) * (1.0 if id in ["ethan", "noah"] else 0.35), randf_range(0.9, 1.1))
+	if not clip in GAITS:
+		gait = 0
+	var best := 2 if id in ["ethan", "noah"] else 1
+	# a little slack on both sides, so that the clip never flickers between two
+	if gait < best and shown > lerpf(pace[gait], pace[gait + 1], 0.5) + 0.12:
+		gait += 1
+	elif gait > 0 and shown < lerpf(pace[gait - 1], pace[gait], 0.5) - 0.12:
+		gait -= 1
+	play(GAITS[gait], 0.22, clampf(shown / pace[3 + gait], 0.55, 1.5))
+
+
+## A sound each time a foot comes down.
+func _steps(_delta: float) -> void:
+	if not clip in GAITS or anim.current_animation != clip or not is_on_floor() or not is_visible_in_tree():
+		step_phase = -1.0
+		return
+	var now := floorf((anim.current_animation_position / anim.current_animation_length - 0.06) * 2.0)
+	if now != step_phase and step_phase != -1.0:
+		Sfx.play_at(("splash%d" if randf() < wet_ground * 0.7 else "step%d") % (randi() % 4), global_position, [0.25, 0.42, 0.5][gait] * (1.0 if id in ["ethan", "noah"] else 0.35), randf_range(0.9, 1.1))
+	step_phase = now
 
 
 ## Drives the lips from the written line. Hebrew leaves most vowels out, so they are added between consonants.

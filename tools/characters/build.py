@@ -345,6 +345,9 @@ def merge(parts):
     return o
 
 
+MOVING = ("walk", "run", "sprint")
+
+
 def write(P, name, groups, style):
     g = Glb()
     J = P.rig
@@ -369,19 +372,18 @@ def write(P, name, groups, style):
     root = g.node(name=name, children=kids)
     g.j["scenes"][0]["nodes"] = [root]
     info = {}
-    for cn, (T, loop, f) in clips(style).items():
-        N = max(2, int(round(T * FPS)) + 1)
-        ts = np.linspace(0, T, N); R = np.zeros((N, len(BONES), 4)); H = np.zeros((N, 3)); fz = []
+    for cn, (T, loop, f) in clips(style, name).items():
+        fps = 48 if cn in MOVING else FPS
+        N = max(2, int(round(T * fps)) + 1)
+        ts = np.linspace(0, T, N); R = np.zeros((N, len(BONES), 4)); H = np.zeros((N, 3))
         for k, t in enumerate(ts):
-            l, h, feet = J.solve(f(t)); R[k], H[k] = l, h
-            fz.append(feet)
+            R[k], H[k], _ = J.solve(f(t))
         for k in range(1, N):
             flip = (R[k] * R[k-1]).sum(1) < 0
             R[k][flip] *= -1
-        if cn in ("walk", "run"):
-            # ground speed: how fast the planted foot slides back
-            v = [(fz[k-1][s][1] - fz[k][s][1]) * FPS for k in range(1, N) for s in SIDES if fz[k][s][0] == min(fz[k][q][0] for q in SIDES) and fz[k-1][s][1] > fz[k][s][1]]
-            info[cn] = float(np.median(v))
+        if cn in MOVING:
+            # ground speed in metres, for PACE in actor.gd: the recorded person's, scaled to this one's legs. Measured under the toes it comes out 3% lower
+            info[cn] = .97 * f.speed * sum(np.linalg.norm(J.local[INDEX[q]]) for q in ("lleg.L", "foot.L"))
         tacc = g.acc(ts.astype("<f4"), "SCALAR", bounds=True)
         an = dict(name=cn + ("-loop" if loop else ""), samplers=[], channels=[])
         def chan(node, path, data, kind):

@@ -3,6 +3,8 @@
 One key scene for each of the 38 main missions, plus all three endings. These are the scenes the story stands on.
 Radio chatter, street conversations, combat lines and optional scenes are still to be written.
 
+**Languages.** Hebrew is the default and lives in [he](he/). The English versions are in this folder. Change both together.
+
 **How to read them**
 
 - Scene headings match mission numbers in [MISSION_LIST.md](../MISSION_LIST.md).

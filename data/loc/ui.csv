@@ -1,0 +1,93 @@
+keys,he,en,_speaker,_note
+GAME_TITLE,שותפים,PARTNERS,,The logo may also show PARTNERS in Latin letters
+GAME_TAGLINE,שני אחים. עולם מסוכן אחד. סיפור שלא נגמר.,Two Brothers. One Dangerous World. A Story That Never Ends.,,
+NAME_ETHAN,איתן,Ethan,,Subtitle name
+NAME_NOAH,נואה,Noah,,Subtitle name
+NAME_SAMUEL,סמואל,Samuel,,Subtitle name
+NAME_MARCUS,מרקוס,Marcus,,Subtitle name
+NAME_VICTORIA,ויקטוריה,Victoria,,Subtitle name
+NAME_DANIEL,דניאל,Daniel,,Subtitle name
+NAME_MAYA,מאיה,Maya,,Subtitle name
+NAME_JULIAN,ג'וליאן,Julian,,Subtitle name
+NAME_CONTROL,מוקד,Control,,Subtitle name
+NAME_DRIVER,נהג,Driver,,Subtitle name
+NAME_LUIS,לואיס,Luis,,Subtitle name
+NAME_AMBULANCE,אמבולנס 7,Ambulance 7,,Subtitle name
+NAME_TEENAGER,נער,Teenager,,Subtitle name
+NAME_UNKNOWN,לא ידוע,Unknown,,Subtitle name
+UI_NEW_GAME,משחק חדש,New game,,
+UI_CONTINUE,המשך,Continue,,"Main menu, resume last save"
+UI_RESUME,חזרה למשחק,Resume,,Pause menu
+UI_PAUSE,הפסקה,Pause,,
+UI_SETTINGS,הגדרות,Settings,,
+UI_CHAPTERS,פרקים,Chapters,,
+UI_QUIT,יציאה,Quit,,
+UI_BACK,חזרה,Back,,
+UI_RETRY,לנסות שוב,Try again,,
+UI_RESTART_MISSION,להתחיל את המשימה מההתחלה,Restart mission,,
+UI_SKIP,דילוג,Skip,,
+UI_SAVED,נשמר,Saved,,Short notice
+UI_LOADING,טוען...,Loading...,,
+UI_YES,כן,Yes,,
+UI_NO,לא,No,,
+UI_QUIT_ASK,לצאת? ההתקדמות נשמרה.,Quit? Your progress is saved.,,
+SET_LANGUAGE,שפה,Language,,
+SET_LANG_HE,עברית,עברית,,Always shown in its own language
+SET_LANG_EN,English,English,,Always shown in its own language
+SET_SUBTITLES,כתוביות,Subtitles,,
+SET_SUB_SIZE,גודל הכתוביות,Subtitle size,,
+SET_SMALL,קטן,Small,,
+SET_MEDIUM,בינוני,Medium,,
+SET_LARGE,גדול,Large,,
+SET_GRAPHICS,גרפיקה,Graphics,,
+SET_LOW,נמוכה,Low,,"Graphics quality, feminine in Hebrew"
+SET_MID,בינונית,Medium,,"Graphics quality, feminine in Hebrew"
+SET_HIGH,גבוהה,High,,"Graphics quality, feminine in Hebrew"
+SET_MUSIC,מוזיקה,Music,,
+SET_VOICES,קולות,Voices,,
+SET_EFFECTS,אפקטים,Effects,,
+SET_CONTROLS,שליטה,Controls,,
+SET_SENSITIVITY,רגישות המצלמה,Camera sensitivity,,
+SET_LEFT_HANDED,פריסה לשמאליים,Left-handed layout,,
+SET_REDUCE_SHAKE,פחות רעידות מצלמה,Less camera shake,,
+SET_ON,פועל,On,,
+SET_OFF,כבוי,Off,,
+ACT_INTERACT,פעולה,Interact,,Touch button
+ACT_TALK,לדבר,Talk,,Touch button
+ACT_OPEN,לפתוח,Open,,Touch button
+ACT_PULL,למשוך,Pull,,Touch button
+ACT_CLIMB,לטפס,Climb,,Touch button
+ACT_RUN,ריצה,Run,,Touch button
+ACT_ENTER_CAR,להיכנס לרכב,Get in,,Touch button
+ACT_EXIT_CAR,לצאת מהרכב,Get out,,Touch button
+ACT_BRAKE,בלם,Brake,,Touch button
+ACT_GAS,גז,Gas,,Touch button
+ACT_SIREN,סירנה,Siren,,Touch button
+ACT_STOP_CARS,לעצור,Stop,,Ethan halting traffic
+ACT_WAVE_CARS,להעביר,Wave through,,Ethan letting traffic pass
+HINT_MOVE,גוררים בצד שמאל כדי לזוז,Drag on the left side to move,,Swap sides if left-handed layout is on
+HINT_MOVE_LEFTY,גוררים בצד ימין כדי לזוז,Drag on the right side to move,,Left-handed layout
+HINT_LOOK,גוררים בצד ימין כדי להסתכל,Drag on the right side to look around,,
+HINT_LOOK_LEFTY,גוררים בצד שמאל כדי להסתכל,Drag on the left side to look around,,Left-handed layout
+HINT_SWITCH,נוגעים בתמונה של {name} כדי לעבור אליו,Tap {name}'s portrait to switch to him,,Fill with NAME_ETHAN or NAME_NOAH
+HINT_SENSE_ETHAN,מחזיקים את התמונה כדי לראות מה איתן שם לב אליו,Hold the portrait to see what Ethan notices,,
+HINT_SENSE_NOAH,מחזיקים את התמונה כדי לראות מערכות וכבלים,Hold the portrait to see systems and cables,,
+HINT_DIRECT,עוצרים נתיב אחד כדי לשחרר את השני,Stop one lane to free the other,,
+HINT_JUNCTION,מחברים את הכבלים לפי מה שאיתן אומר,Connect the cables the way Ethan tells you,,
+HINT_CHECKPOINT,המשחק נשמר מעצמו,The game saves by itself,,
+NAME_PARAMEDIC,חובשת,Paramedic,,Subtitle name
+UI_CHECKPOINT,נקודת שמירה,Checkpoint saved,,
+UI_SWITCH,להחליף אח,Switch brother,,
+SET_SOUND,שמע,Sound,,
+SET_CAMERA_SPEED,מהירות המצלמה,Camera speed,,
+SET_INVERT,היפוך ציר אנכי,Invert vertical look,,
+SET_REDUCED_MOTION,פחות תנועה על המסך,Reduced motion,,
+HINT_KEY_MOVE,זזים עם W A S D,Move with W A S D,,Keyboard
+HINT_KEY_LOOK,מסתכלים עם העכבר,Look with the mouse,,Keyboard
+HINT_KEY_INTERACT,לחיצה על {key} לפעולה,Press {key} to interact,,Keyboard or controller. Fill with the real button
+HINT_KEY_SWITCH,לחיצה על {key} כדי לעבור אל {name},Press {key} to switch to {name},,Keyboard or controller
+HINT_PAD_MOVE,זזים עם הסטיק השמאלי,Move with the left stick,,Controller
+HINT_PAD_LOOK,מסתכלים עם הסטיק הימני,Look with the right stick,,Controller
+HINT_PAD_DRIVE,"הדק ימני לגז, שמאלי לבלם","Right trigger for gas, left for brake",,Controller
+HINT_KEY_DRIVE,"W לגז, S לבלם","W for gas, S for brake",,Keyboard
+HINT_TOUCH_DRIVE,נוגעים בדוושות כדי לנסוע ולבלום,Tap the pedals to drive and brake,,Touch

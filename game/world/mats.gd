@@ -118,8 +118,10 @@ static func vehicle(n: String) -> ArrayMesh:
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_CUSTOM0] = cu
 	arr[Mesh.ARRAY_INDEX] = idx
-	var am := ArrayMesh.new()
-	am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	var im := ImporterMesh.new()
+	im.add_surface(Mesh.PRIMITIVE_TRIANGLES, arr, [], {}, null, "", Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT)
+	im.generate_lods(50.0, 25.0, [])
+	var am := im.get_mesh()
 	am.surface_set_material(0, car_material())
 	cache[key] = am
 	return am
@@ -129,5 +131,6 @@ static func vehicle_node(n: String, paint: Color) -> MeshInstance3D:
 	var m := MeshInstance3D.new()
 	m.mesh = vehicle(n)
 	m.layers = City.LAYER_MOVING
+	m.visibility_range_end = 230.0
 	m.set_instance_shader_parameter("paint", paint)
 	return m

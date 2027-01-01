@@ -644,13 +644,11 @@ func _process(delta: float) -> void:
 	if get_tree().paused:
 		return
 	mission.tick(delta)
-	var b := person(active)
 	var d := rig.forward()
 	vault.fly(noah, noah.global_position + (d if active == "noah" and rig.shot.is_empty() else noah.facing()) * 6.0 + Vector3(0, 0.9, 0), delta)
 	sense = move_toward(sense, 1.0 if Controls.down("sense") else 0.0, delta * 3.0)
 	vault.sense = sense
-	if b and active == "noah":
-		pass
+	rig.fill_power = clampf(city.weather * 1.6, 0.25, 1.0) if place == "street" else 1.0
 	if place == "vault":
 		noah.wet_ground = 0.5
 	ethan.wet_ground = city.wet()
@@ -699,7 +697,7 @@ func _control() -> void:
 			noah.act("board")
 		if rig.shot.is_empty():
 			rig.hold(Vault.AT + Vector3(1.15, 2.15, -22.9), Vault.AT + Vector3(-0.1, 1.45, -26.7), 46.0)
-	elif active == "noah" and not cine and not rig.shot.is_empty():
+	elif active == "noah" and not cine and not rig.shot.is_empty() and noah.solid:
 		rig.shot = {}
 	person(mission.other(active)).wish = Vector3.ZERO
 

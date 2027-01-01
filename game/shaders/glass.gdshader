@@ -16,10 +16,11 @@ void vertex() {
 float h1(float x) { return fract(sin(x * 91.7) * 4375.3); }
 
 void fragment() {
-	float seed = COLOR.r;
-	float lit = COLOR.g;
-	float kind = floor(COLOR.b * 4.0);
-	float H = COLOR.a * 8.0;
+	// stepped, because a value carried across a triangle is never exactly the same in two pixels
+	float seed = floor(COLOR.r * 200.0 + 0.5) / 200.0;
+	float lit = floor(COLOR.g * 100.0 + 0.5) / 100.0;
+	float kind = floor(COLOR.b * 4.0 + 0.02);
+	float H = floor(COLOR.a * 400.0 + 0.5) / 50.0;
 	float W = kind > 1.5 && kind < 2.5 ? 5.0 : 4.0;
 	float D = kind > 1.5 && kind < 2.5 ? 5.0 : 3.6;
 	float cell = floor((UV.x + 1.1) / W);
@@ -29,7 +30,7 @@ void fragment() {
 	vec3 tt = vec3(((d.x > 0.0 ? W : 0.0) - p.x) / d.x, ((d.y > 0.0 ? H : 0.0) - p.y) / d.y, D / d.z);
 	float t = min(tt.x, min(tt.y, tt.z));
 	vec3 hit = p + d * t;
-	float s = h1(seed + cell * 0.37);
+	float s = h1(seed + floor(cell + 0.5) * 0.37);
 	vec2 tile = vec2(floor(s * 3.99), kind);
 	vec3 room;
 	bool back = tt.z <= tt.x && tt.z <= tt.y;

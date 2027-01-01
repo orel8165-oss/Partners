@@ -29,11 +29,11 @@ var train: Node3D
 ## Golden hour, dusk with cloud coming in, rainy night.
 const LOOKS := [
 	{"top": Color(0.13, 0.27, 0.55), "hor": Color(1.0, 0.6, 0.33), "lit": Color(1.0, 0.72, 0.5), "dark": Color(0.45, 0.33, 0.42), "cover": 0.46, "sky_e": 1.0, "sun_sky": 1.0,
-		"sun": Color(1.0, 0.76, 0.52), "sun_e": 3.0, "pitch": -19.0, "fog": Color(0.95, 0.7, 0.55), "fog_d": 0.0013, "amb": 0.75, "fill": Color(0.56, 0.6, 0.86), "night": 0.0, "wet": 0.0, "rain": 0.0, "exp": 1.15, "sat": 1.25},
+		"sun": Color(1.0, 0.76, 0.52), "sun_e": 3.0, "pitch": -19.0, "fog": Color(0.95, 0.7, 0.55), "fog_d": 0.0013, "amb": 1.25, "fill": Color(0.62, 0.64, 0.84), "night": 0.0, "wet": 0.0, "rain": 0.0, "exp": 1.15, "sat": 1.25},
 	{"top": Color(0.10, 0.13, 0.26), "hor": Color(0.62, 0.36, 0.34), "lit": Color(0.6, 0.38, 0.38), "dark": Color(0.14, 0.13, 0.2), "cover": 0.72, "sky_e": 0.62, "sun_sky": 0.25,
-		"sun": Color(0.75, 0.55, 0.6), "sun_e": 0.55, "pitch": -22.0, "fog": Color(0.34, 0.25, 0.32), "fog_d": 0.0034, "amb": 0.7, "fill": Color(0.42, 0.42, 0.62), "night": 0.72, "wet": 0.45, "rain": 0.35, "exp": 1.35, "sat": 1.3},
+		"sun": Color(0.75, 0.55, 0.6), "sun_e": 0.55, "pitch": -22.0, "fog": Color(0.34, 0.25, 0.32), "fog_d": 0.0034, "amb": 0.95, "fill": Color(0.44, 0.44, 0.64), "night": 0.72, "wet": 0.45, "rain": 0.35, "exp": 1.35, "sat": 1.3},
 	{"top": Color(0.05, 0.065, 0.12), "hor": Color(0.2, 0.17, 0.26), "lit": Color(0.2, 0.17, 0.25), "dark": Color(0.07, 0.08, 0.13), "cover": 0.95, "sky_e": 0.75, "sun_sky": 0.0,
-		"sun": Color(0.5, 0.62, 0.95), "sun_e": 0.2, "pitch": -50.0, "fog": Color(0.13, 0.13, 0.22), "fog_d": 0.0068, "amb": 0.85, "fill": Color(0.2, 0.27, 0.46), "night": 1.0, "wet": 1.0, "rain": 1.0, "exp": 1.7, "sat": 1.35},
+		"sun": Color(0.5, 0.62, 0.95), "sun_e": 0.2, "pitch": -50.0, "fog": Color(0.13, 0.13, 0.22), "fog_d": 0.0068, "amb": 1.15, "fill": Color(0.22, 0.28, 0.46), "night": 1.0, "wet": 1.0, "rain": 1.0, "exp": 1.7, "sat": 1.35},
 ]
 
 
@@ -205,6 +205,7 @@ func _mirror() -> void:
 	mirror.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	mirror.positional_shadow_atlas_size = 0
 	mirror.msaa_3d = Viewport.MSAA_DISABLED
+	mirror.mesh_lod_threshold = 6.0
 	add_child(mirror)
 	mirror_cam = Camera3D.new()
 	mirror_cam.cull_mask = LAYER_STATIC | LAYER_MOVING
@@ -214,7 +215,7 @@ func _mirror() -> void:
 	e.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	e.fog_enabled = true
 	mirror_cam.environment = e
-	mirror_cam.far = 260.0
+	mirror_cam.far = 170.0
 	mirror.add_child(mirror_cam)
 	for n: String in ["road", "walk"]:
 		(Mats.city(n) as ShaderMaterial).set_shader_parameter("mirror_tex", mirror.get_texture())
@@ -250,6 +251,7 @@ func _quality() -> void:
 	var q := Settings.quality()
 	var v := get_viewport()
 	v.scaling_3d_scale = [0.62, 0.78, 1.0][q]
+	v.mesh_lod_threshold = [4.0, 2.0, 1.0][q]
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
 	sun.directional_shadow_max_distance = [45.0, 80.0, 130.0][q]
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q == 0 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS

@@ -419,6 +419,8 @@ func _use(a: Actor, delta: float) -> void:
 				if step.has("face"):
 					a.face_to(_v(step.face))
 				a.solid = not step.has("path")
+				if step.has("path"):
+					g.rig.hold(Vault.AT + Vector3(0.75, 1.62, -10.6), Vault.AT + Vector3(1.1, 1.25, -6.5), 44.0)
 			hold += delta
 			creak -= delta
 			if creak < 0.0 and step.has("sfx"):
@@ -438,6 +440,9 @@ func _use(a: Actor, delta: float) -> void:
 		if hold >= long:
 			a.solid = true
 			a.anim.speed_scale = 1.0
+			if step.has("path"):
+				a.yaw = PI
+				g.rig.follow(a, "walk", PI)
 			a.act("")
 			_after()
 

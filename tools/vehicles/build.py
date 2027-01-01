@@ -45,7 +45,9 @@ def prism(name, prof, wf, m, bevel=.05, seg=3, cuts=6):
             a = i * n + k; b = i * n + (k + 1) % n
             F.append((a, b, b + n, a + n))
     F.append(tuple(range(n - 1, -1, -1))); F.append(tuple(range(cuts * n, cuts * n + n)))
-    return obj(name, V, F, m, bevel, seg)
+    o = obj(name, V, F, m, bevel, seg)
+    bm = bmesh.new(); bm.from_mesh(o.data); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(o.data); bm.free()  # a flipped cabin shows its inside
+    return o
 
 
 def box(name, c, s, m, bevel=.01, seg=2, rx=0., rz=0.):

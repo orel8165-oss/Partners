@@ -18,6 +18,7 @@ func _ready() -> void:
 	for s: String in a.steps.split(","):
 		var id := s.get_slice("@", 0)
 		var secs := float(s.get_slice("@", 1))
+		g.hud.title.visible = id == "card"
 		if id in ["menu", "settings", "pause"]:
 			if id == "settings":
 				g.menu._settings("title")
@@ -57,12 +58,13 @@ func _ready() -> void:
 			m.restore({"step": ix, "active": who, "vars": {"j": j, "life": 0.8, "called": false, "worse": 0} if ix >= m._ix("run") else {}, "objectives": {"ethan": "", "noah": "LS_OBJ_OPEN_NEXT"}, "ethan": e, "noah": n, "car": c, "weather": w})
 			if st.has("do"):
 				for f: Array in st.do:
-					if f[0] in ["ambulance", "title", "queue_done", "arrive", "free_luis"]:
+					if f[0] in ["ambulance", "queue_done", "arrive", "free_luis"]:
 						g.fx(f, false)
 			if id == "van_out":
 				g.fx(["free_luis"], false)
 			if a.yaw != "":
 				g.rig.yaw = float(a.yaw)
+		g.hud.title.hide()
 		g.hud.fader.color.a = 0.0
 		g.hud.fade_to = 0.0
 		var t := 0.0

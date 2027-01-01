@@ -3,6 +3,8 @@ extends Node3D
 ## The camera. It follows a brother or the car, or holds a shot in a scene, and never goes through a wall.
 
 var cam: Camera3D
+var fill: OmniLight3D
+var fill_power := 0.0
 var target: Node3D
 var mode := "walk"
 var yaw := PI
@@ -26,6 +28,13 @@ func _ready() -> void:
 	cam.fov = 58.0
 	add_child(cam)
 	cam.make_current()
+	# a soft light that only people and cars catch, so faces never sink into the night
+	fill = OmniLight3D.new()
+	fill.light_cull_mask = City.LAYER_MOVING
+	fill.omni_range = 9.0
+	fill.omni_attenuation = 0.7
+	fill.light_specular = 0.15
+	cam.add_child(fill)
 	shape.radius = 0.16
 
 
@@ -56,6 +65,10 @@ func forward() -> Vector3:
 
 func _process(delta: float) -> void:
 	_update(delta)
+	var close := not shot.is_empty() and float(shot.fov) < 39.0
+	fill.position = Vector3(-1.1, 0.9, -0.2) if close else Vector3(-1.5, 2.2, 0.5)
+	fill.light_color = Color(1.0, 0.86, 0.7) if close else Color(0.78, 0.84, 1.0)
+	fill.light_energy = fill_power * (1.25 if close else 0.8)
 
 
 func _update(delta: float) -> void:

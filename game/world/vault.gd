@@ -66,8 +66,8 @@ func _ready() -> void:
 	for b: Array in data.bulbs:
 		var m := MeshInstance3D.new()
 		var s := SphereMesh.new()
-		s.radius = 0.075
-		s.height = 0.15
+		s.radius = 0.06
+		s.height = 0.12
 		s.radial_segments = 16
 		s.rings = 8
 		m.mesh = s
@@ -83,7 +83,7 @@ func _ready() -> void:
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.3, 0.42, 0.62)
 	env.tonemap_mode = Environment.TONE_MAPPER_AGX
-	env.tonemap_exposure = 1.5
+	env.tonemap_exposure = 1.8
 	env.glow_enabled = true
 	env.glow_intensity = 0.5
 	env.glow_hdr_threshold = 1.0
@@ -128,8 +128,8 @@ func _moth() -> void:
 	torch.rotation_degrees.y = 180
 	torch.position.z = 0.13
 	torch.spot_range = 15.0
-	torch.spot_angle = 38.0
-	torch.spot_angle_attenuation = 0.9
+	torch.spot_angle = 46.0
+	torch.spot_angle_attenuation = 1.6
 	torch.light_color = Color(1, 0.95, 0.85)
 	torch.light_energy = 5.0
 	torch.shadow_enabled = true
@@ -154,7 +154,7 @@ func set_fuse(i: int, done: bool) -> void:
 
 ## 0 dark, 1 stop, 2 go
 func set_bulb(i: int, s: int) -> void:
-	var c: Color = [Color(0.03, 0.03, 0.035), Color(3.0, 0.5, 0.22), Color(0.2, 3.0, 1.0)][s]
+	var c: Color = [Color(0.03, 0.03, 0.035), Color(1.6, 0.3, 0.14), Color(0.1, 1.35, 0.5)][s]
 	(bulbs[i].material_override as StandardMaterial3D).albedo_color = c
 
 
@@ -182,10 +182,10 @@ func _process(delta: float) -> void:
 	power = move_toward(power, power_to, delta * 0.5)
 	var flick := 1.0 if power in [0.0, 1.0] else (1.0 if fmod(clock * 11.0, 1.0) > 0.45 else 0.25)
 	for i in lamps.size():
-		lamps[i].light_energy = 2.3 * power * flick + (0.28 if i % 2 == 0 else 0.0) * (1.0 - power)
+		lamps[i].light_energy = 2.3 * power * flick + (0.75 if i % 2 == 0 else 0.3) * (1.0 - power)
 		lamps[i].light_color = Color(1, 0.95, 0.86).lerp(Color(1.0, 0.3, 0.12), 1.0 - power)
-	torch.light_energy = lerpf(5.0, 1.6, power)
-	env.ambient_light_energy = lerpf(0.14, 0.4, power)
+	torch.light_energy = lerpf(8.0, 2.0, power)
+	env.ambient_light_energy = lerpf(0.55, 0.8, power)
 	(Mats.city("lamp") as StandardMaterial3D).albedo_color = Color(1, 1, 1) * (0.06 + 2.6 * power * flick)
 	(Mats.city("screen") as StandardMaterial3D).albedo_color = Color(1, 1, 1) * (0.02 + 1.1 * power * flick)
 	cable.set_shader_parameter("pulse", lerpf(0.25, 1.0, maxf(sense, power)))

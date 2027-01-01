@@ -7,7 +7,7 @@ B.bend = lambda z: np.zeros_like(np.asarray(z, float)); B.rise = B.bend
 R = np.random.default_rng(77)
 S, D, W, L = Mesh(), Mesh(), Mesh(), Mesh()   # shell, detail, wires, lamps
 SOLID = []
-CON, CON2, STEEL, DARK, BLUE = lin("#8d8a84"), lin("#6f6d69"), lin("#6d747a"), lin("#25292d"), lin("#2f7fd6")
+CON, CON2, STEEL, DARK, BLUE = lin("#a8a49c"), lin("#85827c"), lin("#8a929a"), lin("#454c53"), lin("#2f7fd6")
 
 
 def ao(P):
@@ -110,7 +110,7 @@ for (x, y, z), s in FUSES:
     for k in range(3):
         c, e = y + .26 - k * .26, sorted((f, f + s * .05)); D.box("metal", (e[0], c - .07, z - .2), (e[1], c + .07, z + .2), lin("#c9c4b4") if k != 1 else DARK)
 # junction board: the avenue drawn as a line of bulbs
-BD = lin("#1d2a33")
+BD = lin("#41586a")
 solid("metal", (-3.1, .0, -26.98), (3.1, .82, -26.2), STEEL * .45); D.box("metal", (-3.1, .82, -26.5), (3.1, .88, -26.0), STEEL * .6)
 D.box("metal", (-3.1, .9, -26.98), (3.1, 2.95, -26.75), BD * 1.6)
 D.quad("metal", [(-2.95, 1.02, -26.74), (2.95, 1.02, -26.74), (2.95, 2.83, -26.74), (-2.95, 2.83, -26.74)], col=BD * .7)

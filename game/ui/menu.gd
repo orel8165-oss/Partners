@@ -33,7 +33,7 @@ func _ready() -> void:
 	root.add_child(scroll)
 	box = VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	box.add_theme_constant_override("separation", 10)
+	box.add_theme_constant_override("separation", 7)
 	scroll.add_child(box)
 	get_viewport().size_changed.connect(_place)
 	close()
@@ -72,7 +72,7 @@ func open(p: String) -> void:
 			_button("UI_SETTINGS", func() -> void: _settings("pause"))
 			_button("UI_QUIT", to_title.emit)
 		"settings":
-			_text("UI_SETTINGS", 40, 700)
+			_text("UI_SETTINGS", 32, 700)
 			_row("SET_LANGUAGE", ["SET_LANG_HE", "SET_LANG_EN"], "language", ["he", "en"])
 			_row("SET_GRAPHICS", ["SET_LOW", "SET_MID", "SET_HIGH"], "quality", [0, 1, 2])
 			_row("SET_SUB_SIZE", ["SET_SMALL", "SET_MEDIUM", "SET_LARGE"], "subtitle_size", [0, 1, 2])
@@ -148,9 +148,15 @@ func _row(k: String, names: Array, key: String, vals: Array) -> void:
 	for i in names.size():
 		var b := Button.new()
 		b.text = names[i]
-		b.custom_minimum_size = Vector2(96, 44)
+		b.custom_minimum_size = Vector2(96, 42)
+		b.add_theme_font_size_override("font_size", 19)
+		for st: String in ["normal", "hover", "pressed", "focus"]:
+			var x: StyleBoxFlat = root.theme.get_stylebox(st, "Button").duplicate()
+			x.content_margin_top = 5
+			x.content_margin_bottom = 5
+			b.add_theme_stylebox_override(st, x)
 		if Settings.values[key] == vals[i]:
-			b.add_theme_stylebox_override("normal", root.theme.get_stylebox("pressed", "Button"))
+			b.add_theme_stylebox_override("normal", b.get_theme_stylebox("pressed"))
 		b.pressed.connect(func() -> void:
 			Sfx.play("tap")
 			Settings.put(key, vals[i])
@@ -165,6 +171,6 @@ func _slide(k: String, key: String, lo: float, hi: float) -> void:
 	s.max_value = hi
 	s.step = 0.05
 	s.value = Settings.values[key]
-	s.custom_minimum_size = Vector2(305, 44)
+	s.custom_minimum_size = Vector2(305, 42)
 	s.value_changed.connect(func(v: float) -> void: Settings.put(key, v))
 	h.add_child(s)

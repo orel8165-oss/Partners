@@ -143,4 +143,6 @@ static func vehicle_node(n: String, paint: Color) -> MeshInstance3D:
 	m.layers = City.LAYER_MOVING
 	m.visibility_range_end = 230.0
 	m.set_instance_shader_parameter("paint", paint)
+	# the far versions open dark cracks along the body seams, so they wait until the car is further away
+	m.lod_bias = 2.5
 	return m

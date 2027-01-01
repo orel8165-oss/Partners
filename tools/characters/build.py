@@ -1,0 +1,401 @@
+"""Builds every character as a GLB in game/assets/characters/.
+Run: MH_DATA=<ara3d-data>/assets python3 build.py [name ...]"""
+import os, sys, tempfile
+import numpy as np
+from PIL import Image, ImageFilter
+import mh
+from mh import *
+from glb import Glb
+from anim import Rig, FPS
+from clips import clips
+
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../game/assets/characters")
+TMP = tempfile.mkdtemp()
+tex = lambda n: Image.open(DATA + "textures/" + n)
+E = "expression/units/caucasian/"
+MORPHS = {
+    "open": {E + "mouth-open": .75}, "wide": {E + "mouth-open": .3, E + "mouth-retraction": .6}, "round": {E + "mouth-open": .35, E + "mouth-pursing": .8},
+    "closed": {E + "mouth-compression": .8}, "smile": {E + "mouth-corner-puller": .9}, "sad": {E + "mouth-depression": .7},
+    "blink": {E + "eye-left-closure": 1., E + "eye-right-closure": 1.}, "squint": {E + "eye-left-slit": .7, E + "eye-right-slit": .7},
+    "brow_up": {E + "eyebrows-left-up": .9, E + "eyebrows-right-up": .9}, "brow_down": {E + "eyebrows-left-down": .9, E + "eyebrows-right-down": .9},
+    "worry": {E + "eyebrows-left-inner-up": 1., E + "eyebrows-right-inner-up": 1.}}
+
+
+def split(faces, fuvs, uvs):
+    """One vertex for each (position, uv) pair, and quads to triangles."""
+    k = np.stack([faces.reshape(-1), fuvs.reshape(-1)], 1)
+    u, inv = np.unique(k, axis=0, return_inverse=True)
+    q = inv.reshape(-1, 4)
+    t = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]])
+    t = t[(t[:, 0] != t[:, 1]) & (t[:, 1] != t[:, 2]) & (t[:, 0] != t[:, 2])]
+    uv = uvs[u[:, 1]].copy(); uv[:, 1] = 1 - uv[:, 1]
+    return u[:, 0], uv, t
+
+
+def normals(p, faces):
+    n = np.zeros_like(p)
+    a = np.cross(p[faces[:, 2]] - p[faces[:, 0]], p[faces[:, 3]] - p[faces[:, 1]])
+    for c in range(4):
+        np.add.at(n, faces[:, c], a)
+    return n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9)
+
+
+def raster(uv, tris, vals, size):
+    """Paints per-vertex values into the texture, so colour can depend on where on the body a pixel is."""
+    out = np.full((size, size, vals.shape[1]), np.nan)
+    P = uv * size
+    for t in tris:
+        a, b, c = P[t]
+        x0, y0 = np.floor(np.minimum(np.minimum(a, b), c)).astype(int) - 1; x1, y1 = np.ceil(np.maximum(np.maximum(a, b), c)).astype(int) + 1
+        x0, y0 = max(x0, 0), max(y0, 0); x1, y1 = min(x1, size - 1), min(y1, size - 1)
+        if x1 < x0 or y1 < y0:
+            continue
+        X, Y = np.meshgrid(np.arange(x0, x1 + 1) + .5, np.arange(y0, y1 + 1) + .5)
+        d = (b[0]-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(b[1]-a[1])
+        if abs(d) < 1e-9:
+            continue
+        u = ((X-a[0])*(c[1]-a[1]) - (c[0]-a[0])*(Y-a[1])) / d
+        v = ((b[0]-a[0])*(Y-a[1]) - (X-a[0])*(b[1]-a[1])) / d
+        m = (u > -.12) & (v > -.12) & (u + v < 1.12)
+        o = vals[t[0]] * (1-u-v)[..., None] + vals[t[1]] * u[..., None] + vals[t[2]] * v[..., None]
+        sub = out[y0:y1+1, x0:x1+1]
+        sub[m] = o[m]
+    return out
+
+
+def noise(size, cell, seed=0):
+    r = np.random.default_rng(seed)
+    g = Image.fromarray((r.random((size // cell + 2,) * 2) * 255).astype("u1")).resize((size, size), Image.BICUBIC)
+    return np.asarray(g) / 255.
+
+
+def arr(im, size=None):
+    im = im.convert("RGB")
+    if size:
+        im = im.resize((size, size), Image.LANCZOS)
+    return np.asarray(im).astype(float) / 255
+
+
+def save(a, name, q=92):
+    p = f"{TMP}/{name}"
+    im = Image.fromarray((np.clip(a, 0, 1) * 255).astype("u1"))
+    im.save(p, quality=q)
+    return p
+
+
+def hexc(h):
+    return np.array([int(h[i:i+2], 16) for i in (1, 3, 5)]) / 255
+
+
+class Person:
+    def __init__(self, spec):
+        self.s = spec
+        self.p = human(**spec["body"])
+        self.rig = Rig(self.p)
+        self.morph = {k: self.p + sum(w * target(t) for t, w in d.items()) for k, d in MORPHS.items()} if spec.get("face") else {}
+        self.hide = np.zeros(len(POS0), bool)
+
+    def m(self, p):
+        q = p * .1
+        q[:, 1] -= self.rig.floor
+        return q
+
+    def pack(self, kind, id_, grow=0.):
+        pk = load(item(kind, id_)["file"]) if kind != "eyeMesh" else load(CATALOG["eyeMesh"])
+        m, a = pk
+        v = fit(pk, self.p)
+        F = a["faceVerts"].reshape(-1, 4)
+        fuv = a["faceUVs"].reshape(-1, 4)
+        if kind == "eyeMesh":
+            # drop the clear cornea shell, which would cover the iris
+            c = a["uvs"].reshape(-1, 2)[fuv].mean(1); keep = ~((c[:, 0] > .86) & (c[:, 1] < .14))
+            F, fuv = F[keep], fuv[keep]
+        if grow:
+            n = normals(v, F)
+            v = v + n * (grow(v) if callable(grow) else grow)
+        self.hide[a["deleteVerts"]] = True
+        vi, uv, t = split(F, fuv, a["uvs"].reshape(-1, 2))
+        morphs = None
+        N = normals(v, F)
+        if self.morph and kind in ("eyebrows", "eyelashes", "teeth", "tongue_", "eyeMesh"):
+            morphs = []
+            for mp in self.morph.values():
+                w = fit(pk, mp)
+                morphs.append(((w - fit(pk, self.p))[vi] * .1, (normals(w, F) - N)[vi]))
+        return dict(pos=self.m(v)[vi], nrm=N[vi], uv=uv, tri=t, w=fit_weights(pk)[vi], morphs=morphs)
+
+    def body(self):
+        keep = ~self.hide[FACES].all(1)
+        F = FACES[keep]
+        N = normals(self.p, FACES)
+        vi, uv, t = split(F, FUVS[keep], UVS)
+        morphs = [((mp - self.p)[vi] * .1, (normals(mp, FACES) - N)[vi]) for mp in self.morph.values()] or None
+        return dict(pos=self.m(self.p.copy())[vi], nrm=N[vi], uv=uv, tri=t, w=WEIGHTS[vi], morphs=morphs)
+
+
+def skin_texture(P, body, spec, size=1024):
+    a = arr(tex(spec["skin"]), size)
+    a = a * np.array(spec.get("tone", (1, 1, 1)))
+    pm = raster(body["uv"], body["tri"], body["pos"], size)
+    ok = ~np.isnan(pm[..., 0])
+    x, y, z = [np.nan_to_num(pm[..., i]) for i in range(3)]
+    J = P.rig.J; hd = J[INDEX["head"]]; eye = J[INDEX["eye.L"]]
+    fine = noise(size, 2, 3); mid = noise(size, 9, 4)
+    if spec.get("stubble"):
+        low = np.clip((eye[1] - .062 - y) / .02, 0, 1) * np.clip((y - (hd[1] - .055)) / .03, 0, 1) * np.clip((z - hd[2] - .005) / .03, 0, 1)
+        mouth = np.exp(-((y - (eye[1] - .072)) / .0065) ** 2 - (x / .024) ** 2) * (z > hd[2] + .06)
+        k = spec["stubble"] * low * (1 - mouth) * (.45 + .55 * fine) * ok
+        a = a * (1 - k[..., None]) + hexc("#3a2c26") * k[..., None]
+    a *= (.97 + .06 * mid)[..., None]
+    # dirt and tiredness under the eyes
+    bag = np.exp(-((y - eye[1] + .016) / .007) ** 2 - ((np.abs(x) - eye[0]) / .014) ** 2) * (z > hd[2] + .04)
+    a *= 1 - .1 * bag[..., None] * np.array([.6, 1, .8])
+    return a
+
+
+def stars(x, y, pts, r):
+    m = np.zeros_like(x)
+    for cx, cy, s in pts:
+        dx, dy = (x - cx) / (r * s), (y - cy) / (r * s)
+        d = np.sqrt(dx**2 + dy**2); an = np.arctan2(dx, dy)
+        m = np.maximum(m, (d < .55 + .45 * np.cos(4 * an)) * 1.)
+    return m
+
+
+def cloth(P, part, spec, size=1024):
+    """Recolours plain grey cloth by where it sits on the body, then adds panels, bands, seams and wear."""
+    base = arr(tex(spec["tex"]), size).mean(2)
+    base = base / np.median(base[base > .3]) if (base > .3).any() else base
+    blur = np.asarray(Image.fromarray((np.clip(base / 1.6, 0, 1) * 255).astype("u1")).filter(ImageFilter.GaussianBlur(9))) / 255. * 1.6
+    vals = np.concatenate([part["pos"], part["w"]], 1)
+    pm = raster(part["uv"], part["tri"], vals, size)
+    ok = ~np.isnan(pm[..., 0]); pm = np.nan_to_num(pm)
+    x, y, z = pm[..., 0], pm[..., 1], pm[..., 2]
+    W = pm[..., 3:]
+    J = P.rig.J
+    legs = sum(W[..., INDEX[f"{b}.{s}"]] for b in ("uleg", "lleg", "foot") for s in SIDES)
+    waist = J[INDEX["hips"]][1]
+    top = (y > waist - spec.get("hem", .02)) & (legs < .8)
+    top |= sum(W[..., INDEX[f"{b}.{s}"]] for b in ("uarm", "farm", "hand", "clav") for s in SIDES) > .3
+    grain = noise(size, 2, 7); blot = noise(size, 40, 8) * .6 + noise(size, 12, 9) * .4
+    col = np.where(top[..., None], hexc(spec["top"]), hexc(spec["legs"]))
+    weave = .9 + .12 * grain + .16 * (blot - .5)
+    sh = np.clip(.3 + .7 * blur + .25 * (base - blur), .25, 1.4)
+    rough = np.where(top, .72, .85)
+    sg = np.sign(x)
+    ua = np.linalg.norm(pm[..., :3] - np.where(sg[..., None] > 0, J[INDEX["uarm.L"]], J[INDEX["uarm.R"]]), axis=-1)
+    armw = sum(W[..., INDEX[f"{b}.{s}"]] for b in ("uarm", "farm") for s in SIDES)
+    chest = J[INDEX["chest"]][1]; neck = J[INDEX["neck"]][1]
+    near = lambda d, r: np.clip(.5 + (r - np.abs(d)) / .0022, 0, 1)
+    def put(mask, c, r=None, k=1.):
+        nonlocal col, rough
+        mask = mask * k
+        col = col * (1 - mask[..., None]) + (hexc(c) if isinstance(c, str) else c) * mask[..., None]
+        if r is not None:
+            rough = rough * (1 - mask) + r * mask
+    for it in spec["paint"]:
+        kind = it[0]
+        if kind == "yoke":
+            put(top & (y > neck - it[2]) & (armw < .9), it[1]); put(top * near(y - (neck - it[2]), .003) * (armw < .9), "#111315")
+        elif kind == "band":
+            put(top * near(y - chest - it[2], it[3]) * (armw < .25), it[1], .25)
+            put(top * near(np.abs(y - chest - it[2]) - it[3] - .005, .004) * (armw < .25), it[4])
+        elif kind == "cuff":
+            put(top * near(ua - it[2], it[3]) * (armw > .5), it[1], .25)
+        elif kind == "sleeve":
+            put(top & (armw > .45), it[1])
+        elif kind == "zip":
+            put(top * near(x, .005) * (z > J[INDEX["chest"]][2]) * (armw < .2), it[1], .35)
+        elif kind == "patch":
+            cx, cy = it[2]
+            put(near(x - cx, it[3]) * near(y - cy - chest, it[4]) * (z > J[INDEX["chest"]][2]) * top * (armw < .4), it[1], .6)
+        elif kind == "stars":
+            cx, cy = it[2]
+            put((stars(x, y - chest, [(cx - .012, cy + .006, 1.), (cx + .014, cy - .008, .7)], .013) > 0) & (z > J[INDEX["chest"]][2]) & top, it[1], .5)
+        elif kind == "side":
+            put((~top) & (np.abs(z - J[INDEX["hips"]][2] - .005) < .012) & (np.abs(x) > .1), it[1], .4)
+        elif kind == "knee":
+            ky = J[INDEX["lleg.L"]][1]
+            put((~top) & (np.abs(y - ky) < .075) & (z > J[INDEX["lleg.L"]][2]), it[1], .8)
+    wear = np.clip((base - blur) * 3, 0, 1) * .12
+    out = col * (weave * sh)[..., None]
+    out = out * (1 - wear[..., None]) + wear[..., None] * (out * 1.5 + .05)
+    wet = np.clip((.14 - y) / .14, 0, 1)
+    out *= (1 - .45 * wet)[..., None]
+    out[~ok] = hexc(spec["top"]) * .7
+    return out, rough
+
+
+def dyed(path, colour, contrast=1.):
+    im = tex(path).convert("RGBA")
+    a = np.asarray(im).astype(float) / 255
+    g = a[..., :3].mean(2); g = g / max(np.percentile(g[a[..., 3] > .5], 90), .01)
+    o = hexc(colour) * (.25 + .95 * np.clip(g, 0, 1.25) ** contrast)[..., None]
+    return np.concatenate([o, a[..., 3:]], 2)
+
+
+def atlas_bits(eye, brow, lash, teeth, browc):
+    """Eyes, brows, lashes and teeth share one texture."""
+    A = Image.new("RGBA", (1024, 1024), (0, 0, 0, 0)); rects = {}
+    for k, (n, box, c) in dict(eyes=(eye, (0, 0, 512), None), eyebrows=(brow, (512, 0, 512), browc), eyelashes=(lash, (0, 512, 512), "#1a1412"), teeth=(teeth, (512, 512, 512), None)).items():
+        im = tex(n).convert("RGBA")
+        if c:
+            im = Image.fromarray((np.clip(dyed(n, c), 0, 1) * 255).astype("u1"), "RGBA")
+        im = im.resize((box[2],) * 2, Image.LANCZOS)
+        if k == "eyes":
+            im = Image.fromarray(np.clip(np.asarray(im).astype(float) * [1.25, 1.2, 1.15, 1], 0, 255).astype("u1"), "RGBA"); im.putalpha(255)
+        A.paste(im, box[:2]); rects[k] = (box[0] / 1024, box[1] / 1024, box[2] / 1024)
+    p = f"{TMP}/bits.png"; A.save(p)
+    return p, rects
+
+
+def merge(parts):
+    o = {k: np.concatenate([p[k] for p in parts]) for k in ("pos", "nrm", "uv", "w")}
+    off = np.cumsum([0] + [len(p["pos"]) for p in parts[:-1]])
+    o["tri"] = np.concatenate([p["tri"] + k for p, k in zip(parts, off)])
+    o["morphs"] = None
+    if parts[0]["morphs"]:
+        o["morphs"] = [(np.concatenate([p["morphs"][i][0] for p in parts]), np.concatenate([p["morphs"][i][1] for p in parts])) for i in range(len(parts[0]["morphs"]))]
+    return o
+
+
+def write(P, name, groups, style):
+    g = Glb()
+    J = P.rig
+    n0 = len(g.j["nodes"])
+    for i, (bn, par, _) in enumerate(BONES):
+        g.node(name=bn.replace(".", "_"), translation=J.local[i].tolist())
+    for i, par in enumerate(PARENT):
+        if par >= 0:
+            g.j["nodes"][par].setdefault("children", []).append(i)
+    ibm = np.tile(np.eye(4), (len(BONES), 1, 1)); ibm[:, 3, :3] = -J.J
+    g.j["skins"].append(dict(joints=list(range(len(BONES))), inverseBindMatrices=g.acc(ibm.astype("<f4").reshape(-1, 16), "MAT4"), skeleton=0))
+    kids = [0]; total = 0
+    for gname, prims in groups:
+        ps = []
+        for part, mat in prims:
+            ps.append(g.prim(part["pos"], part["nrm"], part["uv"], part["tri"], g.material(**mat), part["w"], part["morphs"])); total += len(part["tri"])
+        mesh = dict(name=gname, primitives=ps)
+        if prims[0][0]["morphs"]:
+            mesh["weights"] = [0.] * len(MORPHS); mesh["extras"] = dict(targetNames=list(MORPHS))
+        g.j["meshes"].append(mesh)
+        kids.append(g.node(name=gname, mesh=len(g.j["meshes"]) - 1, skin=0))
+    root = g.node(name=name, children=kids)
+    g.j["scenes"][0]["nodes"] = [root]
+    info = {}
+    for cn, (T, loop, f) in clips(style).items():
+        N = max(2, int(round(T * FPS)) + 1)
+        ts = np.linspace(0, T, N); R = np.zeros((N, len(BONES), 4)); H = np.zeros((N, 3)); fz = []
+        for k, t in enumerate(ts):
+            l, h, feet = J.solve(f(t)); R[k], H[k] = l, h
+            fz.append(feet)
+        for k in range(1, N):
+            flip = (R[k] * R[k-1]).sum(1) < 0
+            R[k][flip] *= -1
+        if cn in ("walk", "run"):
+            # ground speed: how fast the planted foot slides back
+            v = [(fz[k-1][s][1] - fz[k][s][1]) * FPS for k in range(1, N) for s in SIDES if fz[k][s][0] == min(fz[k][q][0] for q in SIDES) and fz[k-1][s][1] > fz[k][s][1]]
+            info[cn] = float(np.median(v))
+        tacc = g.acc(ts.astype("<f4"), "SCALAR", bounds=True)
+        an = dict(name=cn + ("-loop" if loop else ""), samplers=[], channels=[])
+        def chan(node, path, data, kind):
+            an["samplers"].append(dict(input=tacc, output=g.acc(data.astype("<f4"), kind), interpolation="LINEAR"))
+            an["channels"].append(dict(sampler=len(an["samplers"]) - 1, target=dict(node=node, path=path)))
+        chan(0, "translation", H, "VEC3")
+        for i in range(len(BONES)):
+            r = R[:, i][:, [1, 2, 3, 0]]
+            if np.abs(r - r[0]).max() < 1e-5:
+                r = r[:1]
+                an["samplers"].append(dict(input=g.acc(ts[:1].astype("<f4"), "SCALAR", bounds=True), output=g.acc(r.astype("<f4"), "VEC4"), interpolation="LINEAR"))
+                an["channels"].append(dict(sampler=len(an["samplers"]) - 1, target=dict(node=i, path="rotation")))
+            else:
+                chan(i, "rotation", r, "VEC4")
+        g.j["animations"].append(an)
+    os.makedirs(OUT, exist_ok=True)
+    g.save(f"{OUT}/{name}.glb")
+    print(name, "triangles", total, "height %.2f" % (P.p[:13380, 1].max() * .1 - J.floor), {k: round(v, 2) for k, v in info.items()}, "%.1f MB" % (os.path.getsize(f"{OUT}/{name}.glb") / 1e6))
+
+
+def hero(name, s):
+    P = Person(s)
+    fit_ = P.pack("outfits", s["outfit"], s.get("grow", 0))
+    shoes = P.pack("shoes", s["shoes"])
+    body = P.body()
+    bits, rect = atlas_bits(s["eyes"], item("eyebrows", s["brows"])["material"]["diffuse"], "eyelashes_eyelashes01.png", "teeth_teeth_base.png", s["hairc"])
+    parts = []
+    for k, (kind, id_) in dict(eyes=("eyeMesh", 0), eyebrows=("eyebrows", s["brows"]), eyelashes=("eyelashes", "eyelashes01"), teeth=("teeth", "teeth_base")).items():
+        q = P.pack(kind, id_); u, v, z = rect[k]; q["uv"] = np.clip(q["uv"], 0, 1) * z + [u, v]; parts.append(q)
+    hair = P.pack("hair", s["hair"])
+    skin = save(skin_texture(P, body, s), "skin.jpg")
+    c, r = cloth(P, fit_, s["cloth"])
+    ct = save(c, "cloth.jpg")
+    hm = item("hair", s["hair"])["material"]; om = item("outfits", s["outfit"])["material"]; sm = item("shoes", s["shoes"])["material"]
+    ht = save(dyed(hm.get("dye", hm["diffuse"]), s["hairc"], 1.3), "hair.png")
+    st = save(arr(tex(sm["diffuse"]), 512) * np.array(s.get("shoetone", (1, 1, 1))), "shoes.jpg")
+    norm = lambda m: save(arr(tex(m["normal"]), 1024), m["normal"].rsplit(".", 1)[0] + ".jpg", 94) if m.get("normal") else None
+    write(P, name, [("Face", [(body, dict(name="skin", tex=skin, rough=.55)), (merge(parts), dict(name="bits", tex=bits, rough=.25, mask=True, double=True, cutoff=.35))]),
+                    ("Clothes", [(fit_, dict(name="cloth", tex=ct, normal=norm(om), rough=.75, double=True)), (shoes, dict(name="shoes", tex=st, normal=norm(sm), rough=.45)),
+                                 (hair, dict(name="hair", tex=ht, rough=.5, mask=True, double=True, cutoff=.4))])], name)
+
+
+def extra(name, s):
+    """City people: one texture and one draw call each."""
+    P = Person(s)
+    size = 1024
+    fit_ = P.pack("outfits", s["outfit"], s.get("grow", 0)); shoes = P.pack("shoes", s["shoes"])
+    body = P.body()
+    hair = P.pack("hair", s["hair"]); brow = P.pack("eyebrows", s["brows"]); eye = P.pack("eyeMesh", 0)
+    hm = item("hair", s["hair"])["material"]; sm = item("shoes", s["shoes"])["material"]
+    A = Image.new("RGBA", (size, size))
+    def put(a, x, y, z):
+        im = Image.fromarray((np.clip(a, 0, 1) * 255).astype("u1")).convert("RGBA").resize((z, z), Image.LANCZOS); A.paste(im, (x, y))
+        return x / size, y / size, z / size
+    c, _ = cloth(P, fit_, s["cloth"], 1024)
+    R = [put(skin_texture(P, body, s, 1024), 0, 0, 512), put(c, 512, 0, 512), put(dyed(hm.get("dye", hm["diffuse"]), s["hairc"], 1.3), 0, 512, 512),
+         put(arr(tex(sm["diffuse"]), 256), 512, 512, 256), put(dyed(item("eyebrows", s["brows"])["material"]["diffuse"], s["hairc"]), 768, 512, 256), put(arr(tex(s["eyes"]), 256), 512, 768, 256)]
+    parts = [body, fit_, hair, shoes, brow, eye]
+    for q, (u, v, z) in zip(parts, R):
+        q["uv"] = np.clip(q["uv"], 0, 1) * z + [u, v]; q["morphs"] = None
+    p = f"{TMP}/{name}.png"; A.save(p)
+    write(P, name, [("Body", [(merge(parts), dict(name="person", tex=p, rough=.7, mask=True, double=True, cutoff=.4))])], "npc")
+
+
+SILVER = "#aeb6ba"
+BROTHER = {"nose/nose-hump-incr": .25, "nose/nose-scale-vert-incr": .15, "mouth/mouth-scale-horiz-incr": .1, "eyebrows/eyebrows-trans-down": .2}
+HEROES = {
+    "ethan": dict(face=True, body=dict(age=.1, muscle=.72, weight=.56, height=.54, ideal=.75, race=dict(caucasian=.82, african=.1, asian=.08),
+                  details={**BROTHER, "head/head-square": .35, "chin/chin-width-incr": .35, "chin/chin-prominent-incr": .3, "chin/chin-bones-incr": .25, "cheek-bones": 0} | {"eyebrows/eyebrows-angle-down": .15, "neck/neck-scale-horiz-incr": .3}),
+                  skin="skin_young_caucasian_male2.jpg", tone=(.93, .87, .82), stubble=.5, eyes="eyes_darkbrown.png", brows="eyebrow001", hair="short01", hairc="#2b1e17",
+                  outfit="male_casualsuit03", shoes="shoes04", grow=lambda v: np.where(v[:, 1] > .9, .13, .03)[:, None],
+                  cloth=dict(tex="outfit_male_casualsuit03_solid.jpg", top="#33373c", legs="#1d2126", hem=.03,
+                             paint=[("yoke", "#22262b", .085), ("band", SILVER, -.02, .016, "#f2a541"), ("cuff", SILVER, .2, .014), ("zip", "#8b8f92"), ("patch", "#f2a541", (.085, .085), .026, .009), ("side", "#3b4046"), ("knee", "#15181c")])),
+    "noah": dict(face=True, body=dict(age=0., muscle=.46, weight=.4, height=.5, ideal=.7, race=dict(caucasian=.82, african=.1, asian=.08),
+                 details={**BROTHER, "head/head-oval": .5, "chin/chin-width-decr": .2, "chin/chin-height-incr": .1, "mouth/mouth-angles-up": .25, "eyes/eye-scale-incr": .25, "cheek-bones": 0}),
+                 skin="skin_young_caucasian_male.jpg", tone=(.95, .88, .84), stubble=.14, eyes="eyes_brown.png", brows="eyebrow007", hair="culturalibre_hair_02", hairc="#4d3423",
+                 outfit="male_casualsuit05", shoes="shoes02", grow=.05,
+                 cloth=dict(tex="outfit_male_casualsuit05_solid.jpg", top="#1f2f4a", legs="#39424f", hem=.04,
+                            paint=[("sleeve", "#6c7884"), ("band", "#45c4e6", .1, .006, "#16233a"), ("patch", "#101b2e", (-.085, .06), .034, .028), ("stars", "#e6f0f5", (-.085, .06)), ("knee", "#2b323c")])),
+}
+for h in HEROES.values():
+    h["body"]["details"].pop("cheek-bones", None)
+
+
+def npc(sex, skin, hair, hairc, outfit, top, legs, shoes="shoes04", paint=(), eyes="eyes_brown.png", brows="eyebrow002", tone=(.95, .92, .9), **body):
+    return dict(body=dict(sex=sex, **body), skin=skin, tone=tone, hair=hair, hairc=hairc, outfit=outfit, shoes=shoes, eyes=eyes, brows=brows,
+                cloth=dict(tex=item("outfits", outfit)["material"].get("solid", item("outfits", outfit)["material"]["diffuse"]), top=top, legs=legs, paint=list(paint)))
+
+
+AF, AS = dict(race=dict(african=1.)), dict(race=dict(asian=1.))
+PEOPLE = {
+    "luis": npc("male", "skin_middleage_caucasian_male.jpg", "short02", "#211a17", "male_casualsuit03", "#7a4a2c", "#2c3440", age=.28, weight=.7, muscle=.5, tone=(.84, .74, .66), paint=[("zip", "#d8d0c0")]),
+    "teen": npc("male", "skin_young_african_male.jpg", "afro01", "#15110f", "male_casualsuit03", "#b8862f", "#27313d", "shoes02", age=0., muscle=.3, weight=.35, height=.3, paint=[("band", "#efe6d2", .05, .03, "#7a5518")], **AF),
+    "walker_a": npc("female", "skin_young_asian_female.jpg", "bob01", "#171314", "female_casualsuit01", "#8a3b46", "#262b36", weight=.42, **AS),
+    "walker_b": npc("male", "skin_middleage_african_male.jpg", "short01", "#171412", "male_elegantsuit01", "#2e3540", "#232831", "shoes03", age=.3, weight=.6, **AF),
+    "walker_c": npc("female", "skin_middleage_caucasian_female.jpg", "ponytail01", "#6b4630", "toigo_female_double-breasted_suit", "#a5896a", "#3a3430", age=.25, weight=.55),
+    "walker_d": npc("male", "skin_old_caucasian_male.jpg", "short02", "#a9a6a2", "male_casualsuit03", "#54685f", "#4a4338", age=.65, weight=.6, paint=[("band", "#e0d8c8", .04, .012, "#3c4b44")]),
+}
+
+if __name__ == "__main__":
+    todo = sys.argv[1:] or [*HEROES, *PEOPLE]
+    for n in todo:
+        (hero if n in HEROES else extra)(n, HEROES.get(n) or PEOPLE[n])

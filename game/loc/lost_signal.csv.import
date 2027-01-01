@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c8yxii8p5cbdx"
+
+[deps]
+
+files=["res://loc/lost_signal.he.translation", "res://loc/lost_signal.en.translation"]
+
+source_file="res://loc/lost_signal.csv"
+dest_files=["res://loc/lost_signal.he.translation", "res://loc/lost_signal.en.translation"]
+
+[params]
+
+compress=1
+delimiter=0
+unescape_keys=false
+unescape_translations=true

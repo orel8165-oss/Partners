@@ -190,7 +190,7 @@
 
 *He rubs his eyes under his glasses.*
 
-**SAMUEL:** *(film)* I've put a lock on it. Two halves. I gave you one each, and you won't know you've got them. Neither's worth a thing by itself. I'm not being clever. I just couldn't think of anything in the world I trusted more than you two having to agree.
+**SAMUEL:** *(film)* I've put a lock on it. Two halves. I gave you one each, and you won't know you've got them. Neither's worth a thing by itself. I'm not being clever. I just couldn't think of anything I trusted more than you two having to agree.
 
 *He points up. Above him, in the real dome, two stars.*
 

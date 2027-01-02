@@ -1,0 +1,39 @@
+{
+"voices": {"noah": ["Dorian - Expressive Young man", "PBHwEnXdzx0yfhIO2UCH"], "ethan": ["Nimrod - Warm & Confident", "ZiofZHcEBTn5sRySe5h8"]},
+"model": "eleven_v4",
+"flow": "sPaE8y10K4SDJVm8vRFE",
+"takes": {
+"noah-0": {"id": "E4NVlwRyHltia8x6R6V4", "lines": {"LS_WALK_010": [0, 1.76]}},
+"ethan-0": {"id": "40dnalCPwjT9Ge0sec5A", "lines": {"LS_WALK_110": [0, 2.24]}},
+"noah-1": {"id": "jOywpoBVk5CY7NSdTXXT", "lines": {
+"LS_WALK_030": [0.4, 1.68], "LS_WALK_040": [1.92, 3.36], "LS_WALK_060": [3.6, 4.32], "LS_WALK_070": [4.56, 6.08],
+"LS_WALK_090": [6.24, 8.52], "LS_OPEN_030": [8.72, 11.2], "LS_OPEN_050": [11.36, 12.04], "LS_STR_020": [12.16, 13.12]}},
+"ethan-1": {"id": "5wjbBxOWDkgyP0hPlLPm", "lines": {
+"LS_WALK_020": [0.08, 0.72], "LS_WALK_050": [1.04, 2.4], "LS_WALK_080": [2.56, 3.52], "LS_WALK_100": [4.0, 4.88],
+"LS_OPEN_040": [5.12, 6.16], "LS_STR_010": [6.56, 8.88], "LS_STR_030": [9.04, 11.04], "LS_VLT_040": [11.36, 12.4],
+"LS_SWITCH_TO_NOAH_010": [12.88, 14.08]}},
+"noah-2": {"id": "smcqsPbrkLfgv7Sqqf7H", "lines": {
+"LS_VLT_010": [0.08, 4.08], "LS_VLT_020": [4.4, 5.56], "LS_VLT_FUSE_010": [5.84, 6.68], "LS_VLT_030": [6.88, 9.28],
+"LS_VLT_050": [9.52, 10.88], "LS_VLT_FUSE_020": [11.2, 14.28], "LS_VLT_FUSE_030": [14.48, 16.64], "LS_VLT_WAKE_010": [16.68, 17.44],
+"LS_VLT_060": [17.52, 20.4], "LS_VLT_BLIND_010": [20.72, 24.8], "LS_SWITCH_TO_ETHAN_010": [24.96, 26.04], "LS_VLT_080": [26.24, 27.28],
+"LS_VLT_100": [27.52, 29.12], "LS_EYES_NINTH_020": [29.44, 30.56]}},
+"noah-3": {"id": "5CU0sMevp6jpqpXOHt9N", "lines": {
+"LS_AMB_020": [0.08, 3.84], "LS_AMB_040": [4.08, 5.68], "LS_AMB_060": [6.0, 7.28], "LS_RUN_MARKET_020": [7.52, 8.4],
+"LS_RUN_STATION_020": [8.56, 9.44], "LS_RUN_FOUNTAIN_020": [9.6, 10.72], "LS_RUN_HARBOR_020": [10.96, 11.92], "LS_RUN_LIBRARY_020": [12.0, 13.96],
+"LS_RUN_MERCY_020": [14.08, 16.0]}},
+"ethan-3": {"id": "wGsJKPrDGopEofyl6MJn", "lines": {
+"LS_AMB_030": [0.08, 1.2], "LS_AMB_050": [1.36, 2.96], "LS_AMB_070": [3.2, 5.36], "LS_RUN_MARKET_010": [5.68, 6.88],
+"LS_RUN_STATION_010": [7.2, 8.32], "LS_RUN_FOUNTAIN_010": [8.64, 10.08], "LS_RUN_HARBOR_010": [10.4, 12.64], "LS_RUN_LIBRARY_010": [12.88, 13.6],
+"LS_RUN_HALF_010": [13.84, 14.56], "LS_RUN_MERCY_010": [14.8, 17.28]}},
+"noah-4": {"id": "VGgZyIjNX6eq3C7XbWmS", "lines": {
+"LS_RET_020": [0.16, 0.8], "LS_RET_040": [1.28, 3.44], "LS_RET_050": [3.68, 8.8], "LS_RET_060": [9.12, 11.32],
+"LS_RET_080": [11.52, 13.6], "LS_RET_100": [13.76, 15.44], "LS_END_030": [15.6, 17.92]}},
+"ethan-4": {"id": "r6iHfRU2QAev0M6hV642", "lines": {
+"LS_AMB_055": [0.08, 4.56], "LS_RET_010": [5.04, 6.48], "LS_RET_030": [6.8, 7.52], "LS_RET_070": [7.84, 8.4],
+"LS_RET_090": [8.88, 11.68], "LS_RET_110": [12.08, 12.88]}},
+"ethan-2": {"id": "yGeY5eOb6oidVrhOxUjc", "lines": {
+"LS_DIR_START_010": [0, 2.56], "LS_DIR_GOOD_010": [2.88, 4.16], "LS_DIR_GOOD_020": [4.32, 5.44], "LS_DIR_GOOD_030": [5.68, 6.72],
+"LS_DIR_DONE_010": [6.96, 9.28], "LS_STR_090": [9.6, 11.68], "LS_STR_110": [11.84, 12.64], "LS_VLT_070": [12.96, 15.44],
+"LS_EYES_VESPER_010": [15.68, 18.64], "LS_VLT_090": [18.88, 20.48], "LS_EYES_NINTH_010": [20.72, 22.48]}}
+}
+}

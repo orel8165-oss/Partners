@@ -1,0 +1,197 @@
+== 4.1 | מחוץ לרשת | Off Grid | 24 בנובמבר 2042, יותר משלושה שבועות אחרי | 24 November 2042, more than three weeks later
+scene flats music=mus_home : ethan@yard
+use ethan pump clip=kneel hold=3 sfx=creak | לתקן את המשאבה | Mend the pump | לתקן | Mend
+after
+  ethan: שילמו לי על משאבה עם דף מהפנקס של מאיה. | They paid me for a pump with a page of Maya's Ledger.
+go ethan tower r=4 | אין קו ואין מפה. ללכת אל מגדל המים | No line and no map. Head for the water tower
+talk
+  ethan: עשן. מישהו מחמם מים. | Smoke. Somebody's boiling water.
+use ethan hut r=2 | ללכת אל העשן | Walk towards the smoke | לדפוק | Knock
+scene hut music=mus_walk : ethan@in owen@owen maya@maya
+say
+  1-10
+  maya: "ג.ו.ס." זו תחנת גרייווטר. יש לי אותה על המפה. | "G.W.S." is Greywater Station. I have it on the map.
+
+== 4.2 | עובד מצטיין | Good Employee | 25 בנובמבר 2042 | 25 November 2042
+scene ops who=noah music=mus_walk : noah@in
+use noah desk | להתיישב לעבודה ולהיראות נאמן | Sit down to work and look loyal | להתחבר | Sign in
+quiz who=noah right=1
+  - "חוץ מהקטע של השקרים?" | "Apart from the lying?"
+    marcus(radio): סליחה? | I beg your pardon?
+  - "הכול מצוין, אדוני." | "All good, sir."
+    marcus(radio): יפה. כך אני אוהב לשמוע. | Good. That is what I like to hear.
+  - "איפה אבא שלי?" | "Where's my father?"
+    noah: לא. לא עכשיו. | No. Not now.
+scene ops who=noah : noah@desk daniel@desk_side
+say
+  1-5
+scene floor13 dim=0.8 who=noah moth music=mus_run : noah@in eye@g3~50~6.5 eye@g6~50~6.5
+find noah | להעתיק את יומני ההחלטות | Copy the decision logs | להעתיק | Copy
+  @p2
+  @p3
+  noah: "קבוצת הניסוי, 2029. מספר 7. בטיפול מתמשך." השם מחוק. | "The cohort, 2029. Number 7. Ongoing care." The name's blacked out.
+use noah log | להעתיק את יומני ההחלטות | Copy the decision logs | לקרוא | Read
+fx unguard ; music mus_vault ; put noah log
+say
+  6
+  {put victoria vic}
+  7-9
+scene floor13 dim=0.8 who=noah music=mus_walk : noah@log victoria@vic
+talk
+  victoria: לאט. אנשים שמתלוננים על המשכורת אף פעם לא ממהרים. | Slowly. People who complain about their pay are never in a hurry.
+go noah out bring=victoria r=2 | לצאת לצד ויקטוריה | Walk out beside Victoria
+scene ops who=noah music=mus_home : noah@lift_out marcus@marcus victoria@vic
+say
+  10-11
+
+== 4.3 | מה שהבית שמר | What the House Kept | 27 בנובמבר 2042, ערב | 27 November 2042, evening
+scene house dim=0.6 who=noah moth music=mus_home : noah@in
+find noah | לחפש בבית את מה שהם חיפשו | Search the house for what they were looking for | לבדוק | Look
+  @wall
+  noah: פתחו כל קיר, וסגרו אותו יפה. | They opened every wall, and closed it nicely.
+  @den
+  {sfx creak 0.4}
+  noah: פה איתן היה צועק עליי לשים קסדה. | This is where Ethan used to shout at me about the helmet.
+use noah papers | לקרוא את הניירות שבמטבח | Read the papers in the kitchen | לקרוא | Read
+say
+  1
+  [house=0] 2
+  [house=1] 3
+use noah lie r=1 | להיכנס לבית המלאכה ולהסתכל למעלה | Go into the workshop and look up | לשכב ולהסתכל | Lie back and look
+say
+  4
+puzzle order | לחבר את הכוכבים של אבא: ארבע, אחת, אחת, שבע | Join Dad's stars: four, one, one, seven
+  - ארבע | Four
+  - אחת | One
+  - ועוד אחת | And one more
+  - שבע | Seven
+  ! noah: לא. ארבע, אחת, אחת, שבע. | No. Four, one, one, seven.
+say
+  5
+
+== 4.4 | ארבעים | Forty | 28 בנובמבר 2042, לילה | 28 November 2042, night
+scene shed music=mus_home : ethan@in daniel@dan
+go ethan eth r=1.3 | לפגוש את דניאל בגינה | Meet Daniel in the garden
+say
+  1-6
+scene shed music=mus_run : ethan@eth daniel@dan guard@g1>y2 guard@g4>g3
+talk
+  daniel: אני בן חמישים ושבע. תרוץ בהתאם. | I'm fifty-seven. Run accordingly.
+go ethan y1 bring=daniel | להבריח את דניאל דרך החצרות | Get Daniel out through the yards
+go ethan y3 bring=daniel | להבריח את דניאל דרך החצרות | Get Daniel out through the yards
+go ethan door bring=daniel | להסתתר בסככת הסירות | Hide in the boat shed
+scene shed music=mus_vault : ethan@hide daniel@sit_d
+say
+  7-10
+
+== 4.5 | הלילה ברציף | The Night of the Pier | 14 באוקטובר 2030, לילה | 14 October 2030, night
+scene street rain=0.85 young ride with=samuel49 map=0 music=mus_home car=suv:7a5f42,-165,-280,0 : ethan@-169.6,-280 samuel49@-169.6,-282
+talk
+  1-5 samuel>samuel49
+drive 12,115 r=14 | לנהוג בזהירות לרציף. אבא יושב לידך | Drive carefully to the pier. Dad is beside you
+scene street rain=0.9 young map=0 car=suv:7a5f42,-30,119,90 : ethan@-37,160,0 samuel49@-37,161.5,180
+say
+  6-9 samuel>samuel49
+  {walk samuel49 -40,196}
+scene street rain=1 young map=0 music=mus_vault car=suv:7a5f42,-30,119,90 : ethan@-33,122.4,90
+fx title STORY_2314
+use ethan car clip=phone r=2.4 | אחת-עשרה עברה. יש מספר על התג של אבא | It's past eleven. There is a number on Dad's badge | לחייג | Call
+say
+  10-12
+fx lights -28,160 ff7a20 3 ; lights -50,162 ff6a10 5 ; lights -40,170 ff8a30 2 ; sfx crash 0.9 ; bump 1
+say
+  {wait}
+  ethan: אבא? | Dad?
+scene street rain=0.7 young map=0 music=mus_home car=suv:7a5f42,-165,-286,0 : ethan@-169.4,-286,90
+fx title STORY_0300
+use ethan car clip=reach hold=5 sfx=splash1 r=2.4 | לשטוף את האפר מהמכונית | Wash the ash off the car | לשטוף | Wash
+use ethan -166.9,-283.6 clip=kneel hold=4 sfx=splash2 r=1.6 | גם את הגלגלים | The wheels too | לשטוף | Wash
+
+== 4.6 | המכונה השקטה | The Quiet Machine | 29 בנובמבר 2042, לילה | 29 November 2042, night
+scene floor13 who=noah moth music=mus_vault : noah@in
+use noah tree | לפתוח את התיק של עצמו | Open his own file | לפתוח | Open
+say
+  1
+puzzle order | לעקוב אחרי הענף העבה, מהתחלה | Follow the thick branch, from the start
+  - החוזה על הדירה נגמר | The lease ends
+  - מגיעה הצעת עבודה | A job offer comes
+  - הרחפן גונב את התיק | The drone takes the bag
+  - שני אחים בשער אחד | Two brothers at one gate
+  ! noah: לא. זה התחיל בדירה. | No. It started with the flat.
+say
+  2-5
+  [victoria=0] 6
+  [victoria=1] 7
+scene floor13 dim=0.5 who=noah moth music=mus_run : noah@tree guard@g6>g3 guard@g2
+go noah window | להגיע לחלון לפני השומרים | Reach the window before the guards
+fx unguard
+say
+  8
+scene roof who=noah moth music=mus_run : noah@in
+go noah l1 | ללכת על שפת הבניין | Walk the ledge
+go noah l2 | ללכת על שפת הבניין | Walk the ledge
+use noah box | להחזיר חשמל לעגלת החלונות | Get power to the window cradle | לפתוח | Open
+puzzle wires | להחזיר חשמל לעגלת החלונות | Get power to the window cradle
+go noah l4 | להגיע לעגלה | Reach the cradle
+use noah cradle r=1.8 hold=2 | לרדת אל קו הילה | Ride down to the Halo Line | לרדת | Go down
+after
+  noah: "הארכיון. תחנת גרייווטר." אוקיי. נוסעים לים. | "The archive. Greywater Station." Okay. We're going to the sea.
+
+== 4.7 | הצד השני | The Other Side | 30 בנובמבר 2042, לילה | 30 November 2042, night
+scene greywater music=mus_vault : ethan@e_in noah@n_in
+use ethan e1 | להיכנס לתחנה דרך צינורות הים | Get into the station from the sea pipes | להזרים חשמל | Send power
+fx who noah ; sfx power 0.4
+talk
+  noah: נפתחה דלת. לבד. אני ממש אוהב כשזה קורה. | A door opened. By itself. I love it when that happens.
+use noah n1 | להיכנס לתחנה דרך השדה הסולארי | Get into the station from the solar field | לסובב ברז | Turn a valve
+fx who ethan ; sfx creak 0.5
+use ethan e2 | מישהו הוריד את המים. להתקדם | Somebody lowered the water. Move on | לפתוח | Open
+fx who noah
+use noah n2 | לא לנשום חזק מדי ולהתקדם | Don't breathe too loudly, and move on | לחבר | Connect
+fx who ethan
+talk
+  ethan: מישהו שורק. רע. | Somebody's whistling. Badly.
+go ethan e_glass r=1 | להתקרב לשריקה | Get closer to the whistling
+fx who noah
+go noah n_glass r=1 | להתקרב לאור שמעבר לזכוכית | Get closer to the light behind the glass
+fx put ethan e_glass ; put noah n_glass ; music mus_home
+say
+  1-4
+use noah n_lever hold=1.5 | יש ידית ליד יד שמאל | There is a lever by his left hand | למשוך | Pull
+use ethan e_lever hold=1.5 | שתי ידיות, שני אחים | Two levers, two brothers | למשוך | Pull
+scene greywater together who=noah : ethan@arc_e noah@arc2
+use noah arc | לפתוח את הארכיון ביחד | Open the archive together | לקרוא | Read
+fx put ethan arc_e ; put noah arc2
+say
+  5-7
+  {sfx clunk}
+  8-9
+scene greywater together music=mus_run : ethan@arc_e noah@arc2 guard@g1~5 guard@g2~5
+use noah n_hall | נואה מושך אותם ימינה | Noah draws them to the right | לשרוק | Whistle
+fx lure g3 12 ; sfx ok 0.4
+go ethan exit | ואיתן שמאלה, ליציאה | And Ethan goes left, to the way out
+
+== 4.8 | משהו מהזמן האחרון | Something Recent | 1 בדצמבר 2042, לפני הזריחה | 1 December 2042, before dawn
+scene flats music=mus_home : ethan@fire_a noah@fire_b
+say
+  noah: המכונית הזאת מתה יותר פעמים מאבא. | This car has died more often than Dad has.
+choice began
+  - "הוא ביקש שאסיע אותו." | "He asked me to drive him."
+  - "פחדתי." | "I was scared."
+  - "עשיתי שיחת טלפון." | "I made a phone call."
+say
+  1
+choice car who=noah
+  - לספר לו מה נואה ראה מהחלון | Tell him what Noah saw from the window
+    2-4
+  - להגיד רק שהוא מבין | Say only that he understands
+    5-7
+use noah wagon r=2.4 | לחבר את הקובץ האחרון לרדיו של הסטיישן | Plug the last file into the wagon's radio | להפעיל | Play
+say
+  8
+  {sfx halo 0.35}
+  9-11
+go ethan look r=2.5 | לעלות לתצפית ולהסתכל על העיר | Walk up and look at the city
+go noah look2 r=2.5 | לעלות לתצפית ולהסתכל על העיר | Walk up and look at the city
+say
+  ethan: הוא חי, נואה. הוא מתחת לעיר. | He's alive, Noah. He's under the city.

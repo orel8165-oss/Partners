@@ -61,6 +61,9 @@ ACT_RUN,ריצה,Run,,Touch button
 ACT_ENTER_CAR,להיכנס לרכב,Get in,,Touch button
 ACT_EXIT_CAR,לצאת מהרכב,Get out,,Touch button
 ACT_BRAKE,בלם,Brake,,Touch button
+UI_CREDITS,קרדיטים,Credits,,Heading at the end of the settings
+ACT_SPRINT,ספרינט,Sprint,,Touch button for running fast
+ACT_SWITCH,החלפה,Switch,,Touch button for switching brother
 ACT_GAS,גז,Gas,,Touch button
 ACT_SIREN,סירנה,Siren,,Touch button
 ACT_STOP_CARS,לעצור,Stop,,Ethan halting traffic
@@ -69,7 +72,7 @@ HINT_MOVE,גוררים בצד שמאל כדי לזוז,Drag on the left side to 
 HINT_MOVE_LEFTY,גוררים בצד ימין כדי לזוז,Drag on the right side to move,,Left-handed layout
 HINT_LOOK,גוררים בצד ימין כדי להסתכל,Drag on the right side to look around,,
 HINT_LOOK_LEFTY,גוררים בצד שמאל כדי להסתכל,Drag on the left side to look around,,Left-handed layout
-HINT_SWITCH,נוגעים בתמונה של {name} כדי לעבור אליו,Tap {name}'s portrait to switch to him,,Fill with NAME_ETHAN or NAME_NOAH
+HINT_SWITCH,לוחצים על כפתור ההחלפה כדי לעבור אל {name},Tap the switch button to play as {name},,Fill with NAME_ETHAN or NAME_NOAH
 HINT_SENSE_ETHAN,מחזיקים את התמונה כדי לראות מה איתן שם לב אליו,Hold the portrait to see what Ethan notices,,
 HINT_SENSE_NOAH,מחזיקים את התמונה כדי לראות מערכות וכבלים,Hold the portrait to see systems and cables,,
 HINT_DIRECT,עוצרים נתיב אחד כדי לשחרר את השני,Stop one lane to free the other,,
@@ -91,3 +94,100 @@ HINT_PAD_LOOK,מסתכלים עם הסטיק הימני,Look with the right stic
 HINT_PAD_DRIVE,"הדק ימני לגז, שמאלי לבלם","Right trigger for gas, left for brake",,Controller
 HINT_KEY_DRIVE,"W לגז, S לבלם","W for gas, S for brake",,Keyboard
 HINT_TOUCH_DRIVE,נוגעים בדוושות כדי לנסוע ולבלום,Tap the pedals to drive and brake,,Touch
+MAP_TITLE,מפה,Map,,Heading of the big map
+MAP_CENTRAL,צומת המרכז,Central Exchange,,The crossing where Ethan directs traffic. Map and marker
+MAP_BRIDGE,גשר החסד,Mercy Bridge,,Map and marker
+MAP_GOAL,היעד שלך,Your goal,,Map key
+MAP_NOAH,"נואה, בחדר הבקרה שמתחת לצומת","Noah, in the signal vault under the crossing",,Map key
+MAP_METRES,{n} מ׳,{n} m,,Distance to the goal
+HINT_MAP,נוגעים במפה כדי לפתוח אותה,Tap the map to open it,,Touch
+HINT_KEY_MAP,לחיצה על {key} פותחת את המפה,Press {key} to open the map,,Keyboard or controller
+MAP_CLOSE,"גוררים כדי לזוז, צובטים כדי להגדיל","Drag to move, pinch to zoom",,Under the big map
+MAP_PICK,נוגעים במקום כלשהו כדי לקבוע יעד,Tap anywhere to set a destination,,Under the big map in free roam
+MAP_PICKED,היעד שבחרת,Your destination,,Marker in free roam
+MAP_CAR,הרכב שלך,Your car,,Map key
+MAP_PLACE,מקום מיוחד,Landmark,,Map key
+UI_ROAM,שיטוט חופשי בעיר,Explore the city,,Title menu
+ROAM_FOUND,מקומות שגילית: {n} מתוך {total},Places found: {n} of {total},,Free roam goal
+ROAM_ARRIVED,הגעת ליעד,You have arrived,,Free roam
+HINT_ROAM,העיר פתוחה. הרכב מחכה ליד המדרכה,The city is open. The car is waiting by the kerb,,Touch
+HINT_KEY_ROAM,העיר פתוחה. E כדי להיכנס לרכב ולצאת ממנו,The city is open. Press E to get in and out of the car,,Keyboard
+DIST_WEST,ווסטסייד,Westside,,District on the map
+DIST_DOWN,מרכז העיר,Downtown,,District on the map
+DIST_NEON,רובע הניאון,Neon District,,District on the map
+DIST_DOCKS,הרציפים,The Docks,,District on the map
+AVE_ESPLANADE,הטיילת,Esplanade,,Street name
+AVE_ALDER,רחוב אלדר,Alder Street,,Street name
+AVE_MERCY,שדרת החסד,Mercy Avenue,,Street name
+AVE_LANTERN,שדרת הפנסים,Lantern Row,,Street name
+AVE_TANNERY,רחוב הבורסקאים,Tannery Street,,Street name
+ST_DOCKS,דרך הרציפים,Docks Road,,Street name
+PLACE_EXCHANGE,תחנת המרכז,Central Exchange,,Landmark
+PLACE_PARK,פארק המזרקה,Fountain Park,,Landmark
+PLACE_TOWER,מגדל ואנטג',VANTAGE Tower,,Landmark
+PLACE_WHEEL,הגלגל הענק,The Big Wheel,,Landmark
+PLACE_PLANET,הפלנטריום,The Planetarium,,Landmark
+PLACE_LANTERNS,שדרת הפנסים,Lantern Row,,Landmark
+PLACE_CRANES,המנופים,The Cranes,,Landmark
+PLACE_PIER,"רציף 9, האנדרטה",Pier 9 Memorial,,Landmark
+PLACE_LIGHT,המגדלור,The Lighthouse,,Landmark
+UI_NEWS,מה חדש,What's new,,"Title menu, and heading of the window that opens after an update"
+UI_GOT_IT,הבנתי,Got it,,Closes the what's new window
+NEWS_VERSION,גרסה {version},Version {version},,
+NEWS_WINDOW,"חלון ""מה חדש""",What's new window,,
+NEWS_WINDOW_TEXT,אחרי כל עדכון תראו כאן מה נוסף. אפשר לפתוח אותו שוב מתפריט הפתיחה.,See what was added after every update. Open it again from the title menu.,,
+NEWS_CITY,עיר גדולה ושיטוט חופשי,Bigger city and free roam,,
+NEWS_CITY_TEXT,"רחובות חדשים, חוף, פארק ורובע ניאון, עם עשרה מקומות לגלות.","New streets, a beach, a park and a neon district, with ten places to find.",,
+NEWS_MAP,מפה עם בניינים,Map with buildings,,
+NEWS_MAP_TEXT,"גוררים, מתקרבים, ורואים איפה היעד.","Drag, zoom in and see where the goal is.",,
+NEWS_BROTHERS,מחליפים בין האחים,Switching brothers,,
+NEWS_BROTHERS_TEXT,התמונה מראה את מי משחקים עכשיו. כפתור ההחלפה מופיע כשהסיפור צריך אותו.,The portrait shows who you are playing. The switch button appears when the story needs it.,,
+NEWS_MOVE,תנועה טבעית וספרינט,Natural movement and sprint,,
+NEWS_MOVE_TEXT,"הליכה וריצה לפי הקלטות של אנשים אמיתיים, וכפתור ספרינט.","Walking and running recorded from real people, and a sprint button.",,
+NEWS_VOICES,קולות בעברית,Hebrew voices,,
+NEWS_VOICES_TEXT,איתן ונואה מדברים ברוב המשפטים שלהם.,Ethan and Noah speak most of their lines in Hebrew.,,
+NEWS_TRAFFIC,רכבים חכמים,Smarter traffic,,
+NEWS_TRAFFIC_TEXT,"רכבים עוצרים במעברי חצייה, ופגיעה של רכב מחזירה לנקודת השמירה האחרונה.","Cars stop at crossings, and being hit takes you back to the last checkpoint.",,
+NEWS_DRIVE,נהיגה אחרי התנגשות,Driving after a crash,,
+NEWS_DRIVE_TEXT,"הרכב לא שוקע יותר בכביש כשנתקעים בקיר, ואפשר לצאת מיד ברוורס.","The car no longer sinks into the road at a wall, and can reverse out at once.",,
+UI_BENCH,בדיקת מהירות (כדקה),Speed test (about a minute),,Settings
+BENCH_WAIT,"בודק את המהירות, לא לגעת במסך","Testing the speed, please don't touch the screen",,
+BENCH_DONE,צלמו את המסך ושלחו אותו. נגיעה סוגרת.,Take a screenshot and send it. Tap to close.,,
+NEWS_STORY,הסיפור עד הסוף,The whole story,,
+NEWS_STORY_TEXT,"חמישה פרקים, 38 משימות ושלושה סופים. הבחירות משנות את הסוף.","Five chapters, 38 missions and three endings. Your choices count.",,
+NEWS_PLACES,26 מקומות חדשים,26 new places,,
+NEWS_PLACES_TEXT,"הדירה, הארכיון, הרכבת העילית, הפלנטריום והליבה.","The flat, the archive, the elevated train, the planetarium and the core.",,
+NEWS_CAST,דמויות חדשות,New characters,,
+NEWS_CAST_TEXT,"מאיה, ויקטוריה, מרקוס, דניאל ואחרים, כל אחד עם פנים משלו.","Maya, Victoria, Marcus, Daniel and others, each with a face of their own.",,
+NEWS_SMOOTH,משחק קל יותר לטלפון,Lighter on the phone,,
+NEWS_SMOOTH_TEXT,"המפה והכפתורים מצוירים בפחות עבודה, והרזולוציה מתאימה את עצמה למהירות.","The map and buttons take less work to draw, and the resolution adapts to the speed.",,
+NEWS_BENCH,בדיקת מהירות,Speed test,,
+NEWS_BENCH_TEXT,"בהגדרות, מתפריט הפתיחה. בודקת מה מכביד על הטלפון.","In the settings, from the title menu. It checks what slows the phone down.",,
+NAME_OWEN,אוון,Owen,,Subtitle name
+NAME_ISLA,איילה,Isla,,Subtitle name
+NAME_OYELARAN,מר אויילארן,Mr. Oyelaran,,Subtitle name
+NAME_ADEYEMI,גברת אדיימי,Mrs. Adeyemi,,Subtitle name
+NAME_NURSE,אחות,Nurse,,Subtitle name
+NAME_GUARD,שומר,Guard,,Subtitle name
+NAME_LEADER,ראש הצוות,Team leader,,Subtitle name
+NAME_TECH,טכנאית,Technician,,Subtitle name
+NAME_QUEUE,איש בתור,Man in line,,Subtitle name
+NAME_PRAM,אישה,Woman,,Subtitle name
+NAME_OLDMAN,האיש הזקן,Old man,,Subtitle name
+NAME_CALM,קול רגוע,Calm voice,,Subtitle name
+NAME_CALLER,הקול בטלפון,Caller,,Subtitle name
+NAME_BOTH,שניהם,Both brothers,,Subtitle name
+STORY_CHAPTER_1,פרק 1: האיחוד,Chapter 1: The Reunion,,Chapter list
+STORY_CHAPTER_2,פרק 2: מתחת לפני השטח,Chapter 2: Below the Surface,,Chapter list
+STORY_CHAPTER_3,פרק 3: קו השבר,Chapter 3: The Fault Line,,Chapter list
+STORY_CHAPTER_4,פרק 4: לבד,Chapter 4: Apart,,Chapter list
+STORY_CHAPTER_5,פרק 5: שותפים,Chapter 5: Partners,,Chapter list
+STORY_M_1_4,האות האבוד,Lost Signal,,Mission title
+STORY_NOW,עכשיו!,Now!,,Button in the needle task
+STORY_SEEN,ראו אותנו,Spotted,,Shown when a guard sees the player
+STORY_LATE,מאוחר מדי,Too late,,Shown when time runs out
+STORY_LOST,זה ברח,Lost it,,Shown when a chase fails
+STORY_AGAIN,עוד פעם,Once more,,Shown before a retry
+STORY_2314,23:14 בלילה,23:14,,Over a message on Ethan's phone
+STORY_2159,21:59 בלילה,21:59,,The minute before the blackout
+STORY_0300,3:00 בלילה,3:00,,The night of the pier

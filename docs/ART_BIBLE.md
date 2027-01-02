@@ -117,16 +117,16 @@ interiors, is fully baked. The speed test must include a golden hour to rainy ni
 
 ## 8. Starting budgets
 
-Educated guesses, to be replaced by measurements from the speed test. The phone column is also the laptop's low setting.
+Educated guesses. First phone results: an S23 Ultra held 60 fps with 1.2 to 1.5 million untextured triangles, shadows included (see `BUILD_LOG.md`). Characters and textures are still unmeasured, so these limits stay for now. The phone column is also the laptop's low setting.
 
 | | Phone | PC high |
 |---|---|---|
 | Triangles in view | 500,000 | 1,500,000 |
 | Draw calls in view | 500 | 1,500 |
 | Main characters | 25,000 triangles | 50,000 |
-| City people, close | 6,000 | 12,000 |
+| City people, close | 12,000 | 12,000 |
 | Hero car | 20,000 | 40,000 |
-| Street car | 6,000 | 12,000 |
+| Street car, closest detail level | 18,000 | 18,000 |
 | Textures, hero | 1024 to 2048 px | 2048 px |
 | Textures, everything else | 512 to 1024 px | 1024 px |
 | Live lights casting shadows, besides the sun | 1 or 2 | 4 |

@@ -1,0 +1,171 @@
+== 3.1 | ידיים נקיות | Clean Hands | 27 באוקטובר 2042 | 27 October 2042
+scene loft music=mus_run : ethan@in noah@team3
+say
+  marcus(radio): קיבלתם קידום. והמשימה הראשונה, קבוצה שמחבלת ברשת התחבורה. | You have been promoted. Your first task is a group that sabotages the transit network.
+use noah panel hold=2 | לפתוח את הדלת בשקט | Open the door quietly | לפרוץ | Bypass
+use ethan door r=1.6 | להיכנס ראשון | Go in first | לפתוח | Open
+scene loft : ethan@ethan noah@noah isla@ayala walker_a@s1 teen@s2
+say
+  1-3
+find noah | לבדוק מה הם באמת עושים פה | See what they are really doing here | לבדוק | Look
+  @sensors
+  noah: חיישני מים. מפלסטיק ודבק. | Water sensors. Plastic and glue.
+  @chart
+  noah: זה הגרף שלי. מהלילה של הרמזורים. | That's my graph. From the night of the signals.
+fx sfx clunk ; put ethan inside ; put noah chart
+use ethan block time=30 | מישהו עולה במדרגות. לחסום את הדלת | Someone is on the stairs. Block the door | לעמוד בדלת | Stand in the way
+use noah copy hold=3 time=40 | להעתיק את הגרף כל עוד איתן מדבר | Copy the graph while Ethan talks | להעתיק | Copy
+scene loft : ethan@block:idle officer@door noah@copy
+say
+  4-8
+scene office music=mus_walk : ethan@a noah@b marcus@marcus
+say
+  9-11
+
+== 3.2 | תנועת רפאים | Ghost Traffic | 28 באוקטובר 2042, לילה | 28 October 2042, night
+scene deck who=noah moth music=mus_run : noah@start eye@m2~75~6 eye@m3~75~6
+talk
+  noah: מישהו מזייף תנועה, ישר מתוך המסילה. בוא נבדוק, עש. | Somebody is faking traffic from inside the rail. Let's look, Moth.
+find noah | להתחבר לשלושת הממסרים שלאורך המסילה | Tap the three relays along the line | להתחבר | Tap
+  @r1
+  {sfx ok}
+  @r2
+  noah: העגלות נוסעות לבד. אף אחד לא כועס עליי. זה כמו מזג אוויר. | The carts are driving themselves. Nobody's angry. It's like weather.
+  @r3
+  {sfx halo}
+go noah end r=2.5 | להגיע לאנטנה ברחוב וספר | Reach the mast on Vesper Street
+scene deck who=noah moth music=mus_vault : noah@mast
+puzzle wires | לפתוח את תור ההודעות של הממסר | Open the relay's message queue
+say
+  1-2
+  {sfx tap}
+  3-4
+
+== 3.3 | שני וי כחולים | Read Receipts | 29 באוקטובר 2042, מוקדם בבוקר | 29 October 2042, early morning
+scene sublet who=noah music=mus_home : noah@noah ethan@mid
+say
+  1-5
+find noah | לחפש בחדר את מה שאיתן לא אומר | Search the room for what Ethan isn't saying | להסתכל | Look
+  @bed
+  noah: מיטה מתוחה. הוא לא ישן פה. הוא שומר פה. | The bed's tight. He doesn't sleep here. He stands guard here.
+  @crate
+  noah: ארגז אחד. שנתיים, וארגז אחד. | One crate. Two years, and one crate.
+  @coat
+  noah: פתק עם מספרי חירום. הראשון הוא שלי. | A list of emergency numbers. Mine's first.
+fx put noah noah ; put ethan mid
+choice messages
+  - לתת לו את הטלפון | Hand him the phone
+    6-11
+  - להראות לו רק חלק | Show him some of them
+    12-14
+scene sublet who=noah : ethan@fold_a noah@fold_b
+say
+  15-16
+
+== 3.4 | לא לציטוט | Off the Record | 29 באוקטובר 2042, לילה | 29 October 2042, night
+scene print_shop dim=0.8 music=mus_walk : ethan@floor maya@ma
+say
+  1-4
+  {sfx clunk}
+  {dim 0.1}
+  {wait}
+  5
+scene print_shop dim=0.3 music=mus_run : ethan@up maya@coat guard@g1>g2~7 guard@g3~4.5
+use ethan press | להפעיל את מכונת הדפוס ולמשוך את הרעש אליה | Start the press and draw them to the noise | להפעיל | Start
+fx sfx creak ; lure g1 14
+go ethan side bring=maya | להוציא את מאיה מהדלת הצדדית | Get Maya out by the side door
+scene flats music=mus_vault : ethan@skiff maya@skiff2
+say
+  6
+  {sfx tap}
+  msg: "ספר לו לפניהם." | "Tell him before they do."
+
+== 3.5 | אין מוצא | No Way Out | 30 באוקטובר 2042, לילה | 30 October 2042, night
+scene ballroom music=mus_home : ethan@t2 marcus@marcus walker_a@t1 walker_b@t3 walker_c@bar
+go ethan ethan r=1.2 | לגשת לחלון, ולא לספור יציאות | Go to the window, and don't count the exits
+say
+  1-5
+scene print_shop dim=0.5 who=noah music=mus_vault : noah@in
+find noah | להבין לאן מאיה נעלמה | Work out where Maya went | לבדוק | Check
+  @coat
+  noah: המעיל שלה על הוו. | Her coat is still on the hook.
+  @glove
+  noah: כפפה אחת. היא יצאה מפה מהר. | One glove. She left fast.
+  @shelf
+  noah: מדפים ריקים, לפי הסדר. | Empty shelves. In order.
+say
+  6
+fx title STORY_2159 ; sfx clunk 1
+scene ballroom dim=0.12 music=mus_run : ethan@ethan marcus@marcus walker_a@t1 walker_b@t3 walker_c@bar
+say
+  7
+use ethan t2 clip=kneel hold=2.5 time=45 | מלצר נפל בחושך. לעזור לו | A waiter fell in the dark. Help him | להרים | Lift
+go ethan stairs bring=marcus time=80 r=2.5 | להוביל את כולם למדרגות השירות | Lead everyone to the service stairs
+scene deck dim=0.3 who=noah : noah@track walker_c@car1 teen@car2
+talk
+  noah: בסדר, כולם אחריי. ברגל, על המסילה. לא להסתכל למטה. | Okay, everybody behind me. On foot, on the track. Don't look down.
+go noah car2 r=2.2 | להגיע לקרון שנתקע מעל הרחוב | Reach the carriage stuck above the street
+puzzle timing n=4 | לשחרר את דלת הקרון | Force the carriage door
+say
+  8-9
+
+== 3.6 | עיר חשוכה | Dark City | 30 באוקטובר 2042, חצות | 30 October 2042, midnight
+scene street dark rain=0.55 map=0 who=noah music=mus_vault : noah@150.4,-236,180 oyelaran@149.7,-268,60
+fx lights 149.2,-232 ffb050 0.4 ; lights 149.2,-246 ffa040 0.4 ; lights 149.2,-258 ffb050 0.4 ; lights 148.9,-266 ffb050 0.9 ; lights 149.1,-271 ffa040 0.9
+go noah 150.4,-266 | אין מפה ואין אור. ללכת לפי הנרות | No map and no light. Follow the candles
+say
+  1-3
+scene street dark rain=0.6 map=0 : ethan@9.6,-640,180 nurse@9.8,-664,0
+fx ambulance 5.2,-668,180 e9ecee
+go ethan 9.6,-662 r=1.8 | להגיע לבית החולים החסד | Reach Mercy General
+say
+  4
+choice hospital
+  - להישאר ולעזור | Stay and help
+    ethan: אני יודע לסחוב. | I can carry.
+  - להמשיך אחרי מאיה | Keep going after Maya
+    ethan: אני מצטער. מישהי מחכה לי. | I'm sorry. Somebody's waiting for me.
+?hospital=0 puzzle timing n=4 | להתניע את הגנרטור של בית החולים | Get the hospital generator going
+?hospital=0 after
+  nurse: אור! לך, לך. ותודה. | Light! Go, go. And thank you.
+scene street dark rain=0.6 map=0 ride car=suv:4c5a50,1.9,40,180 music=mus_street : ethan@9.3,40 teen@0.4,2,0:wave
+drive 2,14 r=6 | לנסוע לאט דרך צומת המרכז | Drive slowly through Central Exchange
+say
+  5-6
+drive -230,-575 r=18 | להגיע לגבעת המצפה, לפי הזיכרון | Get to Observatory Hill, from memory
+scene street dark rain=0.5 map=0 car=suv:4c5a50,-236,-577,90 : ethan@-231,-583.6,90 noah@-229.4,-583.6,-90
+say
+  noah: ידעתי שתגיע לפה. | I knew you'd come here.
+  ethan: לפה הוא לקח אותנו. | This is where he took us.
+
+== 3.7 | אם אתם רואים את זה ביחד | If You're Watching This Together | 31 באוקטובר 2042, לפני הזריחה | 31 October 2042, before dawn
+scene planet dim=0.6 together music=mus_vault : ethan@in noah@vic
+use noah scarf | לחפש את מאיה בפלנטריום | Look for Maya in the planetarium | להרים את הצעיף | Pick up the scarf
+after
+  noah: זה הצעיף שלה. וחצי מהפנקס. | It's her scarf. And half the Ledger.
+use ethan lamp hold=2 | להפעיל את המקרן. צריך שני אנשים | Run the projector. It takes two | להדליק את המנורה | Light the lamp
+use noah reel hold=2 | נואה בגלגל, איתן במנורה | Noah at the reel, Ethan at the lamp | לסובב את הגלגל | Turn the reel
+scene planet dim=0.25 who=noah music=mus_home : ethan@fa noah@fb
+fx film samuel49 0,-5,0
+say
+  1-5 samuel>samuel49
+
+== 3.8 | האדם האחרון | The Last Person | 31 באוקטובר 2042, זריחה | 31 October 2042, dawn
+scene planet dim=0.8 who=noah music=mus_home : noah@a ethan@b
+say
+  1-3
+choice asked who=noah
+  - הוא ביקש ממך? | Did he ask you to?
+  - מה הוא אמר? | What did he say?
+  - ראית את זה נשרף? | Did you watch it burn?
+say
+  4-9
+scene street rain=0.9 car=suv:7a5f42,-236,-577,90 : ethan@-240,-583.6,-90 noah@-247,-583.6,-90
+fx walk noah -290,-583.6
+choice called
+  - לקרוא לו | Call out to him
+    ethan: נואה! | Noah!
+  - לתת לו ללכת | Let him go
+say
+  ethan: ...תיזהר בכביש. | ...Mind the road.
+card secs=6 | נואה | Noah | הוא לא הסתובב. | He didn't turn around.

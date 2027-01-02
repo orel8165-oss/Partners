@@ -1,0 +1,82 @@
+config_version=5
+
+[application]
+
+config/name="PARTNERS"
+config/version="0.7"
+run/max_fps.mobile=60
+run/main_scene="res://boot.tscn"
+config/features=PackedStringArray("4.8", "Mobile")
+boot_splash/bg_color=Color(0.02, 0.027, 0.04, 1)
+boot_splash/show_image=false
+config/icon="res://icon.svg"
+
+[autoload]
+
+Settings="*res://core/settings.gd"
+Pace="*res://core/pace.gd"
+Save="*res://core/save.gd"
+Controls="*res://core/controls.gd"
+Sfx="*res://core/sfx.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=4
+window/energy_saving/keep_screen_on=true
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://loc/lost_signal.he.translation", "res://loc/lost_signal.en.translation", "res://loc/ui.he.translation", "res://loc/ui.en.translation", "res://loc/ch1.he.translation", "res://loc/ch1.en.translation", "res://loc/ch2.he.translation", "res://loc/ch2.en.translation", "res://loc/ch3.he.translation", "res://loc/ch3.en.translation", "res://loc/ch4.he.translation", "res://loc/ch4.en.translation", "res://loc/ch5.he.translation", "res://loc/ch5.en.translation")
+locale/fallback="he"
+
+[input_devices]
+
+pointing/emulate_touch_from_mouse=false
+pointing/emulate_mouse_from_touch=true
+
+[physics]
+
+3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
+
+[rendering]
+
+renderer/rendering_method="mobile"
+renderer/rendering_method.mobile="mobile"
+textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=1
+lights_and_shadows/directional_shadow/size=2048
+lights_and_shadows/directional_shadow/size.mobile=2048
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=2
+textures/default_filters/anisotropic_filtering_level=2
+
+[shader_globals]
+
+wetness={
+"type": "float",
+"value": 0.0
+}
+raining={
+"type": "float",
+"value": 0.0
+}
+night={
+"type": "float",
+"value": 0.0
+}
+power={
+"type": "float",
+"value": 1.0
+}
+light_ground={
+"type": "sampler2D",
+"value": "res://assets/city/light_ground.png"
+}
+light_wall={
+"type": "sampler2D",
+"value": "res://assets/city/light_wall.png"
+}

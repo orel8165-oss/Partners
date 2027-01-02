@@ -1,0 +1,172 @@
+keys,he,en,_speaker,_note
+LS_TITLE,האות האבוד,Lost Signal,,Mission title
+LS_PLACE,"נובה סיטי, מרכז העיר. 7 באוקטובר 2042","Nova City, Downtown. October 7, 2042",,Opening caption
+LS_OBJ_REACH_CROSSING,להגיע לצומת המרכז,Reach the Central Exchange crossing,,"Objective, Ethan"
+LS_OBJ_DIRECT,לכוון את התנועה,Direct the traffic,,"Objective, Ethan"
+LS_OBJ_FREE_DRIVER,לחלץ את הנהג מהוואן,Free the driver from the van,,"Objective, Ethan"
+LS_OBJ_REACH_VAULT,לרדת לחדר הבקרה,Get down to the signal vault,,"Objective, Noah"
+LS_OBJ_POWER,להחזיר את החשמל ללוח,Restore power to the board,,"Objective, Noah"
+LS_OBJ_JUNCTIONS,לתקן את הצמתים: {done} מתוך {total},Restore the junctions: {done} of {total},,"Objective, Noah. Fill the numbers in code"
+LS_OBJ_ESCORT,לפנות לאמבולנס דרך לגשר החסד,Clear the way for the ambulance to Mercy Bridge,,"Objective, Ethan"
+LS_OBJ_OPEN_NEXT,לפתוח את הצומת הבא,Open the next junction,,"Objective, Noah"
+LS_OBJ_SWITCH,לעבור אל {name},Switch to {name},,Fill with NAME_ETHAN or NAME_NOAH
+LS_OBJ_LOG,לבדוק את היומן,Check the log,,"Objective, Noah"
+LS_OBJ_DONE,המשימה הושלמה,Mission complete,,
+LS_OPEN_010,כל הרמזורים במרכז העיר נופלים. אחד אחרי השני.,Every signal downtown is dropping. One after another.,Control,Radio. Control is a woman
+LS_OPEN_020,"איתן, תעלה לרחוב. נואה, אתה למטה, בחדר הבקרה.","Ethan, take the street. Noah, you're below, in the signal vault.",Daniel,
+LS_OPEN_030,יום ראשון בעבודה. יפה שחיכו לנו.,First day on the job. Nice of them to wait for us.,Noah,
+LS_OPEN_040,תישאר על הקשר.,Stay on the radio.,Ethan,
+LS_OPEN_050,"כן, אמא.","Yes, Mom.",Noah,"Teasing, not bitter"
+LS_STR_010,הגעתי לצומת. הכול תקוע פה.,I'm at the crossing. It's jammed solid.,Ethan,
+LS_STR_020,כמה גרוע?,How bad?,Noah,
+LS_STR_030,"ארבעה נתיבים, אפס סבלנות.","Four lanes, zero patience.",Ethan,
+LS_STR_040,"אתה, עצור! כן, אתה. תודה.","You, stop! Yes, you. Thank you.",Ethan,To a male driver
+LS_STR_050,"קדימה, קדימה. יפה. תמשיכו.","Come on, come on. Good. Keep moving.",Ethan,
+LS_STR_060,"אחי, יש לי פגישה!","Man, I've got a meeting!",Driver,
+LS_STR_070,יש לך עכשיו פגישה איתי. עצור.,Now you've got a meeting with me. Stop.,Ethan,
+LS_STR_080,איך אתה יודע לעשות את זה?,How do you know how to do that?,Teenager,"Boy, about 15. He returns in mission 3.6 using Ethan's signals"
+LS_STR_090,מרימים יד ועושים פרצוף בטוח.,You put your hand up and look sure of yourself.,Ethan,
+LS_STR_100,ואתה בטוח?,And are you?,Teenager,
+LS_STR_110,בכלל לא.,Not even a little.,Ethan,
+LS_VAN_010,הצילו! הדלת לא נפתחת!,Help! The door won't open!,Van driver,Man
+LS_VAN_020,אני פה. איך קוראים לך?,I'm here. What's your name?,Ethan,
+LS_VAN_030,לו... לואיס. הרגל שלי תקועה.,Lu... Luis. My leg's stuck.,Van driver,
+LS_VAN_040,"לואיס, תסתכל עליי. לא על הרגל. עליי.","Luis, look at me. Not at the leg. At me.",Ethan,
+LS_VAN_050,"בשלוש אני מושך. אחת, שתיים...","I pull on three. One, two...",Ethan,He pulls on two
+LS_VAN_060,אמרת שלוש!,You said three!,Van driver,
+LS_VAN_070,תמיד אומרים שלוש.,Everybody says three.,Ethan,
+LS_VLT_010,"טוב, זה חשוך, זה רטוב, וזה מריח כמו גרביים.","Okay, it's dark, it's wet and it smells like socks.",Noah,
+LS_VLT_020,"עש, תאיר לי.","Moth, give me some light.",Noah,To his drone. Moth is masculine in Hebrew
+LS_VLT_030,מצאתי את הלוח. הוא בן ארבעים לפחות.,"Found the board. It's forty years old, minimum.",Noah,
+LS_VLT_040,אתה יכול לתקן אותו?,Can you fix it?,Ethan,
+LS_VLT_050,אני יכול לבקש ממנו יפה.,I can ask it nicely.,Noah,
+LS_VLT_060,יש חשמל! טוב. איזה צומת קודם?,We've got power! Okay. Which junction first?,Noah,
+LS_VLT_070,וספר. יש שם אוטובוס באמצע הכביש.,Vesper. There's a bus across the road.,Ethan,
+LS_VLT_080,וספר באוויר.,Vesper's up.,Noah,
+LS_VLT_090,רואה ירוק. הם זזים.,I see green. They're moving.,Ethan,
+LS_VLT_100,"תגיד את זה שוב, זה היה נעים.","Say that again, that felt good.",Noah,
+LS_AMB_010,פה אמבולנס שבע. יש לי ילדה שלא נושמת טוב. אני חייבת להגיע לגשר החסד.,"Ambulance Seven here. Girl, struggling to breathe. I have to get to Mercy Bridge.",Ambulance driver,"Woman, controlled but scared. If voiced, do not rush"
+LS_AMB_020,"וספר, החסד או תשיעית. אני יכול לתת לך אחד.","Vesper, Mercy or Ninth. I can give you one.",Noah,
+LS_AMB_030,מה עם השניים האחרים?,What's wrong with the other two?,Ethan,
+LS_AMB_040,"יש לי שתי ידיים, איתן!","I've got two hands, Ethan!",Noah,
+LS_AMB_050,החסד. יש אמבולנס.,Mercy. There's an ambulance.,Ethan,
+LS_AMB_055,"נואה, תקשיב לי. אל תסתכל על הלוח. תסתכל על מה שאני אומר לך.","Noah, listen. Don't look at the board. Look at what I tell you.",Ethan,The heart of the mission. Calm
+LS_AMB_060,אוקיי. דבר אליי.,Okay. Tell me.,Noah,He turns his back to the board
+LS_AMB_070,"אמבולנס שבע, סעי אחריי. אל תעצרי.","Ambulance Seven, follow me. Don't stop.",Ethan,To a woman
+LS_AMB_080,נוסעת אחריך.,Right behind you.,Ambulance driver,
+LS_AMB_170,"עברנו את הגשר. היא נושמת. תודה לכם, מי שאתם לא תהיו.","We're over the bridge. She's breathing. Thank you, whoever you are.",Ambulance driver,
+LS_AMB_LATE_010,"נואה, היא נעצרה. אני צריך את זה עכשיו.","Noah, she's stopped. I need it now.",Ethan,When the ambulance is blocked. She is the ambulance driver
+LS_AMB_LATE_020,המצב שלה מחמיר. בבקשה.,She's getting worse. Please.,Ambulance driver,
+LS_AMB_LATE_170,"עברנו. היא חלשה, אבל היא איתנו. תודה.","We're across. She's weak, but she's with us. Thank you.",Ambulance driver,Use instead of AMB_170 after a retry
+LS_RET_010,רגע. הכול חזר.,Wait. It's all back.,Ethan,
+LS_RET_020,זה לא אני.,That wasn't me.,Noah,
+LS_RET_030,עבודה טובה.,Good work.,Ethan,
+LS_RET_040,"לא, איתן. אני לא נגעתי בכלום.","No, Ethan. That was not me.",Noah,
+LS_RET_050,הם נפלו בקו ישר. דרך אחת נשארה ירוקה כל הזמן. מקצה לקצה של העיר.,They went out in a line. One road stayed green the whole time. All the way across.,Noah,Reading the log
+LS_RET_060,זו לא תקלה. זה שטיח אדום.,That's not a fault. That's a red carpet.,Noah,
+LS_RET_070,בשביל מי?,For who?,Ethan,
+LS_RET_080,אין לי מושג. אבל זו חבלה.,I don't know. But it's sabotage.,Noah,
+LS_RET_090,את החלק הראשון אתה יודע. תרשום את החלק הראשון.,You know the first part. Write down the first part.,Ethan,
+LS_RET_100,"אתה בלתי נסבל, אתה יודע?","You're unbearable, you know that?",Noah,
+LS_RET_110,אמרו לי.,I've been told.,Ethan,
+LS_END_010,"ערב ראשון, ואתם כבר הצלתם ילדה. ככה נראית עבודה טובה.","First evening, and you've already saved a child. That is what good work looks like.",Marcus,
+LS_END_020,ביום חמישי יש לי שתי משימות ושני שותפים בשבילכם.,"On Thursday I have two jobs, and a partner for each of you.",Marcus,
+LS_END_030,תן לי לנחש. לא אחד עם השני.,Let me guess. Not each other.,Noah,
+LS_END_040,לא אחד עם השני.,Not each other.,Marcus,"Warm, amused"
+LS_FAIL_010,עוד פעם. מהצומת האחרון.,Again. From the last junction.,Ethan,
+LS_FAIL_020,זה עליי. שוב.,That's on me. Again.,Noah,
+LS_FAIL_030,לנשום. ועוד פעם.,Breathe. And again.,Ethan,
+LS_IDLE_ETHAN_010,איתן? אתה איתי?,Ethan? You with me?,Noah,Player is Ethan and has stopped
+LS_IDLE_ETHAN_020,"אני רואה אותך עומד. אתה עומד יפה, אבל זוז.",I can see you standing there. Nice standing. Now move.,Noah,
+LS_IDLE_NOAH_010,"נואה, מה קורה שם?","Noah, what's going on down there?",Ethan,Player is Noah and has stopped
+LS_IDLE_NOAH_020,קח את הזמן. אבל לא הרבה.,Take your time. Just not much of it.,Ethan,
+LS_SWITCH_TO_NOAH_010,"נואה, תורך.","Noah, you're up.",Ethan,When a switch is required
+LS_SWITCH_TO_ETHAN_010,"איתן, אליך.","Ethan, over to you.",Noah,
+LS_WALK_010,"איתן, אתה שומע אותי?","Ethan, can you hear me?",Noah,
+LS_WALK_020,שומע.,I hear you.,Ethan,
+LS_WALK_030,יופי. גם אני אותך.,Great. I hear you too.,Noah,
+LS_WALK_040,אז... מה שלומך?,So... how are you?,Noah,They have not really talked in two years
+LS_WALK_050,בסדר. ואתה?,Fine. You?,Ethan,
+LS_WALK_060,בסדר.,Fine.,Noah,
+LS_WALK_070,וואו. איזו שיחה.,Wow. What a conversation.,Noah,
+LS_WALK_080,אכלת משהו היום?,Did you eat anything today?,Ethan,This is how he says he cares
+LS_WALK_090,"שנתיים לא דיברנו, וזה מה שיש לך?","Two years, and that's what you've got?",Noah,
+LS_WALK_100,אז לא אכלת.,So you didn't eat.,Ethan,
+LS_WALK_110,רגע. הרמזורים כבו.,Hang on. The signals just went out.,Ethan,
+LS_DIR_START_010,טוב. כולם מסתכלים עליי. מתחילים.,Okay. Everybody's looking at me. Here we go.,Ethan,
+LS_DIR_GOOD_010,יפה. ככה.,Good. Like that.,Ethan,
+LS_DIR_GOOD_020,תודה. הלאה.,Thank you. Next.,Ethan,
+LS_DIR_GOOD_030,"הנה, זה זז.","There, it's moving.",Ethan,
+LS_DIR_MISS_010,"עצור, עצור, עצור!","Stop, stop, stop!",Ethan,
+LS_DIR_MISS_020,זה היה קרוב.,That was close.,Ethan,
+LS_DIR_MISS_030,עיניים על הכביש!,Eyes on the road!,Ethan,
+LS_DIR_DONE_010,"זורם. נואה, הצומת שלי זז.","It's flowing. Noah, my crossing's moving.",Ethan,
+LS_VAN_LOOK_010,הדלת מעוכה. צריך משהו להרים איתה.,Door's crushed. I need something to pry it with.,Ethan,
+LS_VAN_PRY_010,עוד קצת... עוד קצת...,A little more... a little more...,Ethan,
+LS_VAN_CHOICE_A,לשאול על הבית,Ask about home,,Choice label
+LS_VAN_CHOICE_B,לומר לו את האמת,Tell him the truth,,Choice label
+LS_VAN_CHOICE_C,לשתוק ולהחזיק לו את היד,Say nothing and hold his hand,,Choice label. The silent option
+LS_VAN_A_010,"מי מחכה לך בבית, לואיס?","Who's waiting for you at home, Luis?",Ethan,
+LS_VAN_A_020,הבת שלי. היא בטח כבר אכלה את כל הפיצה.,My daughter. She's probably eaten all the pizza by now.,Van driver,
+LS_VAN_A_030,אז בוא נציל לך משולש.,Then let's go save you a slice.,Ethan,
+LS_VAN_B_010,זה הולך לכאוב. ואז זה ייגמר.,It's going to hurt. And then it'll be over.,Ethan,
+LS_VAN_B_020,תודה שאתה לא משקר לי.,Thanks for not lying to me.,Van driver,Ethan feels this one
+LS_VAN_C_010,...אל תעזוב.,...Don't let go.,Van driver,Answer to silence
+LS_VAN_OUT_010,"אתה בחוץ. שב פה, האמבולנס בדרך.","You're out. Sit here, help is coming.",Ethan,
+LS_VAN_OUT_020,"תודה. תודה, אחי.","Thank you. Thank you, man.",Van driver,
+LS_VLT_RACK_010,ארון שרתים על הרצפה. ברור. למה לא.,Server rack on the floor. Of course. Why not.,Noah,
+LS_VLT_RACK_020,להכניס בטן. יותר. יותר.,Suck it in. More. More.,Noah,
+LS_VLT_CABLE_010,"כבל כחול. לאן אתה הולך, חמוד?","Blue cable. Where are you going, buddy?",Noah,
+LS_VLT_FUSE_010,פיוז אחד.,One fuse.,Noah,
+LS_VLT_FUSE_020,שניים. לא התחשמלתי. ערב מצוין.,Two. Not electrocuted. Excellent evening.,Noah,
+LS_VLT_FUSE_030,"ושלוש. בוא, תתעורר...","And three. Come on, wake up...",Noah,
+LS_VLT_WAKE_010,בוקר טוב!,Good morning!,Noah,To the board
+LS_VLT_BLIND_010,"איתן, יש לי לוח, אבל אני לא רואה את הרחוב. אתה העיניים שלי.","Ethan, I've got a board but I can't see the street. You're my eyes.",Noah,
+LS_EYES_VESPER_010,וספר תקוע. אוטובוס באמצע. תפתח.,Vesper's stuck. Bus across it. Open it.,Ethan,
+LS_EYES_NINTH_010,תשיעית פנויה. תפתח.,Ninth is clear. Open it.,Ethan,
+LS_EYES_NINTH_020,תשיעית באוויר.,Ninth's up.,Noah,
+LS_EYES_EARLY_010,רגע! עוד לא הסתכלתי.,Wait! I haven't looked yet.,Ethan,Noah acted too soon
+LS_EYES_EARLY_020,"נואה, חכה לי.","Noah, wait for me.",Ethan,
+LS_EYES_EARLY_030,סליחה. היד שלי זזה לבד.,Sorry. My hand moved by itself.,Noah,
+LS_J_MARKET,השוק,Market,,"Junction name, number 1 of 6. Short label for the switch"
+LS_J_STATION,התחנה,Station,,"Junction name, number 2 of 6. Short label for the switch"
+LS_J_FOUNTAIN,המזרקה,Fountain,,"Junction name, number 3 of 6. Short label for the switch"
+LS_J_HARBOR,הנמל,Harbor,,"Junction name, number 4 of 6. Short label for the switch"
+LS_J_LIBRARY,הספרייה,Library,,"Junction name, number 5 of 6. Short label for the switch"
+LS_J_MERCY,החסד,Mercy,,"Junction name, number 6 of 6. Short label for the switch"
+LS_J_VESPER,וספר,Vesper,,"Junction name, used before the escort"
+LS_J_NINTH,תשיעית,Ninth,,"Junction name, used before the escort"
+LS_RUN_MARKET_010,השוק! עכשיו!,Market! Now!,Ethan,
+LS_RUN_MARKET_020,השוק פתוח.,Market's open.,Noah,
+LS_RUN_STATION_010,"התחנה, נואה.","Station, Noah.",Ethan,
+LS_RUN_STATION_020,התחנה שלך.,Station's yours.,Noah,
+LS_RUN_FOUNTAIN_010,המזרקה. משמאל.,Fountain. On the left.,Ethan,
+LS_RUN_FOUNTAIN_020,"המזרקה, קח.","Fountain, take it.",Noah,
+LS_RUN_HARBOR_010,"הנמל. יש משאית, תן לי ירוק.","Harbor. There's a truck, give me green.",Ethan,
+LS_RUN_HARBOR_020,ירוק בנמל!,Green at Harbor!,Noah,
+LS_RUN_LIBRARY_010,הספרייה!,Library!,Ethan,
+LS_RUN_LIBRARY_020,פתוח. שקט בספרייה.,Open. Quiet in the library.,Noah,He cannot help himself
+LS_RUN_MERCY_010,אחרון. החסד. עכשיו.,Last one. Mercy. Now.,Ethan,
+LS_RUN_MERCY_020,החסד פתוח. סע!,Mercy's open. Go!,Noah,
+LS_RUN_HALF_010,חצי דרך.,Halfway.,Ethan,
+LS_RUN_FINE_010,היא יציבה. אל תפסיקו.,She's stable. Keep going.,Ambulance driver,
+LS_RUN_FINE_020,היא מחזיקה לי את היד. סע.,She's holding my hand. Drive.,Paramedic,Second voice in the ambulance
+LS_RUN_WORSE_010,הנשימה שלה נחלשת.,Her breathing's getting weaker.,Ambulance driver,
+LS_RUN_WORSE_020,אין לנו הרבה זמן.,We don't have long.,Ambulance driver,
+LS_RUN_WRONG_010,לא זה! {name}!,Not that one! {name}!,Ethan,Fill with a J_ key
+LS_RUN_WRONG_020,"טעות שלי, מתקן.","My mistake, fixing it.",Noah,
+LS_RUN_HURRY_010,"נואה, מהר.","Noah, hurry.",Ethan,
+LS_RUN_HURRY_020,אני רואה אותו מגיע. עכשיו!,I can see it coming up. Now!,Ethan,
+LS_RUN_BLOCK_010,חסום! אין לנו לאן.,Blocked! We've got nowhere to go.,Ethan,Then restart from the last junction
+LS_HIT_TITLE,רכב פגע באיתן,Ethan was hit by a car,,Then restart from the last checkpoint
+LS_HIT_010,"איתן? איתן, תענה לי!","Ethan? Ethan, answer me!",Noah,"Over the radio, when a car hits Ethan"
+LS_HIT_020,לא ראיתי אותו.,I didn't see it coming.,Ethan,"When a car hits Ethan, before Noah is on the radio"
+LS_RET_CHOICE_A,לרשום רק מה שבטוח,Write down what we know,,Choice label at sabotage. Plays RET_090
+LS_RET_CHOICE_B,אולי אתה צודק,Maybe you're right,,Choice label. Plays RET_B_010
+LS_RET_CHOICE_C,לשתוק,Say nothing,,Choice label. Plays RET_C_010
+LS_RET_B_010,אולי. בוא נוכיח את זה קודם.,Maybe. Let's prove it first.,Ethan,
+LS_RET_B_020,אמרת ״אולי״. אני רושם את התאריך.,"You said ""maybe"". I'm writing down the date.",Noah,
+LS_RET_C_010,אתה עושה את השתיקה הזאת.,You're doing the silence again.,Noah,
+LS_RET_C_020,אני חושב.,I'm thinking.,Ethan,
+LS_CARD_010,שותפים,PARTNERS,,End card title
+LS_CARD_020,הסיפור רק מתחיל.,The story is just beginning.,,End card line

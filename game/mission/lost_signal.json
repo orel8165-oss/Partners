@@ -1,0 +1,43 @@
+[
+ {"id": "title", "type": "wait", "secs": 6.0, "who": "ethan", "cine": true, "shot": "street", "music": "mus_walk", "do": [["title"]]},
+ {"id": "walk", "type": "goto", "who": "ethan", "obj": "LS_OBJ_REACH_CROSSING", "at": [7.9, 0, 16], "r": 4.5, "checkpoint": true, "hint": "move", "place": "MAP_CENTRAL", "min_lines": 6,
+  "say": ["LS_WALK_010", "LS_WALK_020", "LS_WALK_030", "LS_WALK_040", "LS_WALK_050", "LS_WALK_060", "LS_WALK_070", "LS_WALK_080", "LS_WALK_090", "LS_WALK_100"]},
+ {"id": "blackout", "type": "lines", "who": "ethan", "cine": true, "shot": "blackout", "music": "", "do": [["blackout"], ["weather", 0.5, 30]], "say": ["LS_WALK_110"]},
+ {"id": "orders", "place": "MAP_CENTRAL", "hint": "map", "type": "goto", "who": "ethan", "obj": "LS_OBJ_REACH_CROSSING", "at": [0, 0, 0], "r": 2.2, "checkpoint": true, "music": "mus_street", "min_lines": 8, "do": [["crash"]],
+  "say": ["LS_OPEN_010", "LS_OPEN_020", "LS_OPEN_030", "LS_OPEN_040", "LS_OPEN_050", "LS_STR_010", "LS_STR_020", "LS_STR_030"]},
+ {"id": "direct", "type": "direct", "who": "ethan", "obj": "LS_OBJ_DIRECT", "count": 14, "checkpoint": true, "hint": "direct", "do": [["queue"]], "say": ["LS_DIR_START_010"]},
+ {"id": "teen", "type": "lines", "who": "ethan", "cine": true, "do": [["queue_done"], ["weather", 0.72, 40]], "say": ["LS_DIR_DONE_010", "LS_STR_080", "LS_STR_090", "LS_STR_100", "LS_STR_110"]},
+ {"id": "van_go", "type": "goto", "who": "ethan", "obj": "LS_OBJ_FREE_DRIVER", "at": [5.2, 0, -26.2], "r": 2.4, "checkpoint": true, "say": ["LS_VAN_010"]},
+ {"id": "van_look", "type": "use", "who": "ethan", "obj": "LS_OBJ_FREE_DRIVER", "at": [5.0, 0, -26.4], "r": 2.4, "verb": "ACT_TALK", "face": [6.6, 0, -27.3], "clip": "kneel", "after": ["LS_VAN_020", "LS_VAN_030", "LS_VAN_LOOK_010"]},
+ {"id": "van_bar", "type": "use", "who": "ethan", "obj": "LS_OBJ_FREE_DRIVER", "at": [1.9, 0, 22.2], "r": 2.2, "verb": "ACT_OPEN", "face": [1.9, 0, 19], "clip": "reach", "sfx": "door"},
+ {"id": "van_talk", "type": "use", "who": "ethan", "obj": "LS_OBJ_FREE_DRIVER", "at": [5.0, 0, -26.4], "r": 2.4, "verb": "ACT_TALK", "face": [6.6, 0, -27.3], "clip": "kneel", "after": ["LS_VAN_040"]},
+ {"id": "van_choice", "type": "choice", "who": "ethan", "cine": true, "clip": "kneel", "face": [6.6, 0, -27.3], "options": ["LS_VAN_CHOICE_A", "LS_VAN_CHOICE_B", "LS_VAN_CHOICE_C"],
+  "then": [["LS_VAN_A_010", "LS_VAN_A_020", "LS_VAN_A_030"], ["LS_VAN_B_010", "LS_VAN_B_020"], ["LS_VAN_C_010"]]},
+ {"id": "van_pry", "type": "use", "who": "ethan", "obj": "LS_OBJ_FREE_DRIVER", "at": [5.0, 0, -26.4], "r": 2.4, "verb": "ACT_PULL", "face": [6.6, 0, -27.3], "clip": "pry", "hold": 4.0, "sfx": "creak", "say": ["LS_VAN_050", "LS_VAN_PRY_010"], "done": [["free_luis"]]},
+ {"id": "van_out", "type": "lines", "who": "ethan", "cine": true, "say": ["LS_VAN_060", "LS_VAN_070", "LS_VAN_OUT_010", "LS_VAN_OUT_020"]},
+
+ {"id": "vault", "type": "goto", "who": "noah", "obj": "LS_OBJ_REACH_VAULT", "at": [400.6, 0, -5.4], "r": 1.3, "checkpoint": true, "music": "mus_vault", "call": "LS_SWITCH_TO_NOAH_010", "do": [["drop_queue"], ["weather", 1.0, 60]], "min_lines": 3, "say": ["LS_VLT_010", "LS_VLT_020", "LS_VLT_RACK_010"]},
+ {"id": "rack", "type": "use", "who": "noah", "obj": "LS_OBJ_REACH_VAULT", "at": [401.05, 0, -5.7], "r": 1.5, "verb": "ACT_PULL", "verb_key": "ACT_INTERACT", "clip": "squeeze", "hold": 3.6, "path": [[401.15, 0, -5.9], [401.15, 0, -8.0]], "yaw": 90, "sfx": "creak", "say": ["LS_VLT_RACK_020"]},
+ {"id": "cable", "type": "goto", "who": "noah", "obj": "LS_OBJ_POWER", "at": [400, 0, -15.2], "r": 2.2, "checkpoint": true, "hint": "sense", "say": ["LS_VLT_CABLE_010"]},
+ {"id": "fuse1", "type": "use", "who": "noah", "obj": "LS_OBJ_POWER", "at": [393.9, 0, -18.3], "r": 1.5, "verb": "ACT_INTERACT", "face": [393, 0, -18.3], "clip": "reach", "sfx": "clunk", "done": [["fuse", 0]], "after": ["LS_VLT_FUSE_010"], "say": ["LS_VLT_030", "LS_VLT_040", "LS_VLT_050"]},
+ {"id": "fuse2", "type": "use", "who": "noah", "obj": "LS_OBJ_POWER", "at": [406.1, 0, -18.7], "r": 1.5, "verb": "ACT_INTERACT", "face": [407, 0, -18.7], "clip": "reach", "sfx": "spark", "done": [["fuse", 1]], "after": ["LS_VLT_FUSE_020"]},
+ {"id": "fuse3", "type": "use", "who": "noah", "obj": "LS_OBJ_POWER", "at": [406.1, 0, -25.2], "r": 1.5, "verb": "ACT_INTERACT", "face": [407, 0, -25.2], "clip": "reach", "sfx": "clunk", "done": [["fuse", 2]], "after": ["LS_VLT_FUSE_030"]},
+ {"id": "wake", "type": "use", "who": "noah", "obj": "LS_OBJ_POWER", "at": [400, 0, -25.35], "r": 1.6, "verb": "ACT_PULL", "face": [400, 0, -27], "clip": "reach", "hold": 1.6, "sfx": "power", "done": [["power"]], "after": ["LS_VLT_WAKE_010", "LS_VLT_060", "LS_VLT_BLIND_010"]},
+
+ {"id": "look_vesper", "type": "look", "who": "ethan", "obj": "LS_OBJ_REACH_CROSSING", "at": [0, 0, 0], "r": 7.0, "dir": [-1, 0, 0], "checkpoint": true, "music": "mus_street", "call": "LS_SWITCH_TO_ETHAN_010", "do": [["arms"]], "after": ["LS_VLT_070", "LS_EYES_VESPER_010"]},
+ {"id": "open_vesper", "type": "board", "who": "noah", "obj": "LS_OBJ_OPEN_NEXT", "pick": 0, "hint": "junction", "done": [["arm_open", 0]], "after": ["LS_VLT_080", "LS_VLT_090", "LS_VLT_100"]},
+ {"id": "look_ninth", "type": "look", "who": "ethan", "obj": "LS_OBJ_REACH_CROSSING", "at": [0, 0, 0], "r": 7.0, "dir": [1, 0, 0], "checkpoint": true, "after": ["LS_EYES_NINTH_010"]},
+ {"id": "open_ninth", "type": "board", "who": "noah", "obj": "LS_OBJ_OPEN_NEXT", "pick": 1, "done": [["arm_open", 1]], "after": ["LS_EYES_NINTH_020"]},
+
+ {"id": "ambulance", "type": "lines", "who": "ethan", "cine": true, "music": "mus_run", "checkpoint": true, "do": [["ambulance"]],
+  "say": ["LS_AMB_010", "LS_AMB_020", "LS_AMB_030", "LS_AMB_040", "LS_AMB_050", "LS_AMB_055", "LS_AMB_060"]},
+ {"id": "get_in", "type": "use", "who": "ethan", "obj": "LS_OBJ_ESCORT", "at": [0.4, 0, 19.3], "r": 2.3, "verb": "ACT_ENTER_CAR", "face": [1.9, 0, 19], "clip": "reach", "sfx": "door", "checkpoint": true, "done": [["enter_car"]], "after": ["LS_AMB_070", "LS_AMB_080"], "after_free": true},
+ {"id": "run", "type": "run", "who": "ethan", "obj": "LS_OBJ_ESCORT", "hint": "drive", "checkpoint": true},
+
+ {"id": "over", "type": "lines", "who": "ethan", "cine": true, "shot": "bridge", "music": "", "checkpoint": true, "do": [["arrive"]], "say": ["AMB_END"]},
+ {"id": "lights", "type": "wait", "secs": 5.5, "who": "ethan", "cine": true, "shot": "lights", "music": "mus_home", "do": [["lights_back"]]},
+ {"id": "talk", "type": "lines", "who": "ethan", "cine": true, "say": ["LS_RET_010", "LS_RET_020", "LS_RET_030", "LS_RET_040", "LS_RET_050", "LS_RET_060", "LS_RET_070", "LS_RET_080"]},
+ {"id": "choice", "type": "choice", "who": "ethan", "cine": true, "options": ["LS_RET_CHOICE_A", "LS_RET_CHOICE_B", "LS_RET_CHOICE_C"], "then": [["LS_RET_090"], ["LS_RET_B_010", "LS_RET_B_020"], ["LS_RET_C_010", "LS_RET_C_020"]]},
+ {"id": "close", "type": "lines", "who": "ethan", "cine": true, "say": ["LS_RET_100", "LS_RET_110", "LS_END_010", "LS_END_020", "LS_END_030", "LS_END_040"]},
+ {"id": "card", "type": "card", "who": "ethan", "cine": true, "shot": "skyline"}
+]

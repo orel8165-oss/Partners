@@ -1,0 +1,1453 @@
+{
+"missions": [
+{
+"id": "3.1",
+"steps": [
+{
+"t": "scene",
+"music": "mus_run",
+"place": "loft",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "in"
+},
+{
+"who": "noah",
+"at": "team3"
+}
+],
+"guards": [],
+"places": [
+"loft"
+],
+"title": true
+},
+{
+"t": "say",
+"lines": [
+"S3_1_40F347"
+]
+},
+{
+"t": "use",
+"lines": [],
+"hold": 2,
+"who": "noah",
+"at": "panel",
+"obj": "O3_1_41D13E",
+"verb": "V3_1_F54FF5"
+},
+{
+"t": "use",
+"lines": [],
+"r": 1.6,
+"who": "ethan",
+"at": "door",
+"obj": "O3_1_4AE629",
+"verb": "V3_1_DF6AB9"
+},
+{
+"t": "scene",
+"place": "loft",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "ethan"
+},
+{
+"who": "noah",
+"at": "noah"
+},
+{
+"who": "isla",
+"at": "ayala"
+},
+{
+"who": "walker_a",
+"at": "s1"
+},
+{
+"who": "teen",
+"at": "s2"
+}
+],
+"guards": [],
+"places": [
+"loft"
+]
+},
+{
+"t": "say",
+"lines": [
+"S3_1_7B5F34",
+"S3_1_EDF1CA",
+"S3_1_72137A"
+]
+},
+{
+"t": "find",
+"lines": [],
+"who": "noah",
+"spots": [
+{
+"at": "sensors",
+"lines": [
+"S3_1_822A6A"
+]
+},
+{
+"at": "chart",
+"lines": [
+"S3_1_39C343"
+]
+}
+],
+"obj": "O3_1_A34707",
+"verb": "V3_1_3A2F1D"
+},
+{
+"t": "fx",
+"do": [
+[
+"sfx",
+"clunk"
+],
+[
+"put",
+"ethan",
+"inside"
+],
+[
+"put",
+"noah",
+"chart"
+]
+]
+},
+{
+"t": "use",
+"lines": [],
+"time": 30,
+"who": "ethan",
+"at": "block",
+"obj": "O3_1_5BAE1F",
+"verb": "V3_1_72CFDD"
+},
+{
+"t": "use",
+"lines": [],
+"hold": 3,
+"time": 40,
+"who": "noah",
+"at": "copy",
+"obj": "O3_1_65A60C",
+"verb": "V3_1_230530"
+},
+{
+"t": "scene",
+"place": "loft",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "block",
+"clip": "idle"
+},
+{
+"who": "guard",
+"at": "door"
+},
+{
+"who": "noah",
+"at": "copy"
+}
+],
+"guards": [],
+"places": [
+"loft"
+]
+},
+{
+"t": "say",
+"lines": [
+"S3_1_03C037",
+"S3_1_0CEAB4",
+"S3_1_88E8AC",
+"S3_1_FC4D24",
+"S3_1_702A8F"
+]
+},
+{
+"t": "scene",
+"music": "mus_walk",
+"place": "office",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "a"
+},
+{
+"who": "noah",
+"at": "b"
+},
+{
+"who": "marcus",
+"at": "marcus"
+}
+],
+"guards": [],
+"places": [
+"office"
+]
+},
+{
+"t": "say",
+"lines": [
+"S3_1_447F58",
+"S3_1_140B66",
+"S3_1_19720A"
+]
+}
+],
+"title": "STORY_M_3_1",
+"when": "W3_1_07D08E"
+},
+{
+"id": "3.2",
+"steps": [
+{
+"t": "scene",
+"who": "noah",
+"music": "mus_run",
+"place": "deck",
+"moth": true,
+"cast": [
+{
+"who": "noah",
+"at": "start"
+}
+],
+"guards": [
+{
+"stops": [
+"m2"
+],
+"eye": true,
+"sweep": 75.0,
+"reach": 6.0
+},
+{
+"stops": [
+"m3"
+],
+"eye": true,
+"sweep": 75.0,
+"reach": 6.0
+}
+],
+"places": [
+"deck"
+],
+"title": true
+},
+{
+"t": "find",
+"lines": [
+"S3_2_1C2F64"
+],
+"who": "noah",
+"spots": [
+{
+"at": "r1",
+"lines": [
+[
+"sfx",
+"ok"
+]
+]
+},
+{
+"at": "r2",
+"lines": [
+"S3_2_5652A0"
+]
+},
+{
+"at": "r3",
+"lines": [
+[
+"sfx",
+"halo"
+]
+]
+}
+],
+"obj": "O3_2_54C0A2",
+"verb": "V3_2_A51C5F"
+},
+{
+"t": "go",
+"lines": [],
+"r": 2.5,
+"who": "noah",
+"at": "end",
+"obj": "O3_2_E9F956"
+},
+{
+"t": "scene",
+"who": "noah",
+"music": "mus_vault",
+"place": "deck",
+"moth": true,
+"cast": [
+{
+"who": "noah",
+"at": "mast"
+}
+],
+"guards": [],
+"places": [
+"deck"
+]
+},
+{
+"t": "puzzle",
+"lines": [],
+"kind": "wires",
+"items": [],
+"slip": [],
+"title": "P3_2_9BA413"
+},
+{
+"t": "say",
+"lines": [
+"S3_2_F47152",
+"S3_2_DFA762",
+[
+"sfx",
+"tap"
+],
+"S3_2_CCC0D2",
+"S3_2_C53207"
+]
+}
+],
+"title": "STORY_M_3_2",
+"when": "W3_2_CE9C04"
+},
+{
+"id": "3.3",
+"steps": [
+{
+"t": "scene",
+"who": "noah",
+"music": "mus_home",
+"place": "sublet",
+"cast": [
+{
+"who": "noah",
+"at": "noah"
+},
+{
+"who": "ethan",
+"at": "mid"
+}
+],
+"guards": [],
+"places": [
+"sublet"
+],
+"title": true
+},
+{
+"t": "say",
+"lines": [
+"S3_3_52CB67",
+"S3_3_D7C20A",
+"S3_3_7867EB",
+"S3_3_382985",
+"S3_3_ED26D9"
+]
+},
+{
+"t": "find",
+"lines": [],
+"who": "noah",
+"spots": [
+{
+"at": "bed",
+"lines": [
+"S3_3_1B3451"
+]
+},
+{
+"at": "crate",
+"lines": [
+"S3_3_A0570B"
+]
+},
+{
+"at": "coat",
+"lines": [
+"S3_3_F7C383"
+]
+}
+],
+"obj": "O3_3_FF16A1",
+"verb": "V3_3_D479D4"
+},
+{
+"t": "fx",
+"do": [
+[
+"put",
+"noah",
+"noah"
+],
+[
+"put",
+"ethan",
+"mid"
+]
+]
+},
+{
+"t": "choice",
+"lines": [],
+"options": [
+{
+"key": "C3_3_4F7DAC",
+"lines": [
+"S3_3_FDDF1A",
+"S3_3_9EF806",
+"S3_3_985447",
+"S3_3_D19AF9",
+"S3_3_6D481F",
+"S3_3_C7E02C"
+]
+},
+{
+"key": "C3_3_88E776",
+"lines": [
+"S3_3_0CC0DB",
+"S3_3_F94993",
+"S3_3_2430B8"
+]
+}
+],
+"who": "ethan",
+"right": 0,
+"choice": "messages"
+},
+{
+"t": "scene",
+"who": "noah",
+"place": "sublet",
+"cast": [
+{
+"who": "ethan",
+"at": "fold_a"
+},
+{
+"who": "noah",
+"at": "fold_b"
+}
+],
+"guards": [],
+"places": [
+"sublet"
+]
+},
+{
+"t": "say",
+"lines": [
+"S3_3_D3BFA3",
+"S3_3_4628C0"
+]
+}
+],
+"title": "STORY_M_3_3",
+"when": "W3_3_04C52C"
+},
+{
+"id": "3.4",
+"steps": [
+{
+"t": "scene",
+"dim": 0.8,
+"music": "mus_walk",
+"place": "print_shop",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "floor"
+},
+{
+"who": "maya",
+"at": "ma"
+}
+],
+"guards": [],
+"places": [
+"print_shop"
+],
+"title": true
+},
+{
+"t": "say",
+"lines": [
+"S3_4_D9ABC4",
+"S3_4_741D2B",
+"S3_4_975AE2",
+"S3_4_CD2316",
+"S3_4_EC8A41",
+"S3_4_E6ED02",
+[
+"sfx",
+"clunk"
+],
+[
+"dim",
+"0.1"
+],
+[
+"wait"
+],
+"S3_4_3CF952"
+]
+},
+{
+"t": "scene",
+"dim": 0.3,
+"music": "mus_run",
+"place": "print_shop",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "up"
+},
+{
+"who": "maya",
+"at": "coat"
+}
+],
+"guards": [
+{
+"stops": [
+"g1",
+"g2"
+],
+"who": "guard",
+"reach": 7.0
+},
+{
+"stops": [
+"g3"
+],
+"who": "guard",
+"reach": 4.5
+}
+],
+"places": [
+"print_shop"
+]
+},
+{
+"t": "use",
+"lines": [],
+"who": "ethan",
+"at": "press",
+"obj": "O3_4_3117E1",
+"verb": "V3_4_1C5CD9"
+},
+{
+"t": "fx",
+"do": [
+[
+"sfx",
+"creak"
+],
+[
+"lure",
+"g1",
+"14"
+]
+]
+},
+{
+"t": "go",
+"lines": [],
+"bring": "maya",
+"who": "ethan",
+"at": "side",
+"obj": "O3_4_0C6544"
+},
+{
+"t": "scene",
+"music": "mus_vault",
+"place": "flats",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "skiff"
+},
+{
+"who": "maya",
+"at": "skiff2"
+}
+],
+"guards": [],
+"places": [
+"flats"
+]
+},
+{
+"t": "say",
+"lines": [
+"S3_4_DAC2B2",
+[
+"sfx",
+"tap"
+],
+[
+"title",
+"STORY_2314",
+"M3_4_379501"
+]
+]
+}
+],
+"title": "STORY_M_3_4",
+"when": "W3_4_252760"
+},
+{
+"id": "3.5",
+"steps": [
+{
+"t": "scene",
+"music": "mus_home",
+"place": "ballroom",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "t2"
+},
+{
+"who": "marcus",
+"at": "marcus"
+},
+{
+"who": "walker_a",
+"at": "t1"
+},
+{
+"who": "walker_b",
+"at": "t3"
+},
+{
+"who": "walker_c",
+"at": "bar"
+}
+],
+"guards": [],
+"places": [
+"ballroom"
+],
+"title": true
+},
+{
+"t": "go",
+"lines": [],
+"r": 1.2,
+"who": "ethan",
+"at": "ethan",
+"obj": "O3_5_BEE2F8"
+},
+{
+"t": "say",
+"lines": [
+"S3_5_8DB900",
+"S3_5_F6E3B5",
+"S3_5_70A891",
+"S3_5_51D59E",
+"S3_5_A06F4B",
+"S3_5_A909DA"
+]
+},
+{
+"t": "scene",
+"dim": 0.5,
+"who": "noah",
+"music": "mus_vault",
+"place": "print_shop",
+"cast": [
+{
+"who": "noah",
+"at": "in"
+}
+],
+"guards": [],
+"places": [
+"print_shop"
+]
+},
+{
+"t": "find",
+"lines": [],
+"who": "noah",
+"spots": [
+{
+"at": "coat",
+"lines": [
+"S3_5_D6C4A5"
+]
+},
+{
+"at": "glove",
+"lines": [
+"S3_5_3604DF"
+]
+},
+{
+"at": "shelf",
+"lines": [
+"S3_5_F85F86"
+]
+}
+],
+"obj": "O3_5_CB87F1",
+"verb": "V3_5_29475D"
+},
+{
+"t": "say",
+"lines": [
+"S3_5_D80212"
+]
+},
+{
+"t": "fx",
+"do": [
+[
+"title",
+"STORY_2159"
+],
+[
+"sfx",
+"clunk",
+"1"
+]
+]
+},
+{
+"t": "scene",
+"dim": 0.12,
+"music": "mus_run",
+"place": "ballroom",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "ethan"
+},
+{
+"who": "marcus",
+"at": "marcus"
+},
+{
+"who": "walker_a",
+"at": "t1"
+},
+{
+"who": "walker_b",
+"at": "t3"
+},
+{
+"who": "walker_c",
+"at": "bar"
+}
+],
+"guards": [],
+"places": [
+"ballroom"
+]
+},
+{
+"t": "say",
+"lines": [
+"S3_5_C2ED18",
+"S3_5_1D316A"
+]
+},
+{
+"t": "use",
+"lines": [],
+"clip": "kneel",
+"hold": 2.5,
+"time": 45,
+"who": "ethan",
+"at": "t2",
+"obj": "O3_5_0BDE2F",
+"verb": "V3_5_9DE480"
+},
+{
+"t": "go",
+"lines": [],
+"bring": "marcus",
+"time": 80,
+"r": 2.5,
+"who": "ethan",
+"at": "stairs",
+"obj": "O3_5_C62673"
+},
+{
+"t": "scene",
+"dim": 0.3,
+"who": "noah",
+"place": "deck",
+"cast": [
+{
+"who": "noah",
+"at": "track"
+},
+{
+"who": "walker_c",
+"at": "car1"
+},
+{
+"who": "teen",
+"at": "car2"
+}
+],
+"guards": [],
+"places": [
+"deck"
+]
+},
+{
+"t": "go",
+"lines": [
+"S3_5_D06C74"
+],
+"r": 2.2,
+"who": "noah",
+"at": "car2",
+"obj": "O3_5_BF57FC"
+},
+{
+"t": "puzzle",
+"lines": [],
+"n": 4,
+"kind": "timing",
+"items": [],
+"slip": [],
+"title": "P3_5_E4B1DB"
+},
+{
+"t": "say",
+"lines": [
+"S3_5_D1AF38",
+"S3_5_6EC881"
+]
+}
+],
+"title": "STORY_M_3_5",
+"when": "W3_5_727E49"
+},
+{
+"id": "3.6",
+"steps": [
+{
+"t": "scene",
+"rain": 0.55,
+"map": 0,
+"who": "noah",
+"music": "mus_vault",
+"place": "street",
+"dark": true,
+"cast": [
+{
+"who": "noah",
+"at": "150.4,-236,180"
+},
+{
+"who": "oyelaran",
+"at": "149.7,-268,60"
+}
+],
+"guards": [],
+"places": [],
+"title": true
+},
+{
+"t": "fx",
+"do": [
+[
+"lights",
+"149.2,-232",
+"ffb050",
+"0.4"
+],
+[
+"lights",
+"149.2,-246",
+"ffa040",
+"0.4"
+],
+[
+"lights",
+"149.2,-258",
+"ffb050",
+"0.4"
+],
+[
+"lights",
+"148.9,-266",
+"ffb050",
+"0.9"
+],
+[
+"lights",
+"149.1,-271",
+"ffa040",
+"0.9"
+]
+]
+},
+{
+"t": "go",
+"lines": [],
+"who": "noah",
+"at": "150.4,-266",
+"obj": "O3_6_C74789"
+},
+{
+"t": "say",
+"lines": [
+"S3_6_FB5175",
+"S3_6_273179",
+"S3_6_D60F27"
+]
+},
+{
+"t": "scene",
+"rain": 0.6,
+"map": 0,
+"place": "street",
+"dark": true,
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "9.6,-640,180"
+},
+{
+"who": "nurse",
+"at": "9.8,-664,0"
+}
+],
+"guards": [],
+"places": []
+},
+{
+"t": "fx",
+"do": [
+[
+"ambulance",
+"5.2,-668,180",
+"e9ecee"
+]
+]
+},
+{
+"t": "go",
+"lines": [],
+"r": 1.8,
+"who": "ethan",
+"at": "9.6,-662",
+"obj": "O3_6_480B5E"
+},
+{
+"t": "say",
+"lines": [
+"S3_6_29B8B3"
+]
+},
+{
+"t": "choice",
+"lines": [],
+"options": [
+{
+"key": "C3_6_9BBABA",
+"lines": [
+"S3_6_C41088"
+]
+},
+{
+"key": "C3_6_DBEFFD",
+"lines": [
+"S3_6_C25CC4"
+]
+}
+],
+"who": "ethan",
+"right": 0,
+"choice": "hospital"
+},
+{
+"t": "puzzle",
+"lines": [],
+"if": "hospital=0",
+"n": 4,
+"kind": "timing",
+"items": [],
+"slip": [],
+"title": "P3_6_727EAC",
+"after": [
+"S3_6_14055A"
+]
+},
+{
+"t": "scene",
+"rain": 0.6,
+"map": 0,
+"car": [
+"suv",
+"4c5a50",
+1.9,
+40.0,
+180.0
+],
+"music": "mus_street",
+"place": "street",
+"dark": true,
+"ride": true,
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "9.3,40"
+},
+{
+"who": "teen",
+"at": "0.4,2,0",
+"clip": "wave"
+}
+],
+"guards": [],
+"places": []
+},
+{
+"t": "drive",
+"lines": [],
+"r": 6,
+"who": "ethan",
+"at": "2,14",
+"obj": "O3_6_6899A5"
+},
+{
+"t": "say",
+"lines": [
+"S3_6_63FBA9",
+"S3_6_E9D1C2"
+]
+},
+{
+"t": "drive",
+"lines": [],
+"r": 18,
+"who": "ethan",
+"at": "-230,-575",
+"obj": "O3_6_85AA31"
+},
+{
+"t": "scene",
+"rain": 0.5,
+"map": 0,
+"car": [
+"suv",
+"4c5a50",
+-236.0,
+-577.0,
+90.0
+],
+"place": "street",
+"dark": true,
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "-231,-583.6,90"
+},
+{
+"who": "noah",
+"at": "-229.4,-583.6,-90"
+}
+],
+"guards": [],
+"places": []
+},
+{
+"t": "say",
+"lines": [
+"S3_6_E6838F",
+"S3_6_74B881"
+]
+}
+],
+"title": "STORY_M_3_6",
+"when": "W3_6_1CE9E5"
+},
+{
+"id": "3.7",
+"steps": [
+{
+"t": "scene",
+"dim": 0.6,
+"music": "mus_vault",
+"place": "planet",
+"together": true,
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "in"
+},
+{
+"who": "noah",
+"at": "vic"
+}
+],
+"guards": [],
+"places": [
+"planet"
+],
+"title": true
+},
+{
+"t": "use",
+"lines": [],
+"who": "noah",
+"at": "scarf",
+"obj": "O3_7_437172",
+"verb": "V3_7_9C07F3",
+"after": [
+"S3_7_F382EF"
+]
+},
+{
+"t": "use",
+"lines": [],
+"hold": 2,
+"who": "ethan",
+"at": "lamp",
+"obj": "O3_7_711E34",
+"verb": "V3_7_5DCAD8"
+},
+{
+"t": "use",
+"lines": [],
+"hold": 2,
+"who": "noah",
+"at": "reel",
+"obj": "O3_7_5396DB",
+"verb": "V3_7_6FB5F2"
+},
+{
+"t": "scene",
+"dim": 0.25,
+"who": "noah",
+"music": "mus_home",
+"place": "planet",
+"cast": [
+{
+"who": "ethan",
+"at": "fa"
+},
+{
+"who": "noah",
+"at": "fb"
+}
+],
+"guards": [],
+"places": [
+"planet"
+]
+},
+{
+"t": "fx",
+"do": [
+[
+"film",
+"samuel49",
+"0,-5,0"
+]
+]
+},
+{
+"t": "say",
+"lines": [
+"S3_7_187D53",
+"S3_7_78BA86",
+"S3_7_E1426C",
+"S3_7_0A7718",
+"S3_7_DB44EF",
+"S3_7_016645",
+"S3_7_2F5039",
+"S3_7_F7DEAA",
+"S3_7_41C8F2",
+"S3_7_96A69E"
+]
+}
+],
+"title": "STORY_M_3_7",
+"when": "W3_7_CC3063"
+},
+{
+"id": "3.8",
+"steps": [
+{
+"t": "scene",
+"dim": 0.8,
+"who": "noah",
+"music": "mus_home",
+"place": "planet",
+"cast": [
+{
+"who": "noah",
+"at": "a"
+},
+{
+"who": "ethan",
+"at": "b"
+}
+],
+"guards": [],
+"places": [
+"planet"
+],
+"title": true
+},
+{
+"t": "say",
+"lines": [
+"S3_8_CE6161",
+"S3_8_F0E5F6",
+"S3_8_E9FD85"
+]
+},
+{
+"t": "choice",
+"lines": [],
+"who": "noah",
+"options": [
+{
+"key": "C3_8_FE3EB0",
+"lines": []
+},
+{
+"key": "C3_8_A8063A",
+"lines": []
+},
+{
+"key": "C3_8_CB6211",
+"lines": []
+}
+],
+"right": 0,
+"choice": "asked"
+},
+{
+"t": "say",
+"lines": [
+"S3_8_629249",
+"S3_8_DAF3DA",
+"S3_8_B12CF7",
+"S3_8_348A2A",
+"S3_8_0D0A40",
+"S3_8_C92A64",
+"S3_8_B125C3",
+"S3_8_328604",
+"S3_8_A86E91"
+]
+},
+{
+"t": "scene",
+"rain": 0.9,
+"car": [
+"suv",
+"7a5f42",
+-236.0,
+-577.0,
+90.0
+],
+"place": "street",
+"who": "ethan",
+"cast": [
+{
+"who": "ethan",
+"at": "-240,-583.6,-90"
+},
+{
+"who": "noah",
+"at": "-247,-583.6,-90"
+}
+],
+"guards": [],
+"places": []
+},
+{
+"t": "fx",
+"do": [
+[
+"walk",
+"noah",
+"-290,-583.6"
+]
+]
+},
+{
+"t": "choice",
+"lines": [],
+"options": [
+{
+"key": "C3_8_948533",
+"lines": [
+"S3_8_FCFFB9"
+]
+},
+{
+"key": "C3_8_D77588",
+"lines": []
+}
+],
+"who": "ethan",
+"right": 0,
+"choice": "called"
+},
+{
+"t": "say",
+"lines": [
+"S3_8_684303"
+]
+},
+{
+"t": "card",
+"lines": [],
+"secs": 6,
+"title": "T3_8_BCEF37",
+"sub": "T3_8_BE718C"
+}
+],
+"title": "STORY_M_3_8",
+"when": "W3_8_134B8E"
+}
+],
+"speakers": {
+"S3_1_40F347": "marcus",
+"S3_1_7B5F34": "isla",
+"S3_1_EDF1CA": "noah",
+"S3_1_72137A": "isla",
+"S3_1_822A6A": "noah",
+"S3_1_39C343": "noah",
+"S3_1_03C037": "ethan",
+"S3_1_0CEAB4": "leader",
+"S3_1_88E8AC": "ethan",
+"S3_1_FC4D24": "leader",
+"S3_1_702A8F": "ethan",
+"S3_1_447F58": "marcus",
+"S3_1_140B66": "noah",
+"S3_1_19720A": "marcus",
+"S3_2_1C2F64": "noah",
+"S3_2_5652A0": "noah",
+"S3_2_F47152": "noah",
+"S3_2_DFA762": "noah",
+"S3_2_CCC0D2": "ethan",
+"S3_2_C53207": "ethan",
+"S3_3_52CB67": "noah",
+"S3_3_D7C20A": "ethan",
+"S3_3_7867EB": "noah",
+"S3_3_382985": "ethan",
+"S3_3_ED26D9": "noah",
+"S3_3_1B3451": "noah",
+"S3_3_A0570B": "noah",
+"S3_3_F7C383": "noah",
+"S3_3_FDDF1A": "noah",
+"S3_3_9EF806": "ethan",
+"S3_3_985447": "noah",
+"S3_3_D19AF9": "ethan",
+"S3_3_6D481F": "noah",
+"S3_3_C7E02C": "ethan",
+"S3_3_0CC0DB": "ethan",
+"S3_3_F94993": "noah",
+"S3_3_2430B8": "noah",
+"S3_3_D3BFA3": "noah",
+"S3_3_4628C0": "ethan",
+"S3_4_D9ABC4": "maya",
+"S3_4_741D2B": "maya",
+"S3_4_975AE2": "maya",
+"S3_4_CD2316": "ethan",
+"S3_4_EC8A41": "maya",
+"S3_4_E6ED02": "ethan",
+"S3_4_3CF952": "maya",
+"S3_4_DAC2B2": "maya",
+"S3_5_8DB900": "marcus",
+"S3_5_F6E3B5": "ethan",
+"S3_5_70A891": "marcus",
+"S3_5_51D59E": "marcus",
+"S3_5_A06F4B": "ethan",
+"S3_5_A909DA": "marcus",
+"S3_5_D6C4A5": "noah",
+"S3_5_3604DF": "noah",
+"S3_5_F85F86": "noah",
+"S3_5_D80212": "noah",
+"S3_5_C2ED18": "marcus",
+"S3_5_1D316A": "marcus",
+"S3_5_D06C74": "noah",
+"S3_5_D1AF38": "noah",
+"S3_5_6EC881": "ethan",
+"S3_6_FB5175": "oyelaran",
+"S3_6_273179": "noah",
+"S3_6_D60F27": "oyelaran",
+"S3_6_29B8B3": "nurse",
+"S3_6_C41088": "ethan",
+"S3_6_C25CC4": "ethan",
+"S3_6_14055A": "nurse",
+"S3_6_63FBA9": "ethan",
+"S3_6_E9D1C2": "teen",
+"S3_6_E6838F": "noah",
+"S3_6_74B881": "ethan",
+"S3_7_F382EF": "noah",
+"S3_7_187D53": "samuel49",
+"S3_7_78BA86": "samuel49",
+"S3_7_E1426C": "noah",
+"S3_7_0A7718": "samuel49",
+"S3_7_DB44EF": "samuel49",
+"S3_7_016645": "samuel49",
+"S3_7_2F5039": "samuel49",
+"S3_7_F7DEAA": "samuel49",
+"S3_7_41C8F2": "samuel49",
+"S3_7_96A69E": "samuel49",
+"S3_8_CE6161": "noah",
+"S3_8_F0E5F6": "ethan",
+"S3_8_E9FD85": "noah",
+"S3_8_629249": "ethan",
+"S3_8_DAF3DA": "noah",
+"S3_8_B12CF7": "noah",
+"S3_8_348A2A": "noah",
+"S3_8_0D0A40": "noah",
+"S3_8_C92A64": "ethan",
+"S3_8_B125C3": "noah",
+"S3_8_328604": "ethan",
+"S3_8_A86E91": "noah",
+"S3_8_FCFFB9": "ethan",
+"S3_8_684303": "ethan"
+}
+}

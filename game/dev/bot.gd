@@ -7,6 +7,10 @@ var a := {"test": "full", "speed": "6", "seed": "1", "shots": ""}
 var stuck := 0.0
 var last := Vector3.ZERO
 var side := 0.0
+var car_at := Vector3.ZERO
+var wedged := 0.0
+var back := 0.0
+var backed := 0
 var cool := 0.0
 var clock := 0.0
 var step_clock := 0.0
@@ -58,7 +62,7 @@ func _end(ok: bool) -> void:
 		problems.append("car tilted %.2f" % max_tilt)
 	if cam_hits > 0:
 		problems.append("camera inside a wall %d times" % cam_hits)
-	print("RESULT %s test=%s seed=%s game_minutes=%.1f switches=%d fails=%d reloads=%d top_speed=%.1f misses=%s problems=%s" % ["PASS" if ok and problems.is_empty() else "FAIL", a.test, a.seed, clock / 60.0, switches, fails, reloads, max_speed, g.mission.vars.get("misses", 0), problems])
+	print("RESULT %s test=%s seed=%s game_minutes=%.1f switches=%d fails=%d reloads=%d backed=%d top_speed=%.1f misses=%s problems=%s" % ["PASS" if ok and problems.is_empty() else "FAIL", a.test, a.seed, clock / 60.0, switches, fails, reloads, backed, max_speed, g.mission.vars.get("misses", 0), problems])
 	print("steps ", log_steps)
 	Save.clear()
 	get_tree().quit(0 if ok and problems.is_empty() else 1)
@@ -148,6 +152,21 @@ func _drive(m: Mission) -> void:
 	var c := g.resp
 	var stop := -900.0 if int(m.vars.j) >= 6 else m.junction_z() + 19.0
 	g.steer_along(c, 99.0, stop)
+	# wedged: back out with the wheel the other way, like a person would
+	if back <= 0.0 and c.gas > 0.1:
+		if c.global_position.distance_to(car_at) > 1.5:
+			car_at = c.global_position
+			wedged = 0.0
+		wedged += get_process_delta_time()
+		if wedged > 2.0:
+			wedged = 0.0
+			back = 1.6
+			backed += 1
+	if back > 0.0:
+		back -= get_process_delta_time()
+		c.turn = -c.turn
+		c.gas = 0.0
+		c.brake = 1.0
 	Controls.bot_move = Vector2(c.turn, 0)
 	Controls.bot_gas = c.gas
 	Controls.bot_brake = c.brake

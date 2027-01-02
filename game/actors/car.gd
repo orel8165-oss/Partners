@@ -20,6 +20,9 @@ var ground_y := 0.0
 var beacon := 0.0
 var wet := 0.0
 var hit := 0.0
+var touching := 0.0
+var held := 0.0
+var held_at := Vector3.ZERO
 var lights: Array[SpotLight3D] = []
 
 
@@ -95,14 +98,31 @@ func _physics_process(delta: float) -> void:
 	var right := Vector3(-fwd.z, 0, fwd.x)
 	velocity = fwd * speed - right * slide
 	var before := velocity
+	var start := position
 	move_and_slide()
+	# a wall may push the car aside, never into the ground
+	position.y = start.y
+	# against something and getting nowhere: the speed is gone, so reversing works at once
+	touching = 0.3 if get_slide_collision_count() > 0 else touching - delta
+	held += delta
+	if touching <= 0.0 or held > 0.7:
+		if touching > 0.0 and position.distance_to(held_at) < 1.5:
+			speed = clampf(speed, -2.0, 2.0)
+		held = 0.0
+		held_at = position
 	hit = maxf(hit - delta, 0.0)
 	if get_slide_collision_count() > 0:
-		var n := get_slide_collision(0).get_normal()
-		n.y = 0.0
-		var into := -before.dot(n.normalized()) if n.length() > 0.1 else 0.0
+		# the kerb can be the first thing touched, so look for the one in the way
+		var n := Vector3.ZERO
+		var into := 0.0
+		for i in get_slide_collision_count():
+			var c := get_slide_collision(i).get_normal()
+			c.y = 0.0
+			if c.length() > 0.1 and -before.dot(c.normalized()) > into:
+				n = c
+				into = -before.dot(c.normalized())
 		if into > 0.5:
-			speed = clampf(velocity.dot(fwd), -5.0, top)
+			speed = clampf(signf(speed) * minf(absf(speed), absf(velocity.dot(fwd))), -5.0, top)
 			# nudge the nose along the wall so the car never sticks
 			yaw = wrapf(yaw + signf(fwd.cross(n).y) * -minf(into * 0.02, 0.05), -PI, PI)
 			if into > 3.0 and hit <= 0.0:
@@ -116,7 +136,7 @@ func _physics_process(delta: float) -> void:
 	rotation = Vector3(0, yaw, 0)
 	roll = fposmod(roll + speed * delta / 0.41, TAU)
 	# the body is a spring on its wheels
-	var pull := Vector2((speed - was) / delta * -0.0042, rate * speed * 0.0062)
+	var pull := Vector2(clampf((speed - was) / delta, -30.0, 30.0) * -0.0042, rate * speed * 0.0062)
 	lean_v += ((pull - lean) * 70.0 - lean_v * 9.0) * delta
 	lean += lean_v * delta
 	mesh.rotation = Vector3(lean.x, 0, lean.y)

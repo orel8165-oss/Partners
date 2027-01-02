@@ -8,7 +8,8 @@ signal closed
 
 const NEWS := [
 	{"version": "0.5", "date": "2.1.2027", "items": [
-		["star", "NEWS_WINDOW", "NEWS_WINDOW_TEXT"]]},
+		["star", "NEWS_WINDOW", "NEWS_WINDOW_TEXT"],
+		["car", "NEWS_DRIVE", "NEWS_DRIVE_TEXT"]]},
 	{"version": "0.4", "date": "2.1.2027", "items": [
 		["city", "NEWS_CITY", "NEWS_CITY_TEXT"],
 		["map", "NEWS_MAP", "NEWS_MAP_TEXT"],

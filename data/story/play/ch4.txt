@@ -93,7 +93,7 @@ scene street rain=0.9 young map=0 car=suv:7a5f42,-30,119,90 : ethan@-37,160,0 sa
 say
   6-9 samuel>samuel49
   {walk samuel49 -40,196}
-scene street rain=1 young map=0 music=mus_vault car=suv:7a5f42,-30,119,90 : ethan@-34,123,0
+scene street rain=1 young map=0 music=mus_vault car=suv:7a5f42,-30,119,90 : ethan@-33,122.4,90
 fx title STORY_2314
 use ethan car clip=phone r=2.4 | אחת-עשרה עברה. יש מספר על התג של אבא | It's past eleven. There is a number on Dad's badge | לחייג | Call
 say

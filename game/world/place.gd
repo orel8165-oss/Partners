@@ -56,8 +56,10 @@ func _ready() -> void:
 	env.tonemap_exposure = e.exp
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(e.amb as String)
-	env.ambient_light_energy = e.amb_e * FILL
-	env.set_meta("amb_e", e.amb_e * FILL)
+	# the darkest rooms get more, because a phone is played in daylight too
+	var fill: float = e.amb_e * FILL * (1.75 if e.exp > 1.55 and sky < 0.0 else 1.0)
+	env.ambient_light_energy = fill
+	env.set_meta("amb_e", fill)
 	env.glow_enabled = true
 	env.glow_intensity = 0.45
 	env.glow_hdr_threshold = 1.0
@@ -92,7 +94,7 @@ func _open_sky(w: float) -> void:
 	var d := DirectionalLight3D.new()
 	d.rotation_degrees = Vector3(-24 - 20 * w, 38, 0)
 	d.light_color = Color(1.0, 0.72, 0.55).lerp(Color(0.5, 0.62, 1.0), w)
-	d.light_energy = lerpf(1.3, 0.4, w)
+	d.light_energy = lerpf(1.3, 1.1, w)
 	d.light_specular = 0.3
 	d.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 	add_child(d)

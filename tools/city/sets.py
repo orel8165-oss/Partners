@@ -191,7 +191,7 @@ def ballroom():  # Hotel Marisol
 
 @place
 def planet():  # the Orrery Planetarium
-    s = Set("planet", 17, amb="#6a6fa8", amb_e=.9, exp=1.6, bg="#04050c"); N = 24; R = 10.5; H = 2.6; s.at(0, 0); c = lin("#6a5a50"); s.solid.append([[-12, -1, -12], [12, 0, 12]])
+    s = Set("planet", 17, amb="#6a6fa8", amb_e=1.5, exp=1.6, bg="#04050c"); N = 24; R = 10.5; H = 2.6; s.at(0, 0); c = lin("#6a5a50"); s.solid.append([[-12, -1, -12], [12, 0, 12]])
     a = np.linspace(0, 2 * np.pi, N + 1)
     for p, q in zip(a, a[1:]):
         m = (p + q) / 2; A, C = np.array([np.cos(p) * R, 0, np.sin(p) * R]), np.array([np.cos(q) * R, 0, np.sin(q) * R]); s.quad("wood", [(0, 0, 0), tuple(C), tuple((A + C) / 2 * 1.0), tuple(A)], lin("#6b4a3a")); u = np.array([0, H, 0])
@@ -245,7 +245,7 @@ def tunnel():  # the harbour tunnel, and the service tunnels under Central Excha
 
 @place
 def deck():  # the Halo Line: a station, then the open track to the mast at Vesper Street
-    s = Set("deck", 20, sky=1., wet=.5, amb="#56608c", amb_e=.6, exp=1.6, fog=.0012); s.at(0, 0); L = -240
+    s = Set("deck", 20, sky=1., wet=.5, amb="#56608c", amb_e=1.05, exp=1.6, fog=.0012); s.at(0, 0); L = -240
     s.solid += [[[-6.5, -1, -14], [6.5, 0, 14]], [[-3.4, -1, L], [3.4, 0, -14]], [[-7, 0, L], [-3.3, 3, -14]], [[3.3, 0, L], [7, 3, -14]], [[-7, 0, 14], [7, 3, 15]], [[-7, 0, -14], [-6.3, 3, 14]], [[6.3, 0, -14], [7, 3, 14]], [[-7, 0, L - 1], [7, 3, L]]]
     for z in np.arange(-14, L, -8.): s.quad("slab", [(-3.4, 0, z), (3.4, 0, z), (3.4, 0, z - 8), (-3.4, 0, z - 8)], lin("#62666c"))
     s.quad("stone", [(-6.5, 0, 14), (6.5, 0, 14), (6.5, 0, -14), (-6.5, 0, -14)], lin("#a8a498"))
@@ -321,7 +321,7 @@ def house():  # the old Lowe house: every wall opened and closed again; the work
 
 @place
 def shed():  # Daniel's garden behind the old fire station, the yards, and the boat shed
-    s = Set("shed", 24, sky=.95, wet=.4, amb="#5f6a94", amb_e=.6, exp=1.7, fog=.01); s.at(0, 0); s.solid += [[[-12, -1, -60], [12, 0, 12]], [[-13, 0, -60], [-11.8, 4, 12]], [[11.8, 0, -60], [13, 4, 12]], [[-12, 0, 11.8], [12, 4, 13]], [[-12, 0, -61], [12, 4, -59.8]]]
+    s = Set("shed", 24, sky=.95, wet=.4, amb="#5f6a94", amb_e=1.0, exp=1.7, fog=.01); s.at(0, 0); s.solid += [[[-12, -1, -60], [12, 0, 12]], [[-13, 0, -60], [-11.8, 4, 12]], [[11.8, 0, -60], [13, 4, 12]], [[-12, 0, 11.8], [12, 4, 13]], [[-12, 0, -61], [12, 4, -59.8]]]
     for z in range(-60, 12, 8): s.quad("slab" if z < -12 else "sand", [(-12, 0, z + 8), (12, 0, z + 8), (12, 0, z), (-12, 0, z)], lin("#5f6266") if z < -12 else lin("#5a4a3a"))
     for z in range(-60, 12, 6): [s.box("brick", (x - .2, 0, z), (x + .2, 3.4, z + 6), lin("#8a5f4c"), skip="YzZ") for x in (-12, 12)]
     for i in range(5): z = 7 - i * 3; [s.at(x, z) and s.box("wood", (-3.4, 0, -.7), (3.4, .35, .7), lin("#6a4a34")) and s.box("sand", (-3.3, .35, -.6), (3.3, .37, .6), lin("#3a2c22")) and s.wall((-3.4, 0, -.7), (3.4, .6, .7)) for x in (-6.6, 6.6)]; [s.at(x + u, z + v) and [s.quad("cloth", P[::q], lin("#5f7f56") * s.R.uniform(.7, 1.2)) for P in ([(-.05, .37, 0), (.05, .37, 0), (.16, .85, .05), (.1, .9, .05)], [(-.05, .37, .02), (.05, .37, .02), (-.1, .9, -.04), (-.16, .85, -.04)], [(-.03, .37, 0), (.03, .37, 0), (.03, .6, 0), (-.03, .6, 0)]) for q in (1, -1)] for x in (-6.6, 6.6) for u in np.arange(-3, 3.1, .6) for v in (-.3, .3)]
@@ -372,7 +372,7 @@ def clinic():  # the Aster Clinic: bright, kind and locked
 
 @place
 def roof():  # outside the fortieth floor: ledges, a cradle, and the wind
-    s = Set("roof", 27, sky=1., wet=.6, amb="#56608c", amb_e=.65, exp=1.6, fog=.0008); s.at(0, 0); R = s.R; c = lin("#55646f")
+    s = Set("roof", 27, sky=1., wet=.6, amb="#56608c", amb_e=1.0, exp=1.6, fog=.0008); s.at(0, 0); R = s.R; c = lin("#55646f")
     def slab(x0, z0, x1, z1, y=0.): s.at(0, 0); s.box("metal", (x0, y - .3, z0), (x1, y, z1), lin("#6a747c"), solid=True); s.solid[-1][0][1] = y - 1.2
     # a ledge 2.2 wide along the face of the tower, turning a corner, with gaps bridged by planks
     slab(-2.4, -46, 0, 2); slab(-2.4, -48.4, 26, -46); slab(23.6, -46, 26, -20); s.solid += [[[0, 0, -46], [.5, 6, 2]], [[-3, 0, -49], [-2.35, 3, 2]], [[-3, 0, -49.2], [27, 3, -48.35]], [[0, 0, -46], [23.6, 6, -45.6]], [[23, 0, -46], [23.65, 6, -20]], [[25.95, 0, -49], [26.6, 3, -20]], [[-3, 0, 1.9], [1, 3, 2.5]], [[23, 0, -20.1], [27, 3, -19.5]]]

@@ -235,6 +235,7 @@ func _draw_gauge() -> void:
 
 func _process(delta: float) -> void:
 	clock += delta
+	modulate.a = 1.0
 	position = (get_viewport_rect().size - size) * 0.5
 	if kind == "timing" and not done:
 		flash = move_toward(flash, 0.0, delta * 3.0)

@@ -10,7 +10,7 @@ const HONEST := ["house", "photo", "victoria", "share", "messages", "car", "file
 ## People who are heard and never seen, or are seen under another name
 const SAME := {"queue": "walker_b", "tech": "walker_c", "leader": "guard", "pram": "walker_a", "oldman": "walker_d"}
 
-var file := FILE
+static var file := FILE
 var choices := {}        ## remembered from mission to mission. 0 is always the honest or brave option
 var reached := "1.1"
 var all: Dictionary = {}
@@ -176,6 +176,7 @@ func _give_back() -> void:
 		ride = null
 	g.resp = own_resp
 	g.cruise.others = [own_resp, g.amb]
+	g.cruise.make_room(Vector3.INF)
 	own_resp.visible = true
 	own_resp.set_physics_process(true)
 	g.cruise.free = false
@@ -611,6 +612,7 @@ func _take_car(c: Array) -> void:
 	if c.is_empty():
 		g.resp = own_resp
 		g.cruise.others = [own_resp, g.amb]
+		g.cruise.make_room(Vector3.INF)
 		return
 	if ride == null:
 		ride = Car.make(c[0], Color(c[1]))
@@ -621,6 +623,7 @@ func _take_car(c: Array) -> void:
 	ride.beacon = 1.0 if c[0] in ["responder", "ambulance"] else 0.0
 	g.resp = ride
 	g.cruise.others = [ride, g.amb]
+	g.cruise.make_room(ride.global_position)
 
 
 ## People in the car are heard as if they sit beside the player.
@@ -1137,12 +1140,26 @@ func _open_puzzle() -> void:
 	puzzle = Puzzle.make(step, tr(step.title), step.get("items", []).map(func(k: String) -> String: return tr(k)))
 	g.hud.release_all()
 	g.hud.live = false
+	puzzle.modulate.a = 0.0
 	g.hud.root.add_child(puzzle)
+	# the work itself, over the shoulder that has more room
+	var me := person(g.active)
+	if me and not g.in_car:
+		var f := me.facing()
+		var h := me.global_position + Vector3(0, 1.55, 0)
+		var best := [Vector3.ZERO, -1.0]
+		for k: float in [1.0, -1.0]:
+			var c := _free(h, h - f * 0.9 + Vector3(f.z, 0, -f.x) * k * 1.9 + Vector3(0, 0.35, 0))
+			if c[1] > float(best[1]) + 0.05:
+				best = c
+		if best[1] > 0.4:
+			g.rig.hold(best[0], h + f * 0.7 - Vector3(0, 0.25, 0), 50.0)
 	if Controls.device != "touch":
 		for b in puzzle.find_children("*", "Button", true, false):
 			b.grab_focus()
 			break
 	puzzle.solved.connect(func() -> void:
+		g.rig.shot = {}
 		_drop_puzzle()
 		_finish())
 	puzzle.slipped.connect(func() -> void:
@@ -1218,13 +1235,19 @@ func _partner(a: Actor) -> Actor:
 
 ## Moves a camera point closer when a wall is between it and the person. Returns the point and how much of the way was free.
 func _free(from: Vector3, to: Vector3) -> Array:
+	var space := g.get_world_3d().direct_space_state
 	var q := PhysicsRayQueryParameters3D.create(from, to + (to - from).normalized() * 0.2, 1)
 	q.hit_from_inside = true
-	var r := g.get_world_3d().direct_space_state.intersect_ray(q)
-	if r.is_empty():
-		return [to, 1.0]
-	var k := maxf(from.distance_to(r.position) - 0.25, 0.2) / from.distance_to(to)
-	return [from.lerp(to, minf(k, 1.0)), k]
+	var r := space.intersect_ray(q)
+	var k := 1.0
+	var at := to
+	if not r.is_empty():
+		k = maxf(from.distance_to(r.position) - 0.25, 0.2) / from.distance_to(to)
+		at = from.lerp(to, minf(k, 1.0))
+	# nothing underfoot means the camera went out of a window
+	if space.intersect_ray(PhysicsRayQueryParameters3D.create(at, at - Vector3(0, 4, 0), 1)).is_empty():
+		k *= 0.4
+	return [at, k]
 
 
 func frame(who: String) -> void:
@@ -1268,7 +1291,13 @@ func frame(who: String) -> void:
 		var r := Vector3(-f.z, 0, f.x)
 		a.gaze.looking = true
 		a.gaze.target = a.head() + f * 5.0 + r * 0.8
-		var at := _free(g._head_of(a), g._head_of(a) + f * 1.35 - r * 0.5)
+		var at := [Vector3.ZERO, -1.0]
+		for t: float in [0.35, -0.35, 0.9, -0.9, 1.4, -1.4]:
+			var c := _free(g._head_of(a), g._head_of(a) + f.rotated(Vector3.UP, t) * 1.45)
+			if c[1] > float(at[1]) + 0.05:
+				at = c
+			if at[1] > 0.95:
+				break
 		g.rig.hold(at[0], func() -> Vector3: return g._head_of(a) + r * 0.1 - Vector3(0, 0.05, 0), 36.0)
 		return
 	for p: Array in [[a, b], [b, a]]:

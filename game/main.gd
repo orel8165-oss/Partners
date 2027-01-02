@@ -640,6 +640,8 @@ func _follow() -> void:
 	else:
 		var a := person(active)
 		rig.follow(a, "walk", a.yaw)
+		if story:
+			rig.settle()
 	hud.driving = active == driver and in_car
 
 
@@ -808,7 +810,7 @@ func _process(delta: float) -> void:
 	health = minf(health + delta * 0.06, 1.0)
 	sense = move_toward(sense, 1.0 if Controls.down("sense") else 0.0, delta * 3.0)
 	vault.sense = sense
-	rig.fill_power = clampf(city.weather * 1.6, 0.25, 1.0) if place == "street" else (1.0 if place == "vault" else 0.55)
+	rig.fill_power = clampf(city.weather * 1.6, 0.25, 1.0) if place == "street" else (1.0 if place == "vault" else 0.45)
 	if place == "vault":
 		noah.wet_ground = 0.5
 	ethan.wet_ground = city.wet() if place in ["street", "vault"] else 0.0

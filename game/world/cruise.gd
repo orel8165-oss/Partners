@@ -301,6 +301,17 @@ func _show_lights() -> void:
 		(lenses[n] as ShaderMaterial).set_shader_parameter("state", float(Signals.OFF if dark else (Signals.GO if phase(n) == 0 else Signals.STOP)))
 
 
+var parked: Array = []
+
+
+## Parked cars make room for a car that the story puts there, and come back afterwards.
+func make_room(at: Vector3) -> void:
+	for p: Array in parked:
+		var near: bool = p[0].position.distance_squared_to(at) < 60.0
+		p[0].visible = not near
+		p[1].set_deferred("disabled", near)
+
+
 func _parked() -> void:
 	var r := RandomNumberGenerator.new()
 	r.seed = 5
@@ -325,6 +336,7 @@ func _parked() -> void:
 		s.shape = x
 		s.position = m.position + Vector3(0, 0.95, 0)
 		body.add_child(s)
+		parked.append([m, s])
 
 
 # driving

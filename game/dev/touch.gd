@@ -54,6 +54,9 @@ func _ready() -> void:
 	await _wait(0.1)
 	await _tap(_mid(g.menu.box.find_children("*", "Button", true, false)[0]))
 	check(g.playing, "tapping New game starts the game")
+	check(g.story.scene != {} and g.mission == g.story, "a new game starts with the first chapter")
+	g.play("1.4")
+	await _wait(1.0)
 	var m := g.mission
 	m._enter(m._ix("orders"))
 	await _wait(1.2)

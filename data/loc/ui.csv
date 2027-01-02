@@ -153,6 +153,12 @@ NEWS_DRIVE_TEXT,"הרכב לא שוקע יותר בכביש כשנתקעים ב�
 UI_BENCH,בדיקת מהירות (כדקה),Speed test (about a minute),,Settings
 BENCH_WAIT,"בודק את המהירות, לא לגעת במסך","Testing the speed, please don't touch the screen",,
 BENCH_DONE,צלמו את המסך ושלחו אותו. נגיעה סוגרת.,Take a screenshot and send it. Tap to close.,,
+NEWS_STORY,הסיפור עד הסוף,The whole story,,
+NEWS_STORY_TEXT,"חמישה פרקים, 38 משימות ושלושה סופים. הבחירות משנות את הסוף.","Five chapters, 38 missions and three endings. Your choices count.",,
+NEWS_PLACES,26 מקומות חדשים,26 new places,,
+NEWS_PLACES_TEXT,"הדירה, הארכיון, הרכבת העילית, הפלנטריום והליבה.","The flat, the archive, the elevated train, the planetarium and the core.",,
+NEWS_CAST,דמויות חדשות,New characters,,
+NEWS_CAST_TEXT,"מאיה, ויקטוריה, מרקוס, דניאל ואחרים, כל אחד עם פנים משלו.","Maya, Victoria, Marcus, Daniel and others, each with a face of their own.",,
 NEWS_SMOOTH,משחק קל יותר לטלפון,Lighter on the phone,,
 NEWS_SMOOTH_TEXT,"המפה והכפתורים מצוירים בפחות עבודה, והרזולוציה מתאימה את עצמה למהירות.","The map and buttons take less work to draw, and the resolution adapts to the speed.",,
 NEWS_BENCH,בדיקת מהירות,Speed test,,

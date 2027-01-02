@@ -145,6 +145,10 @@ func _update(delta: float) -> void:
 	var k := _clear(from, back)
 	cam.global_basis = b
 	cam.global_position = from + back * k
+	# with its back to a wall the camera rises over the shoulder, instead of ending up inside the body
+	if mode == "walk" and k * d < 0.95 and near <= 0.0:
+		var up := Vector3.UP * (0.95 - k * d) * 0.7
+		cam.global_position += up * _clear(cam.global_position, up, 0.0)
 	cam.fov = lerpf(cam.fov, fov, 1.0 - exp(-delta * (4.0 if near <= 0.0 else 14.0)))
 	if shake > 0.0:
 		cam.h_offset = randf_range(-1, 1) * shake * 0.06
@@ -152,6 +156,24 @@ func _update(delta: float) -> void:
 	else:
 		cam.h_offset = 0.0
 		cam.v_offset = 0.0
+
+
+## Turns to the side with the most room, so that a scene does not start with a wall in the lens.
+func settle() -> void:
+	if mode != "walk" or target == null:
+		return
+	var at := target.global_position + Vector3(0, 1.52, 0)
+	var start := yaw
+	var best := -1.0
+	for a: float in [0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5]:
+		var back := Vector3(-sin(start + a), 0.1, -cos(start + a)) * dist
+		var k := _clear(at, back)
+		if k > best + 0.12:
+			best = k
+			yaw = start + a
+		if best > 0.7:
+			break
+	_update(0.0)
 
 
 ## How far along a path the camera can move before it touches a wall, 0 to 1.

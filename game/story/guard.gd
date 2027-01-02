@@ -23,7 +23,7 @@ var reach := REACH
 static func make(story: Story, d: Dictionary, n: int) -> Guard:
 	var g := Guard.new()
 	g.s = story
-	g.reach = d.get("reach", REACH) * pow(0.88, mini(story.tries, 4))
+	g.reach = d.get("reach", REACH) * pow(0.78, mini(story.tries, 5))
 	for m: String in d.stops:
 		g.stops.append(story.spot(m))
 	if d.get("eye", false):

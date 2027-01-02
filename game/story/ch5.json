@@ -78,17 +78,19 @@
 "guards": [
 {
 "stops": [
-"-309.5,-28",
-"-315,-28"
+"-310,-28",
+"-316,-28"
 ],
-"who": "guard"
+"who": "guard",
+"reach": 6.0
 },
 {
 "stops": [
-"-309.5,-52",
-"-315,-60"
+"-316,-56",
+"-310,-56"
 ],
-"who": "guard"
+"who": "guard",
+"reach": 6.0
 }
 ],
 "places": []
@@ -135,8 +137,8 @@
 "S5_1_924ACE",
 "S5_1_D1FBBE"
 ],
-"r": 16,
-"time": 70,
+"r": 32,
+"time": 90,
 "who": "ethan",
 "at": "-160,-345",
 "obj": "O5_1_A1C979"
@@ -185,8 +187,8 @@
 "S5_1_2C8452",
 "S5_1_C1DAAD"
 ],
-"r": 18,
-"time": 80,
+"r": 24,
+"time": 100,
 "who": "ethan",
 "at": "-230,-575",
 "obj": "O5_1_812B81"
@@ -426,13 +428,8 @@
 "nurse",
 "quiet"
 ],
-"who": "nurse"
-},
-{
-"stops": [
-"g2"
-],
-"who": "guard"
+"who": "nurse",
+"reach": 5.5
 }
 ],
 "places": [
@@ -547,13 +544,8 @@
 "g2",
 "quiet"
 ],
-"who": "guard"
-},
-{
-"stops": [
-"g1"
-],
-"who": "guard"
+"who": "guard",
+"reach": 6.5
 }
 ],
 "places": [
@@ -939,7 +931,7 @@
 "cast": [
 {
 "who": "ethan",
-"at": "car"
+"at": "tunnel.car"
 },
 {
 "who": "noah",

@@ -86,9 +86,10 @@
 {
 "stops": [
 "30,171",
-"30,151"
+"30,160"
 ],
-"who": "walker_d"
+"who": "walker_d",
+"reach": 5.0
 }
 ],
 "places": []

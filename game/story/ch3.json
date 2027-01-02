@@ -234,24 +234,19 @@
 "guards": [
 {
 "stops": [
-"m1"
-],
-"eye": true,
-"sweep": 60.0
-},
-{
-"stops": [
 "m2"
 ],
 "eye": true,
-"sweep": 60.0
+"sweep": 75.0,
+"reach": 6.0
 },
 {
 "stops": [
 "m3"
 ],
 "eye": true,
-"sweep": 60.0
+"sweep": 75.0,
+"reach": 6.0
 }
 ],
 "places": [
@@ -548,13 +543,15 @@
 "g1",
 "g2"
 ],
-"who": "guard"
+"who": "guard",
+"reach": 7.0
 },
 {
 "stops": [
 "g3"
 ],
-"who": "guard"
+"who": "guard",
+"reach": 4.5
 }
 ],
 "places": [

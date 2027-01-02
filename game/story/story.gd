@@ -304,8 +304,12 @@ func _name(a: Actor) -> String:
 ## A mark of this place ("desk"), of another ("kitchen.desk"), the car, or a point in the city ("-312,40,180").
 func spot(s: String) -> Dictionary:
 	if s == "car":
+		# the nearer door
 		var f := g.resp.forward()
-		return {"at": g.resp.global_position + Vector3(f.z, 0, -f.x) * 1.9, "yaw": atan2(-f.z, f.x)}
+		var l := Vector3(f.z, 0, -f.x)
+		if (actor().global_position - g.resp.global_position).dot(l) < 0.0:
+			l = -l
+		return {"at": g.resp.global_position + l * 1.9, "yaw": atan2(-l.x, -l.z)}
 	if person(s):
 		return {"at": person(s).global_position, "yaw": person(s).yaw}
 	if s.contains(","):
@@ -316,10 +320,8 @@ func spot(s: String) -> Dictionary:
 			var r := g.get_world_3d().direct_space_state.intersect_ray(q)
 			at.y = r.position.y if r else 0.16
 		return {"at": at, "yaw": deg_to_rad(v[2]) if v.size() > 2 else 0.0}
-	var p: Place = places[scene.place]
-	if s.contains("."):
-		p = places[s.get_slice(".", 0)]
-		s = s.get_slice(".", 1)
+	var p: Place = places[_place_of(s)]
+	s = s.get_slice(".", s.get_slice_count(".") - 1)
 	return {"at": p.at(s), "yaw": p.yaw(s)}
 
 
@@ -411,7 +413,7 @@ func ok(c: String) -> bool:
 		var no := part.contains("!=")
 		var kv := part.split("!=" if no else "=")
 		# the gentle ending needs Julian's record and brothers who mostly told each other the truth
-		var v := str(honest() >= 4 and choices.get("record", 1) == 0).to_lower() if kv[0] == "open" else str(choices.get(kv[0], 0))
+		var v := str(honest() >= 4 and choices.get("record", 0) == 0).to_lower() if kv[0] == "open" else str(choices.get(kv[0], 0))
 		if (v == kv[1]) == no:
 			return false
 	return true
@@ -434,6 +436,7 @@ func _next() -> void:
 func _over() -> void:
 	var k := ORDER.find(id)
 	running = false
+	g.rig.shot = {}
 	g.hud.reset()
 	if k == ORDER.size() - 1:
 		Save.clear()
@@ -911,7 +914,8 @@ func _chase(delta: float) -> void:
 		"pace":
 			want = step.get("speed", 12.0) * soft
 		"tail":
-			want = step.get("speed", 11.0)
+			# a car that is followed waits at the corners, so nobody loses it over one red light
+			want = step.get("speed", 11.0) * remap(clampf(d, 40.0, 85.0), 40.0, 85.0, 1.0, 0.25)
 		_:
 			want = remap(clampf(d, far * 0.2, far * 0.8), far * 0.2, far * 0.8, 5.6 if foot else 22.0, 2.0 if foot else 6.0) * soft
 	target_speed = move_toward(target_speed, want, delta * (4.0 if foot else 6.0))

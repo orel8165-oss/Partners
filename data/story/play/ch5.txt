@@ -4,20 +4,20 @@ go ethan -315,24 | ללכת בטיילת, כמו כולם | Walk the Esplanade, 
 fx put noah -313.3,24,200
 say
   1-8
-scene street rain=0 music=mus_run : ethan@-309,8,180 noah@-310.6,9,180 guard@-309.5,-28>-315,-28 guard@-309.5,-52>-315,-60
+scene street rain=0 music=mus_run : ethan@-309,8,180 noah@-310.6,9,180 guard@-310,-28>-316,-28~6 guard@-316,-56>-310,-56~6
 go ethan -309.4,-84 r=2.5 | לא בדרך הירוקה. לעבור בין השומרים | Not the green way. Get past the guards
 scene street rain=0.1 map=0 ride car=suv:7a5f42,-305,-108,180 music=mus_run : ethan@-309,-108 noah@-309,-110
 talk
   noah: הוא רוצה שנפנה ימינה. | It wants us to turn right.
   ethan: אז שמאלה. | Left, then.
-drive -160,-345 r=16 time=70 | לבחור בדרך הגרועה, ומהר | Choose the worse road, and quickly
+drive -160,-345 r=32 time=90 | לבחור בדרך הגרועה, ומהר | Choose the worse road, and quickly
 say
   daniel(radio): כבאית ישנה בקרן הרחוב. אין בה כלום שיותר חדש ממני. קפצו. | Old fire engine on the corner. Nothing in it is newer than I am. Hop in.
 scene street rain=0.1 map=0 ride car=ambulance:b3261e,-155,-360,180 with=daniel : ethan@-150.5,-360 noah@-150.5,-362 daniel@-150.5,-364
 talk
   daniel: אם זה שווה משהו, ההגה מושך שמאלה. | For what it's worth, she pulls to the left.
   ethan: גם אני. | So do I.
-drive -230,-575 r=18 time=80 | לברוח בכבאית לפלנטריום | Escape to the planetarium in the fire engine
+drive -230,-575 r=24 time=100 | לברוח בכבאית לפלנטריום | Escape to the planetarium in the fire engine
 
 == 5.2 | הזדמנות אחרונה | Last Chance | 2 בדצמבר 2042, לילה | 2 December 2042, night
 scene planet who=noah music=mus_home : ethan@a noah@b maya@maya owen@owen daniel@daniel victoria@vic
@@ -58,7 +58,7 @@ scene clinic music=mus_walk : ethan@front nurse@staff noah@lounge
 say
   ethan: ביקורת בטיחות אש. זה ייקח כמה דקות. | Fire safety inspection. It'll take a few minutes.
   nurse: היום? טוב. רק בשקט, יש פה מטופלים. | Today? Fine. But quietly, we have patients.
-scene clinic who=noah music=mus_vault : noah@hall ethan@front nurse@nurse>quiet guard@g2
+scene clinic who=noah music=mus_vault : noah@hall ethan@front nurse@nurse>quiet~5.5
 go noah seven | להגיע לחדר שבע בלי למשוך תשומת לב | Reach room seven without being noticed
 fx unguard
 scene clinic who=noah music=mus_home : noah@sit:sit julian@jul:sit
@@ -70,7 +70,7 @@ say
 choice record who=noah
   - להעתיק את הרישום של ג'וליאן | Copy Julian's record
   - לצאת מיד, בלי שיראו | Leave now, unseen
-?record=0 scene clinic who=noah music=mus_run : noah@hall guard@g2>quiet guard@g1
+?record=0 scene clinic who=noah music=mus_run : noah@hall guard@g2>quiet~6.5
 ?record=0 use noah rec hold=5 | להעתיק את הרישום לפני שהשומרים חוזרים | Copy the record before the guards come back | להעתיק | Copy
 scene clinic who=noah music=mus_home : noah@rail
 say
@@ -119,7 +119,7 @@ drive m4 r=8 | להמשיך עד סוף הקו | Keep going to the end of the li
 scene tunnel music=mus_vault : ethan@in noah@-1.4,4,180 daniel@-2.6,1.6,60
 say
   9
-scene tunnel together music=mus_run : ethan@car noah@v1
+scene tunnel together music=mus_run : ethan@tunnel.car noah@v1
 go ethan end time=45 | המים עולים מאחור. לרוץ למטה | The water is rising behind them. Run down
 go noah end2 time=30 | המים עולים מאחור. לרוץ למטה | The water is rising behind them. Run down
 

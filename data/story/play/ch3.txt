@@ -23,7 +23,7 @@ say
   9-11
 
 == 3.2 | תנועת רפאים | Ghost Traffic | 28 באוקטובר 2042, לילה | 28 October 2042, night
-scene deck who=noah moth music=mus_run : noah@start eye@m1~60 eye@m2~60 eye@m3~60
+scene deck who=noah moth music=mus_run : noah@start eye@m2~75~6 eye@m3~75~6
 talk
   noah: מישהו מזייף תנועה, ישר מתוך המסילה. בוא נבדוק, עש. | Somebody is faking traffic from inside the rail. Let's look, Moth.
 find noah | להתחבר לשלושת הממסרים שלאורך המסילה | Tap the three relays along the line | להתחבר | Tap
@@ -70,7 +70,7 @@ say
   {dim 0.1}
   {wait}
   5
-scene print_shop dim=0.3 music=mus_run : ethan@up maya@coat guard@g1>g2 guard@g3
+scene print_shop dim=0.3 music=mus_run : ethan@up maya@coat guard@g1>g2~7 guard@g3~4.5
 use ethan press | להפעיל את מכונת הדפוס ולמשוך את הרעש אליה | Start the press and draw them to the noise | להפעיל | Start
 fx sfx creak ; lure press2 14
 go ethan side bring=maya | להוציא את מאיה מהדלת הצדדית | Get Maya out by the side door

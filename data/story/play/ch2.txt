@@ -6,7 +6,7 @@ say
 talk
   maya: בוא למשרד שלי. ותסתכל אחורה, עוקבים אחרינו. | Come to my office. And look behind you. We're being followed.
 go ethan -40,172 lead=maya r=2.5 | ללכת אחרי מאיה | Follow Maya
-scene street rain=0.25 music=mus_run : ethan@-36,166,90 maya@58,153,0 walker_b@6,150>6,172>-14,160 walker_d@30,171>30,151
+scene street rain=0.25 music=mus_run : ethan@-36,166,90 maya@58,153,0 walker_b@6,150>6,172>-14,160 walker_d@30,171>30,160~5
 go ethan 56,154 r=3 | לעבור בין הדוכנים בלי שהעוקבים יראו | Get past the men who are watching
 scene print_shop music=mus_walk : ethan@desk maya@maya
 say

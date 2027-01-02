@@ -23,6 +23,7 @@ var mission := ""
 var mission_t := 0.0
 var shot_in := -1.0
 var most := [0, 0]
+var patience := 14.0
 
 
 func _ready() -> void:
@@ -48,6 +49,9 @@ func _ready() -> void:
 	for c: String in Story.HONEST + ["hospital", "name", "record", "final"]:
 		if a.pick.is_valid_int():
 			s.choices[c] = int(a.pick)
+	for c: String in a.pick.split(",", false):
+		if c.contains("="):
+			s.choices[c.get_slice("=", 0)] = int(c.get_slice("=", 1))
 	s.finished.connect(func() -> void: _end(true))
 	g.play(a.from)
 	if a.scene != "0":
@@ -121,6 +125,10 @@ func _physics_process(delta: float) -> void:
 			return
 	was = s.phase
 	if step_t > 170.0:
+		for list: Array in [g.cruise.cars, g.traffic.cars]:
+			for o: Dictionary in list:
+				if g.in_car and o.node.global_position.distance_to(_me()) < 22.0:
+					print("  near: ", o.kind, " ", o.node.global_position, " ", o.speed)
 		problems.append("stuck in %s %s who=%s active=%s at=%s to=%s phase=%s place=%s" % [step_id, s.step, s._who(), g.active, _me(), g.hud.mark, s.phase, s.shown])
 		_end(false)
 		return
@@ -196,6 +204,12 @@ func _walk(delta: float) -> void:
 
 ## Waits while somebody looks this way, like a careful player.
 func _sneak(p: Vector3, delta: float) -> void:
+	patience -= delta
+	if patience < 0.0:
+		if patience < -7.0:
+			patience = 14.0
+		_to(p, delta, false)
+		return
 	var me := s.actor()
 	var w := s.way(me.global_position, p)
 	var ahead := me.global_position
@@ -252,7 +266,7 @@ func _to(p: Vector3, delta: float, run: bool) -> void:
 	if back > 0.0:
 		d = d.rotated(Vector3.UP, side * 1.5)
 	_push(d, run or s.shown == "street")
-	Controls.bot_sprint = run
+	Controls.bot_sprint = run or at.distance_to(p) > 30.0
 
 
 func _drive(goal: Vector3, top: float, delta: float) -> void:

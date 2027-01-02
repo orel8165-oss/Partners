@@ -204,6 +204,7 @@ def compile_chapter(path):
                     if who == "eye":
                         g["eye"] = True
                         if o: g["sweep"] = float(o[0])
+                        if o[1:]: g["reach"] = float(o[1])
                     else:
                         g["who"] = who
                         if o: g["reach"] = float(o[0])

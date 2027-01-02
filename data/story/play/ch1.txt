@@ -1,0 +1,200 @@
+== 1.1 | ברוך הבא הביתה | Welcome Home | 6 באוקטובר 2042, אחר הצהריים | 6 October 2042, late afternoon
+scene street rain=0 car=suv:7a5f42,-305.2,22,180 music=mus_home : ethan@-315,70,180
+talk
+  ethan: חוזה שבוטל, תיק אחד, ועיר שלמה שאני לא מתקשר אליה. | One cancelled contract, one bag, and a whole city I don't call.
+go ethan -315,32 hint=move | ללכת לאורך הטיילת | Walk along the Esplanade
+use ethan car r=2 | לקחת את הסטיישן הישן של אבא | Take Dad's old station wagon | לנהוג | Drive
+fx ride
+talk
+  ethan: ירוק. ירוק. גם זה ירוק. העיר במצב רוח טוב. | Green. Green. That one too. The city's in a good mood.
+drive -160,-288 r=16 hint=drive | לנסוע לרחוב אלדר | Drive to Alder Street
+scene street rain=0.1 car=suv:7a5f42,-165.4,-276,0 : ethan@-169.6,-288,-90 adeyemi@-169.4,-285.9,180
+say
+  1-7
+  {sfx horn1}
+talk
+  ethan: האוטובוס הזה לא עוצר! | That bus isn't stopping!
+use ethan car r=2.2 time=25 | אוטובוס בלי בלמים! לחזור לרכב | Runaway bus! Back to the car | לנהוג | Drive
+fx ride
+talk
+  ethan: תחזיקו חזק! אני נצמד אליכם! | Hold on! I'm coming alongside!
+chase bus mode=pace speed=10 near=15 secs=5 ahead=25 roads paint=c9d2d6 path=-160,-262>-160,-116>-300,-114>-300,110 | להיצמד לאוטובוס לפני הים | Get beside the bus before the sea
+puzzle timing n=3 speed=0.8 | לתפוס את הדלת ואת ההגה | Grab the door, then the wheel
+scene street rain=0.15 car=suv:7a5f42,-305.2,52,0 : ethan@-328,60,90 daniel@-326.4,60,-90
+fx bus -335,52,-120 c9d2d6 ; sfx crash 0.4
+say
+  daniel: אחת-עשרה נפשות, אפס שריטות. אם זה שווה משהו, זה היה מטורף. | Eleven people, no scratches. For what it's worth, that was insane.
+  ethan: מים היו עוזרים. | Water would help.
+  daniel: דניאל ריד, ואנטג'. מחכים לך מחר. תגיע יבש. | Daniel Reed, VANTAGE. They're expecting you tomorrow. Come dry.
+  ethan: נואה... לא. מחר. | Noah... no. Tomorrow.
+
+== 1.2 | הדרך הארוכה פנימה | The Long Way In | 6 באוקטובר 2042, לילה | 6 October 2042, night
+scene street rain=0.6 who=noah music=mus_street : noah@150.4,-240,180 oyelaran@149.6,-268,60
+talk
+  noah: נגמר לי החוזה על הדירה, הציעו לי עבודה, והכול באותו שבוע. איזה צירוף. | My lease ended, a job turned up, all in one week. Funny, that.
+go noah 150.4,-265.5 hint=move | להיכנס לשדרת הפנסים | Walk into Lantern Row
+say
+  noah: מה מריח ככה טוב? | What smells that good?
+  oyelaran: הכול. בגלל זה יש תור. | Everything. That is why there is a line.
+  {sfx skid 0.3}
+  noah: התיק שלי! אתה סימנת לרחפן הזה! | My bag! You signalled that drone!
+  oyelaran: ילד, אמא שלי עומדת פה. | Son, my mother is standing right here.
+chase drone who=noah ahead=8 path=150.4,-268>150.4,-334>146,-337>90,-337>30,-337 | לתפוס את הרחפן עם התיק | Catch the drone that took the bag
+after
+  noah: תפסתי! ...ועכשיו צריך לתקן אותך. | Got you! ...and now I have to fix you.
+scene arcade who=noah music=mus_walk : noah@bench victoria@her
+say
+  1-5
+puzzle wires | לחבר מחדש את המוח של הרחפן | Reconnect the drone's brain
+say
+  6-9
+  {sfx halo}
+  {bump 0.3}
+chase drone who=noah far=16 ahead=2 path=mid>play>game>mid>door | הרחפן התעורר! לתפוס אותו | The drone woke up! Catch it
+after
+  noah: יופי. אותך, ואת הסנדוויץ' שלי. | There. You, and my sandwich.
+
+== 1.3 | היום הראשון | First Day | 7 באוקטובר 2042, בוקר | 7 October 2042, morning
+scene lobby who=noah music=mus_walk : noah@in ethan@gate walker_b@0.5,5.4,180 victoria@lift2
+go noah gate3 r=1.2 | להגיע לשער הביטחון | Go to the security gate
+say
+  1-6
+scene lobby who=noah : noah@gate2 ethan@booth2 walker_c@tech
+use noah booth r=1.5 | להקליט זיהוי קולי בתא הזכוכית | Record a voice pass in the glass booth | להקריא | Read aloud
+say
+  7-8
+scene lobby : ethan@booth noah@booth2 walker_c@tech
+say
+  9
+scene training : ethan@start noah@start2 daniel@coach walker_a@hurt:sit
+say
+  daniel: רחוב מזויף, עשן אמיתי. אחד מרים, אחד פותח. אף אחד לא גומר לבד. | Fake street, real smoke. One lifts, one opens. Nobody finishes this alone.
+use ethan hurt clip=kneel hold=2 r=1.6 | לחלץ את המתנדבת מהעשן | Get the volunteer out of the smoke | להרים | Lift
+fx hide walker_a ; sfx ok
+use noah panel hold=2 | לנואה יש יד על הלוח החשמלי | Noah can reach the power panel | לחבר | Connect
+puzzle wires | להחזיר חשמל לשער | Get power to the gate
+use ethan valve clip=pry hold=2.5 sfx=creak | לסגור את ברז העשן | Shut the smoke valve | לסובב | Turn
+go noah end2 | להיפגש בקו הסיום | Meet at the finish line
+go ethan end | להיפגש בקו הסיום | Meet at the finish line
+fx put daniel end3 ; put ethan end ; put noah end2
+say
+  10
+scene office who=noah : ethan@a noah@b marcus@marcus victoria@vic
+say
+  marcus: ברוכים הבאים. פעם ראיתי אסון מגיע. הזהרתי אותם. מאז אני מעדיף להגיע ראשון. | Welcome. I once saw a disaster coming. I warned them. Now I prefer to arrive first.
+  marcus: ויקטוריה קרוס, מנהלת הטכנולוגיה שלנו. | Victoria Cross, our director of technology.
+  noah: את? | You?
+  victoria: הנעליים היו אמורות להסגיר אותי. | The shoes should have given me away.
+  noah: אז נהיה מקצועיים. | So we'll be professional.
+  ethan: לפחות תשע קומות. | For nine floors, at least.
+
+== 1.5 | צרות בזוג | Double Trouble | 9 באוקטובר 2042, אחר הצהריים | 9 October 2042, afternoon
+scene street rain=0.2 music=mus_run : ethan@58,160,90 daniel@60,161,-90 walker_b@74,152,180 walker_d@86,163,-90 walker_c@97,154,180
+say
+  daniel: המטען במנוף מתנדנד. יש לנו דקה להוציא את כולם. | That crane load is swinging. We've got a minute to clear everyone out.
+find ethan time=60 | לפנות את העובדים מתחת למנוף | Clear the workers from under the crane | לפנות | Clear out
+  @74,152
+  {run walker_b 50,166}
+  @86,163
+  {run walker_d 48,163}
+  @97,154
+  {run walker_c 50,160}
+  {sfx crash 0.7}
+  {bump 0.9}
+fx put ethan 58,160,90 ; put daniel 59.6,161,-110
+say
+  daniel: נשימה. ספירה. ואז עוד נשימה. | Breathe. Count. Breathe again.
+  ethan: ואן אפור בלי סימון. מוקד, הוא שלכם? | Grey van, no markings. Control, is it yours?
+  control(radio): אין שם ואן, יחידה שש. | There's no van there, Unit Six.
+scene street rain=0.3 who=noah : noah@150.4,-170,180 victoria@150,-172.2,0
+say
+  victoria: פרצו לחדר שרתים ולא גנבו כלום. תוביל אתה. | They broke into a server room and took nothing. You lead.
+  noah: יום חמישי, ואת כבר מסתכלת בשעון. | It's Thursday, and you're already looking at your watch.
+  victoria: בימי חמישי אני לא עובדת בערב. | I don't work Thursday evenings.
+puzzle order | לעקוב אחרי הפורץ, מהרחוב פנימה | Trace the intruder, from the street inwards
+  - מצלמת הרחוב | Street camera
+  - שער הכניסה | Front gate
+  - המעלית | Elevator
+  - ארון השרתים | Server cabinet
+  ! noah: לא. מתחילים ברחוב. | No. Start at the street.
+say
+  noah: ואן אפור. והוא נוסע. איתן! | A grey van. And it's moving. Ethan!
+scene street rain=0.35 ride car=responder:2b3036,155,-120,0 : ethan@150,-120
+talk
+  noah(radio): אני על אופנוע. אל תשאל של מי. | I'm on a motorbike. Don't ask whose.
+  ethan(radio): של מי? | Whose?
+chase van ahead=45 roads paint=8a8f94 path=160,-112>160,114>-158,115 | לרדוף אחרי הוואן האפור | Chase the grey van
+scene tunnel music=mus_walk : ethan@ethan noah@noah
+say
+  1-3
+use ethan cab | לבדוק את הוואן יחד | Check the van together | לבדוק את הדלת | Check the door
+after
+  ethan: אין פה אף אחד. אף פעם לא היה. | There's nobody in here. There never was.
+use noah plate clip=kneel | לבדוק את הלוחית | Check the plate | לקרוא | Read
+fx put ethan hood ; put noah mid2
+say
+  4-10
+  ethan: רעב? | Hungry?
+  noah: תלוי מי מבשל. | Depends who's cooking.
+
+== 1.6 | המטבח של אף אחד | Nobody's Kitchen | 9 באוקטובר 2042, ערב | 9 October 2042, evening
+scene kitchen music=mus_home : ethan@in noah@bag
+talk
+  noah: יש סיר אחד ושני מזלגות. תרגיש בבית. | There's one pot and two forks. Make yourself at home.
+use ethan sink sfx=splash0 | לבשל ארוחת ערב | Cook dinner | למלא מים | Fill the pot
+use ethan stove hold=2 | לבשל ארוחת ערב | Cook dinner | לערבב | Stir
+after
+  noah: אתה חותך עגבנייה או מפנה אותה? | Are you slicing that tomato or evacuating it?
+use ethan fridge | לבשל ארוחת ערב | Cook dinner | לחפש מלח | Look for salt
+use ethan plates | לבשל ארוחת ערב | Cook dinner | להגיש | Serve
+scene kitchen : ethan@seat_a:sit noah@seat_b:sit
+say
+  1-5
+choice house
+  - לספר על הפריצות ועל הפחד | Tell him about the break-ins, and the fear
+    6-9
+  - להגיד שזה היה הגיוני | Say it was practical
+    10-11
+scene kitchen : ethan@door noah@window2
+say
+  12-13
+  {sfx door}
+scene kitchen dim=0.6 who=noah : noah@window2
+use noah window clip=phone | לחפש את הכתובת מהוואן | Look up the address from the van | לחפש | Search
+say
+  noah: רחוב קלדר 40. סגור שתים-עשרה שנה. בדיוק כמוך, אבא. | 40 Calder Street. Closed for twelve years. Same as you, Dad.
+
+== 1.7 | התמונה הישנה | The Old Photograph | 10 באוקטובר 2042, לילה | 10 October 2042, night
+scene calder dim=0.7 music=mus_vault : ethan@in noah@noah
+say
+  ethan: המעילים על הווים. יצאו מפה באמצע משפט. | Coats still on the hooks. They left mid-sentence.
+  noah: אני אעיר את הרשת. אתה תסתכל על אנשים שלא פה. | I'll wake the network. You look at the people who aren't here.
+find ethan | להבין מה קרה פה בשעה האחרונה | Work out what happened in the last hour | לבדוק | Look
+  @coats
+  ethan: שבעה ווים, שבעה מעילים. אף אחד לא חזר לקחת. | Seven hooks, seven coats. Nobody came back for them.
+  @cup
+  ethan: הקפה נמזג ולא נשתה. | The coffee was poured and never drunk.
+  @files
+  ethan: התיקים יצאו לפי הסדר. עוד לפני האזעקה. | The files left in order. Before the alarm.
+use noah rack | להעיר את הרשת המתה | Wake the dead network | לחבר | Connect
+puzzle wires | להחזיר חיים לארון הרשת | Bring the network cabinet back to life
+scene calder dim=0.45 music=mus_run : ethan@table noah@rack guard@g1>g4 guard@g2>g3
+say
+  noah(whisper): יש פה אנשים. בלי תג. | There are people in here. No badges.
+  ethan(whisper): תעשה רעש. אני אזוז. | Make a noise. I'll move.
+use noah shelf | להסיח את דעת השומרים | Distract the guards | להפיל ארגז | Knock a box over
+fx sfx clunk ; lure g3 16
+use ethan clock | להגיע לשעון הקיר בלי להיראות | Reach the wall clock unseen | להזיז את השעון | Move the clock
+fx unguard ; music mus_vault
+choice photo
+  - לקרוא לנואה | Call Noah over
+    1
+  - להכניס את התמונה לכיס | Put the photograph in a pocket
+    2
+scene calder dim=0.6 : ethan@clock noah@clock2
+say
+  3-8
+  noah: והבחור הזה, עם הצמיד. מספר 7. הוא היחיד שצוחק. | And this kid with the wristband. Number 7. He's the only one laughing.
+  {sfx tap}
+  msg: "תחברו את התמונה בחזרה." | "Put the photograph back together."
+  9-10

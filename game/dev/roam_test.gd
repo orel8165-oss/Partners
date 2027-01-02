@@ -85,7 +85,7 @@ func _ready() -> void:
 	await _wait(0.2)
 	check(not get_tree().paused, "the game goes on after a pause")
 	watch = false
-	g.menu.new_game.emit()
+	g.play("1.4")
 	await _wait(1.0)
 	check(not g.roam.on and g.mission.i >= 0, "the mission starts after free roam")
 	if popped > 0:

@@ -1,0 +1,235 @@
+== 5.1 | אור ירוק | Green Lights | 2 בדצמבר 2042 | 2 December 2042
+scene street rain=0 together music=mus_walk : ethan@-315,62,180 noah@-313.4,62,180 walker_a@-314.4,20,0
+go ethan -315,24 | ללכת בטיילת, כמו כולם | Walk the Esplanade, like everybody else
+fx put noah -313.3,24,200
+say
+  1-8
+scene street rain=0 music=mus_run : ethan@-309,8,180 noah@-310.6,9,180 guard@-309.5,-28>-315,-28 guard@-309.5,-52>-315,-60
+go ethan -309.4,-84 r=2.5 | לא בדרך הירוקה. לעבור בין השומרים | Not the green way. Get past the guards
+scene street rain=0.1 map=0 ride car=suv:7a5f42,-305,-108,180 music=mus_run : ethan@-309,-108 noah@-309,-110
+talk
+  noah: הוא רוצה שנפנה ימינה. | It wants us to turn right.
+  ethan: אז שמאלה. | Left, then.
+drive -160,-345 r=16 time=70 | לבחור בדרך הגרועה, ומהר | Choose the worse road, and quickly
+say
+  daniel(radio): כבאית ישנה בקרן הרחוב. אין בה כלום שיותר חדש ממני. קפצו. | Old fire engine on the corner. Nothing in it is newer than I am. Hop in.
+scene street rain=0.1 map=0 ride car=ambulance:b3261e,-155,-360,180 with=daniel : ethan@-150.5,-360 noah@-150.5,-362 daniel@-150.5,-364
+talk
+  daniel: אם זה שווה משהו, ההגה מושך שמאלה. | For what it's worth, she pulls to the left.
+  ethan: גם אני. | So do I.
+drive -230,-575 r=18 time=80 | לברוח בכבאית לפלנטריום | Escape to the planetarium in the fire engine
+
+== 5.2 | הזדמנות אחרונה | Last Chance | 2 בדצמבר 2042, לילה | 2 December 2042, night
+scene planet who=noah music=mus_home : ethan@a noah@b maya@maya owen@owen daniel@daniel victoria@vic
+say
+  1-3
+  [car=1] 4
+  [house=1] ethan: פרצו לנו לבית. פעמיים. לכן מכרתי. | The house was broken into. Twice. That's why I sold it.
+  [photo=1] ethan: את התמונה מצאתי לפניך. הכנסתי לכיס. | I found the photograph before you did. I pocketed it.
+  [messages=1] ethan: היו תשע הודעות. הראיתי לך שלוש. | There were nine messages. I showed you three.
+  [share=1] noah: היה לי את הקול של אבא שבועות, ולא אמרתי. | I had Dad's voice for weeks, and I didn't say.
+  5-6
+quiz who=ethan right=0
+  - שומר המגדלור סופר עד שתיים | The lighthouse keeper counts to two
+    ethan: ואז סופר שוב. | And then he counts again.
+  - שומר המגדלור סופר עד שלוש | The lighthouse keeper counts to three
+    noah: לא. אבא לא היה מתבלבל. | No. Dad wouldn't get that wrong.
+  - שומר המגדלור נרדם | The lighthouse keeper falls asleep
+    noah: איתן. | Ethan.
+puzzle order who=noah | לחבר את שני החצאים: המספרים של נואה | Join the two halves: Noah's numbers
+  - ארבע | Four
+  - אחת | One
+  - ועוד אחת | And one more
+  - שבע | Seven
+say
+  noah: זו מפה. הליבה. מתחת לתחנת המרכז. | It's a map. The Core. Under Central Exchange station.
+  7
+choice name
+  - לפרסם עם השם שלו | Publish it with his name
+    ethan: עם השם. נגמר לי להיות "עד". | With the name. I'm done being "a witness".
+  - לכתוב רק "עד" | Write only "a witness"
+    ethan: בלי השם. עדיין לא. | Without it. Not yet.
+scene planet dim=0.3 : ethan@lie_a noah@lie_b
+say
+  8-9
+
+== 5.3 | חדר שבע | Room Seven | 3 בדצמבר 2042 | 3 December 2042
+scene clinic music=mus_walk : ethan@front nurse@staff noah@lounge
+say
+  ethan: ביקורת בטיחות אש. זה ייקח כמה דקות. | Fire safety inspection. It'll take a few minutes.
+  nurse: היום? טוב. רק בשקט, יש פה מטופלים. | Today? Fine. But quietly, we have patients.
+scene clinic who=noah music=mus_vault : noah@hall ethan@front nurse@nurse>quiet guard@g2
+go noah seven | להגיע לחדר שבע בלי למשוך תשומת לב | Reach room seven without being noticed
+fx unguard
+scene clinic who=noah music=mus_home : noah@sit:sit julian@jul:sit
+say
+  1-4
+scene clinic who=noah music=mus_vault : noah@hall
+say
+  5-7
+choice record who=noah
+  - להעתיק את הרישום של ג'וליאן | Copy Julian's record
+  - לצאת מיד, בלי שיראו | Leave now, unseen
+?record=0 scene clinic who=noah music=mus_run : noah@hall guard@g2>quiet guard@g1
+?record=0 use noah rec hold=5 | להעתיק את הרישום לפני שהשומרים חוזרים | Copy the record before the guards come back | להעתיק | Copy
+scene clinic who=noah music=mus_home : noah@rail
+say
+  8
+  noah: כן. בטח. בגלל זה. | Yeah. Sure. That's why.
+
+== 5.4 | האיש שהזהיר אותם | The Man Who Warned Them | 3 בדצמבר 2042, שקיעה | 3 December 2042, sunset
+scene street rain=0 ride with=marcus music=mus_home car=sedan:23272c,-155,60,180 : ethan@-150,60 marcus@-150,62
+talk
+  1-3
+drive -160,-345 r=16 | לנסוע לאן שמרקוס מצביע | Drive where Marcus points
+talk
+  4-8
+drive 0,-690 r=18 | להמשיך לגשר החסד | Go on to Mercy Bridge
+scene street rain=0.05 music=mus_run car=sedan:23272c,1.9,-742,180 : ethan@4.6,-744,180 marcus@4.6,-741,180 walker_d@-3.4,-772,0:sit
+fx van 2.4,-770,70 b0a58c ; van -3.2,-780,160 6f7f8a ; sfx crash 0.8 ; bump 0.8
+say
+  9-10
+use ethan -2.6,-770.8 clip=pry hold=3 r=2.4 time=40 | נהג לכוד על הגשר. להגיע אליו | A driver is trapped on the bridge. Get to him | לחלץ | Free
+fx walk walker_d -3.4,-756 ; sfx ok
+use ethan 1.2,-766.6 clip=pry hold=3 r=2.4 time=40 | לפנות את הגשר לפני שמישהו נכנס בהם | Clear the bridge before someone hits them | להזיז | Push
+scene street rain=0.1 music=mus_vault : ethan@9.4,-700,0 noah@9.4,-698.2,180
+say
+  noah(quiet): שמעתי הכול. גם מאיה. מה הוא נתן לך? | I heard all of it. So did Maya. What did he give you?
+choice file
+  - לתת לנואה את התיק, סגור | Give Noah the file, unopened
+    ethan: תיק עליך. לא פתחתי. | A file about you. I didn't open it.
+    noah: תודה. גם אני לא אפתח. | Thanks. I won't either.
+  - לא להגיד כלום | Say nothing
+    ethan: שום דבר. | Nothing.
+    noah: אוקיי. | Okay.
+
+== 5.5 | נגד הזרם | Against the Current | 5 בדצמבר 2042, לילה | 5 December 2042, night
+scene deck ride music=mus_run car=ambulance:b3261e,0,4,180,14 : ethan@in noah@seat2
+talk
+  noah: לנסוע בכבאית על מסילה. את זה הוא לא יחזה. | A fire engine on a railway. It won't have seen that coming.
+drive m2 r=6 | לנסוע נגד הכיוון על קו הילה | Drive the wrong way down the Halo Line
+talk
+  1-4
+puzzle timing n=4 speed=1.1 | נואה: לדפוק על ידית המסילה עם המפתח | Noah: hit the track lever with the wrench
+fx sfx halo ; bump 1 ; sfx tyres
+talk
+  5
+  6-8
+drive m4 r=8 | להמשיך עד סוף הקו | Keep going to the end of the line
+scene tunnel music=mus_vault : ethan@in noah@-1.4,4,180 daniel@-2.6,1.6,60
+say
+  9
+scene tunnel together music=mus_run : ethan@car noah@v1
+go ethan end time=45 | המים עולים מאחור. לרוץ למטה | The water is rising behind them. Run down
+go noah end2 time=30 | המים עולים מאחור. לרוץ למטה | The water is rising behind them. Run down
+
+== 5.6 | הליבה | The Core | 5 בדצמבר 2042, לילה | 5 December 2042, night
+scene core music=mus_vault : ethan@e_in noah@n_in
+go ethan e_con r=1.2 | להגיע לעמדה. נואה בצד השני | Reach the console. Noah is on the other side
+go noah n_con r=1.2 | להגיע לעמדה. איתן בצד השני | Reach the console. Ethan is on the other side
+fx who ethan
+say
+  1-2
+quiz who=ethan right=2
+  - הוא פחד מהחושך | He was afraid of the dark
+    ethan: לא. זה מה שאני הייתי רוצה לחשוב. | No. That's what I'd like to think.
+  - הוא לא פחד מכלום | He wasn't afraid of anything
+    ethan: לא. ככה הוא נשמע. | No. That's just how he sounds.
+  - שגם אחיו לא יחזור | That his brother wouldn't come back either
+fx who noah
+quiz who=noah right=0
+  - הוא רחץ אותה, גם את הגלגלים | He washed it, the wheels too
+    noah: הוא רחץ אותה. | He washed it.
+  - הוא מכר אותה | He sold it
+    noah: לא. היא עדיין מעלה אדים. | No. It's still overheating.
+  - הוא שכח ממנה | He forgot about it
+    noah: הלוואי. | I wish.
+puzzle order who=noah | לצייר את הכוכבים של אבא | Draw Dad's stars
+  - ארבע | Four
+  - אחת | One
+  - ועוד אחת | And one more
+  - שבע | Seven
+fx who ethan
+say
+  4
+  {sfx power}
+go ethan door_e r=1.3 | הדלת זזה. להיכנס | The door has moved. Go in
+go noah door_n r=1.3 | להיכנס ביחד | Go in together
+scene core music=mus_home : ethan@room_e noah@room_n samuel@sam
+say
+  5-9
+
+== 5.7 | מחולקים | Divided | 5 בדצמבר 2042, סמוך לחצות | 5 December 2042, near midnight
+scene core who=noah music=mus_vault : ethan@c_e noah@c_n samuel@c_sam marcus@marcus victoria@vic
+say
+  1-10
+scene core music=mus_run : ethan@c_e noah@c_n guard@g1>g4 guard@g3>g5 guard@g2
+talk
+  noah: שלוש עמדות. אתה שמאלה. | Three stations. You go left.
+  ethan: אני יודע שאני שמאלה. | I know I go left.
+use ethan k2 hold=1.5 | לעצור את ההתרחבות לאחת-עשרה ערים | Stop the spread to eleven cities | לנתק | Cut off
+use noah k1 hold=1.5 | לעצור את ההתרחבות לאחת-עשרה ערים | Stop the spread to eleven cities | לנתק | Cut off
+fx lure g3 10 ; sfx clunk
+use ethan k3 hold=2 | העמדה האחרונה | The last station | לנתק | Cut off
+fx unguard ; sfx power ; music mus_home
+scene core : ethan@fe noah@fn victoria@vic
+say
+  victoria: שברתי את הידית. הוא לא ייכנס לפה שוב. | I broke the handle. He isn't getting back in.
+  noah: תלכי אל ג'וליאן. | Go to Julian.
+
+== 5.8 | שותפים | Partners | 6 בדצמבר 2042 | 6 December 2042
+scene core music=mus_home : ethan@fe noah@fn samuel@c_sam
+say
+  1-5
+choice final
+  - להשמיד את אורקל הלילה | Destroy ORACLE tonight
+  - להשאיר אותו ולשלוט בו | Keep it, and control it
+  - לכבות אותו לאט, ביחד | Take it down gently, together {open=true}
+    samuel: בשביל זה צריך את המספרים של הבחור, ושלא נשאר ביניכם סוד. עוד לא. | For that you need the boy's numbers, and no secrets left between you. Not yet.
+# ending 1
+?final=0 use ethan mdesk clip=pry hold=3 | לעקור את הליבה מהשורש | Tear the Core out by the roots | לעקור | Tear out
+?final=0 fx sfx power ; dim 0.1 ; bump 1
+?final=0 say
+  noah: בסדר. עכשיו חשוך. | Okay. Now it's dark.
+  ethan: הפעם יש להם נרות. | This time they have candles.
+  [record=0] victoria(phone): ג'וליאן על מכשיר משלו. הוא שואל אם יש כריכים. | Julian's on a machine of his own. He wants to know if there are sandwiches.
+  [record=1] victoria(phone): ההתקפים חזרו. אני סופרת לו ביד. הוא חי. הוא משחק שחמט. | The seizures are back. I'm keeping count for him by hand. He's alive. He's playing chess.
+?final=0 scene street rain=0 music=mus_home car=suv:7a5f42,-165,-276,0 : ethan@-169.6,-288,0 noah@-169.6,-286.2,180 samuel@-169.9,-290.4,20 adeyemi@-169.5,-282,180
+?final=0 say
+  [name=0] adeyemi: קראתי את השם שלך בעיתון, מתוק. הבאתי לך רדיו. הוא לא עובד. | I read your name in the paper, honey. I brought you a radio. It doesn't work.
+  [name=0] ethan: תשאירי אותו אצלי. | Leave it with me.
+  6-9
+?final=0 card secs=9 | התחלה חדשה | A New Beginning | לואו את לואו. תיקונים. | Lowe & Lowe. Repairs.
+# ending 2
+?final=1 choice keeper
+  - איתן נשאר ליד העמדה | Ethan stays at the console
+  - נואה נשאר ליד העמדה | Noah stays at the console
+?final=1 say
+  [keeper=0] 10-13 keeper>ethan leaver>noah
+  [keeper=1] 10-13 keeper>noah leaver>ethan
+?final=1&keeper=0 scene street rain=0.9 who=noah music=mus_vault : noah@9.6,-60,0
+?final=1&keeper=0 go noah 9.6,-12 r=2 | ללכת הביתה. כל הרמזורים ירוקים | Walk home. Every light is green
+?final=1&keeper=1 scene street rain=0.9 music=mus_vault : ethan@9.6,-60,0
+?final=1&keeper=1 go ethan 9.6,-12 r=2 | ללכת הביתה. כל הרמזורים ירוקים | Walk home. Every light is green
+?final=1 fx sfx tap
+?final=1 say
+  msg: "שותפים?" | "Partners?"
+  {wait}
+  [keeper=0] noah: לא. | No.
+  [keeper=1] ethan: לא. | No.
+?final=1 card secs=9 | שליטה | Control | אף אחד לא מאחר יותר. | Nobody is ever late now.
+# ending 3
+?final=2 use ethan k2 hold=2 | רחוב אחרי רחוב, כל הלילה | Street by street, all night | להעביר לידיים | Hand over
+?final=2 use noah k1 hold=2 | רחוב אחרי רחוב, כל הלילה | Street by street, all night | להעביר לידיים | Hand over
+?final=2 fx put ethan fe ; put noah fn ; dim 0.3
+?final=2 say
+  14-15
+  julian(phone): אני מרגיש בדיוק אותו דבר. ובא לי ארוחת בוקר. | I feel exactly the same. And I want breakfast.
+  16
+  {dim 0.05}
+  {sfx clunk}
+?final=2 scene planet dim=0.3 music=mus_home : ethan@fa noah@fb
+?final=2 fx film samuel 0,-5,0
+?final=2 say
+  17-20
+?final=2 card secs=9 | שותפים | Partners | אחד-עשר שבועות של ים. | Eleven weeks of sea.

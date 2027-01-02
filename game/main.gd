@@ -20,9 +20,12 @@ var amb: Car
 var van: Dictionary = {}
 var hud: Hud
 var menu: Menu
-var mission: Mission
+var mission: Mission           ## what is being played: Lost Signal or the rest of the story
+var signal_mission: Mission    ## Lost Signal, which has a stage of its own
+var story: Story
 var active := "ethan"
 var in_car := false
+var driver := "ethan"
 var playing := false
 var switching := false
 var place := "street"
@@ -94,6 +97,11 @@ func _ready() -> void:
 	mission.g = self
 	mission.process_mode = Node.PROCESS_MODE_PAUSABLE
 	add_child(mission)
+	signal_mission = mission
+	story = Story.new()
+	story.g = self
+	story.process_mode = Node.PROCESS_MODE_PAUSABLE
+	add_child(story)
 	roam = Roam.new()
 	roam.g = self
 	roam.process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -102,7 +110,8 @@ func _ready() -> void:
 	traffic.near_miss.connect(mission.car_miss)
 	Controls.action.connect(_action)
 	Controls.device_changed.connect(_mouse)
-	menu.new_game.connect(func() -> void: _go(mission.begin))
+	menu.new_game.connect(func() -> void: _go(story.start_over))
+	menu.chapter.connect(play)
 	menu.resume_save.connect(func() -> void: _go(_load))
 	menu.free_roam.connect(func() -> void: _go(roam.begin))
 	menu.resumed.connect(_unpause)
@@ -112,7 +121,8 @@ func _ready() -> void:
 	menu.to_title.connect(func() -> void:
 		mission.save()
 		_title())
-	mission.finished.connect(_title)
+	mission.finished.connect(func() -> void: play("1.5"))
+	story.finished.connect(_title)
 	_title(true)
 
 
@@ -172,7 +182,23 @@ func _steam() -> void:
 	street.add_child(steam)
 
 
+## Starts any mission of the story by its number.
+func play(id: String) -> void:
+	_go(_begin_signal if id == "1.4" else story.play.bind(id))
+
+
+func _begin_signal() -> void:
+	if mission != signal_mission:
+		mission.stop()
+	if Story.ORDER.find(story.reached) < 3:
+		story.reached = "1.4"
+		story.keep()
+	mission.begin()
+
+
 func person(n: String) -> Actor:
+	if mission is Story:
+		return story.person(n)
 	return {"ethan": ethan, "noah": noah, "luis": luis, "teen": teen}.get(n)
 
 
@@ -219,7 +245,10 @@ func _go(f: Callable) -> void:
 func _load() -> void:
 	var d := Save.read()
 	if d.is_empty():
-		mission.begin()
+		story.start_over()
+		return
+	if d.now.has("mission"):
+		story.play(d.now.mission, int(d.now.scene))
 		return
 	mission.restore(d.now)
 	mission.checkpoint = d.checkpoint
@@ -246,7 +275,7 @@ func _unpause() -> void:
 
 
 func _mouse() -> void:
-	var free: bool = not playing or get_tree().paused or Controls.device != "keys" or Controls.bot or hud.choices.get_child_count() > 0 or hud.board.visible
+	var free: bool = not playing or get_tree().paused or is_instance_valid(story.puzzle) or Controls.device != "keys" or Controls.bot or hud.choices.get_child_count() > 0 or hud.board.visible
 	var want := Input.MOUSE_MODE_VISIBLE if free else Input.MOUSE_MODE_CAPTURED
 	if Input.mouse_mode != want and not OS.has_feature("mobile"):
 		Input.mouse_mode = want
@@ -277,7 +306,7 @@ func toggle_map() -> void:
 		hud.big_map.hide()
 		get_viewport().disable_3d = false
 		get_tree().paused = false
-	elif playing and not get_tree().paused and not switching and hud.play.visible and mission.phase != "failed":
+	elif playing and not get_tree().paused and not switching and hud.play.visible and hud.map.visible and mission.phase != "failed":
 		hud.release_all()
 		mission.save()
 		get_tree().paused = true
@@ -338,6 +367,7 @@ func stage_reset() -> void:
 	trail.clear()
 	trail_len.clear()
 	arms = [[], []]
+	driver = "ethan"
 	van = {}
 	steam.emitting = false
 	steam.visible = false
@@ -570,6 +600,9 @@ func _trail_add(p: Vector3) -> void:
 # place, camera and switching
 
 func show_place(p: String) -> void:
+	if mission is Story:
+		story.show_place(p)
+		return
 	place = p
 	var up := p == "street"
 	street.visible = up
@@ -586,6 +619,9 @@ func show_place(p: String) -> void:
 
 
 func set_active(w: String) -> void:
+	if mission is Story:
+		story.activate(w)
+		return
 	active = w
 	hud.active = w
 	show_place("street" if w == "ethan" else "vault")
@@ -599,15 +635,18 @@ func stand_still() -> void:
 func _follow() -> void:
 	rig.shot = {}
 	shot_actor = ""
-	if active == "ethan" and in_car:
+	if active == driver and in_car:
 		rig.follow(resp, "car", resp.yaw)
 	else:
 		var a := person(active)
 		rig.follow(a, "walk", a.yaw)
-	hud.driving = active == "ethan" and in_car
+	hud.driving = active == driver and in_car
 
 
 func release_shot() -> void:
+	if mission is Story:
+		story.release()
+		return
 	ethan.gaze.looking = false
 	noah.gaze.looking = false
 	teen.gaze.looking = false
@@ -615,7 +654,7 @@ func release_shot() -> void:
 		if a.held_clip == "talk" or a.held_clip == "kneel" or a.held_clip == "back":
 			a.act("")
 	show_place("street" if active == "ethan" else "vault")
-	if not rig.shot.is_empty() or rig.target == null or (rig.mode == "car") != (in_car and active == "ethan"):
+	if not rig.shot.is_empty() or rig.target == null or (rig.mode == "car") != (in_car and active == driver):
 		_follow()
 
 
@@ -679,6 +718,9 @@ func shot(n: String) -> void:
 
 ## Cuts to whoever is speaking. Voices on the radio keep the camera on the listener.
 func frame(who: String) -> void:
+	if mission is Story:
+		story.frame(who)
+		return
 	if who == "ambulance" and amb.visible:
 		show_place("street")
 		shot_actor = ""
@@ -761,14 +803,17 @@ func _process(delta: float) -> void:
 		return
 	mission.tick(delta)
 	var d := rig.forward()
-	vault.fly(noah, noah.global_position + (d if active == "noah" and rig.shot.is_empty() else noah.facing()) * 6.0 + Vector3(0, 0.9, 0), delta)
+	if place == "vault":
+		vault.fly(noah, noah.global_position + (d if active == "noah" and rig.shot.is_empty() else noah.facing()) * 6.0 + Vector3(0, 0.9, 0), delta)
 	health = minf(health + delta * 0.06, 1.0)
 	sense = move_toward(sense, 1.0 if Controls.down("sense") else 0.0, delta * 3.0)
 	vault.sense = sense
-	rig.fill_power = clampf(city.weather * 1.6, 0.25, 1.0) if place == "street" else 1.0
+	rig.fill_power = clampf(city.weather * 1.6, 0.25, 1.0) if place == "street" else (1.0 if place == "vault" else 0.55)
 	if place == "vault":
 		noah.wet_ground = 0.5
-	ethan.wet_ground = city.wet()
+	ethan.wet_ground = city.wet() if place in ["street", "vault"] else 0.0
+	if mission is Story:
+		noah.wet_ground = ethan.wet_ground
 	for w in walkers:
 		w.wet_ground = ethan.wet_ground
 	_sounds()
@@ -777,14 +822,14 @@ func _process(delta: float) -> void:
 func _sounds() -> void:
 	var up := place == "street"
 	var w := city.wet()
-	var drive := in_car and up and playing
+	var drive := in_car and playing and (up or mission is Story)
 	Sfx.loop("rain", (0.55 if up else 0.08) * w)
 	Sfx.loop("city", 0.4 if up else 0.05)
-	Sfx.loop("vault", 0.0 if up else 0.55)
+	Sfx.loop("vault", 0.55 if place == "vault" else (0.0 if up else 0.12))
 	# the engine is as loud as a voice on the radio, so it steps further back while someone speaks
 	Sfx.loop("engine", (0.34 + 0.2 * resp.gas) * (0.45 if Sfx.voice.playing else 1.0) if drive else 0.0, 0.7 + absf(resp.speed) * 0.045, 4.0)
 	Sfx.loop("tyres", clampf(absf(resp.speed) / 30.0, 0.0, 0.55) if drive else 0.0, 0.9 + resp.speed * 0.01, 4.0)
-	var siren := amb.visible and playing and mission.i <= mission._ix("over")
+	var siren := amb.visible and playing and mission == signal_mission and mission.i <= mission._ix("over")
 	Sfx.loop("siren", (0.16 if up else 0.03) if siren else 0.0)
 
 
@@ -803,7 +848,7 @@ func _control() -> void:
 	var m := Controls.move() if not cine else Vector2.ZERO
 	var a := person(active)
 	var dir := Vector3.ZERO
-	if m.length() > 0.05 and not (active == "ethan" and in_car):
+	if m.length() > 0.05 and not (active == driver and in_car):
 		var f := rig.forward()
 		dir = Vector3(-f.z, 0, f.x) * m.x - f * m.y
 	var busy: bool = mission.phase == "busy" or mission.phase == "failed" or not a.solid
@@ -818,7 +863,9 @@ func _control() -> void:
 			rig.hold(Vault.AT + Vector3(1.15, 2.15, -22.9), Vault.AT + Vector3(-0.1, 1.45, -26.7), 46.0)
 	elif active == "noah" and not cine and not rig.shot.is_empty() and noah.solid:
 		rig.shot = {}
-	person(mission.other(active)).wish = Vector3.ZERO
+	var idle := person(mission.other(active))
+	if idle and not (mission is Story and story.walks.has(mission.other(active))):
+		idle.wish = Vector3.ZERO
 
 
 func _drive(_delta: float) -> void:
@@ -832,8 +879,13 @@ func _drive(_delta: float) -> void:
 	for l in resp.lights:
 		l.light_energy = 3.5 * clampf(city.weather * 1.5, 0.0, 1.0)
 	resp.wet = city.wet()
-	ethan.global_position = resp.global_position
-	if active == "ethan" and mission.phase != "failed":
+	if person(driver):
+		person(driver).global_position = resp.global_position
+	if mission is Story and (active != driver or mission.phase == "failed" or mission.step.get("cine", false)):
+		resp.gas = 0.0
+		resp.turn = 0.0
+		resp.brake = 1.0 if resp.speed > 0.2 else 0.0
+	elif active == driver and mission.phase != "failed":
 		resp.gas = Controls.gas()
 		resp.brake = Controls.brake()
 		resp.turn = Controls.move().x
@@ -906,8 +958,9 @@ func _roll_amb(delta: float) -> void:
 
 
 func _walkers() -> void:
-	if roam.on:
-		roam.steer_walkers()
+	if roam.on or mission is Story:
+		if place == "street":
+			roam.steer_walkers()
 		return
 	for i in walkers.size():
 		var w := walkers[i]

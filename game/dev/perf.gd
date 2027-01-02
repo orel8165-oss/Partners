@@ -6,7 +6,7 @@ func _ready() -> void:
 	var g: Game = load("res://main.tscn").instantiate()
 	add_child(g)
 	await get_tree().create_timer(0.3).timeout
-	g.menu.new_game.emit()
+	g.play("1.4")
 	g.mission._enter(g.mission._ix("walk"))
 	await get_tree().create_timer(2.0).timeout
 	var t := g.traffic

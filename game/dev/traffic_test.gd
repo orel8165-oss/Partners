@@ -32,7 +32,7 @@ func _ready() -> void:
 	g = load("res://main.tscn").instantiate()
 	add_child(g)
 	await _wait(0.3)
-	g.menu.new_game.emit()
+	g.play("1.4")
 	g.mission._enter(g.mission._ix("walk"))
 	g.mission.queue.clear()
 	g.traffic.struck.connect(func(w: Actor, _p: Vector3, v: float) -> void:

@@ -2,7 +2,8 @@ class_name Car
 extends CharacterBody3D
 ## A vehicle the player drives: a bicycle model with a grip limit, weight shift and a body that leans. It faces +Z.
 
-const SIZE := {"responder": [2.0, 1.5, 5.3, 3.26], "ambulance": [2.1, 2.0, 6.1, 3.76]}
+const SIZE := {"responder": [2.0, 1.5, 5.3, 3.26], "ambulance": [2.1, 2.0, 6.1, 3.76],
+	"sedan": [1.8, 1.45, 4.8, 2.8], "hatch": [1.75, 1.5, 4.3, 2.6], "suv": [1.9, 1.7, 4.8, 2.8], "van": [2.0, 2.0, 5.4, 3.3]}
 var mesh: MeshInstance3D
 var kind := ""
 var yaw := 0.0
@@ -42,7 +43,7 @@ static func make(k: String, paint: Color) -> Car:
 	c.wall_min_slide_angle = 0.0
 	c.collision_layer = 4
 	c.collision_mask = 1 | 4 | City.LAYER_POSTS
-	for x: float in ([-0.7, 0.7] if k == "responder" else []):
+	for x: float in ([-0.7, 0.7] if k != "ambulance" or paint.g < 0.5 else []):
 		var l := SpotLight3D.new()
 		l.position = Vector3(x, 0.85, SIZE[k][2] * 0.5)
 		l.rotation_degrees = Vector3(-4, 180, 0)

@@ -157,3 +157,31 @@ NEWS_SMOOTH,משחק קל יותר לטלפון,Lighter on the phone,,
 NEWS_SMOOTH_TEXT,"המפה והכפתורים מצוירים בפחות עבודה, והרזולוציה מתאימה את עצמה למהירות.","The map and buttons take less work to draw, and the resolution adapts to the speed.",,
 NEWS_BENCH,בדיקת מהירות,Speed test,,
 NEWS_BENCH_TEXT,"בהגדרות, מתפריט הפתיחה. בודקת מה מכביד על הטלפון.","In the settings, from the title menu. It checks what slows the phone down.",,
+NAME_OWEN,אוון,Owen,,Subtitle name
+NAME_ISLA,איילה,Isla,,Subtitle name
+NAME_OYELARAN,מר אויילארן,Mr. Oyelaran,,Subtitle name
+NAME_ADEYEMI,גברת אדיימי,Mrs. Adeyemi,,Subtitle name
+NAME_NURSE,אחות,Nurse,,Subtitle name
+NAME_GUARD,שומר,Guard,,Subtitle name
+NAME_LEADER,ראש הצוות,Team leader,,Subtitle name
+NAME_TECH,טכנאית,Technician,,Subtitle name
+NAME_QUEUE,איש בתור,Man in line,,Subtitle name
+NAME_PRAM,אישה,Woman,,Subtitle name
+NAME_OLDMAN,האיש הזקן,Old man,,Subtitle name
+NAME_CALM,קול רגוע,Calm voice,,Subtitle name
+NAME_CALLER,הקול בטלפון,Caller,,Subtitle name
+NAME_BOTH,שניהם,Both brothers,,Subtitle name
+STORY_CHAPTER_1,פרק 1: האיחוד,Chapter 1: The Reunion,,Chapter list
+STORY_CHAPTER_2,פרק 2: מתחת לפני השטח,Chapter 2: Below the Surface,,Chapter list
+STORY_CHAPTER_3,פרק 3: קו השבר,Chapter 3: The Fault Line,,Chapter list
+STORY_CHAPTER_4,פרק 4: לבד,Chapter 4: Apart,,Chapter list
+STORY_CHAPTER_5,פרק 5: שותפים,Chapter 5: Partners,,Chapter list
+STORY_M_1_4,האות האבוד,Lost Signal,,Mission title
+STORY_NOW,עכשיו!,Now!,,Button in the needle task
+STORY_SEEN,ראו אותנו,Spotted,,Shown when a guard sees the player
+STORY_LATE,מאוחר מדי,Too late,,Shown when time runs out
+STORY_LOST,זה ברח,Lost it,,Shown when a chase fails
+STORY_AGAIN,עוד פעם,Once more,,Shown before a retry
+STORY_2314,23:14 בלילה,23:14,,Over a message on Ethan's phone
+STORY_2159,21:59 בלילה,21:59,,The minute before the blackout
+STORY_0300,3:00 בלילה,3:00,,The night of the pier

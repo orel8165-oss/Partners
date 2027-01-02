@@ -5,8 +5,9 @@ extends CanvasLayer
 signal picked(i: int)
 signal board_pressed(i: int)
 
-const COLORS := {"ethan": Color("8fc1e8"), "noah": Color("ffb765"), "luis": Color("d9d2c4"), "teen": Color("d9d2c4"), "ambulance": Color("ff9a8d"), "paramedic": Color("ff9a8d"), "control": Color("b9c4cc"), "daniel": Color("c9d3b8"), "marcus": Color("d8c3a0"), "driver": Color("d9d2c4")}
-const NAMES := {"ethan": "NAME_ETHAN", "noah": "NAME_NOAH", "luis": "NAME_LUIS", "teen": "NAME_TEENAGER", "ambulance": "NAME_AMBULANCE", "paramedic": "NAME_PARAMEDIC", "control": "NAME_CONTROL", "daniel": "NAME_DANIEL", "marcus": "NAME_MARCUS", "driver": "NAME_DRIVER"}
+const COLORS := {"ethan": Color("8fc1e8"), "noah": Color("ffb765"), "luis": Color("d9d2c4"), "teen": Color("d9d2c4"), "ambulance": Color("ff9a8d"), "paramedic": Color("ff9a8d"), "control": Color("b9c4cc"), "daniel": Color("c9d3b8"), "marcus": Color("d8c3a0"), "driver": Color("d9d2c4"),
+	"samuel": Color("f0cf7a"), "samuel49": Color("f0cf7a"), "victoria": Color("d7a6c8"), "maya": Color("e59a7c"), "julian": Color("a9d6c9")}
+const NAMES := {"ethan": "NAME_ETHAN", "noah": "NAME_NOAH", "luis": "NAME_LUIS", "teen": "NAME_TEENAGER", "ambulance": "NAME_AMBULANCE", "paramedic": "NAME_PARAMEDIC", "control": "NAME_CONTROL", "daniel": "NAME_DANIEL", "marcus": "NAME_MARCUS", "driver": "NAME_DRIVER", "samuel49": "NAME_SAMUEL"}
 const INK := Color(0.03, 0.045, 0.06, 0.62)
 const AMBER := Color("ffb765")
 
@@ -464,7 +465,7 @@ func subtitle(who: String, text: String) -> void:
 	if text == "":
 		sub_box.hide()
 		return
-	var n := tr(NAMES.get(who, "NAME_UNKNOWN"))
+	var n := tr(NAMES.get(who, "NAME_" + who.to_upper()))
 	# the mark at the start keeps a line with digits or Latin letters running the right way
 	var mark_dir := String.chr(0x200F) if Settings.rtl() else String.chr(0x200E)
 	sub.text_direction = Control.TEXT_DIRECTION_RTL if Settings.rtl() else Control.TEXT_DIRECTION_LTR

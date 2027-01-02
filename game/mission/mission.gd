@@ -305,6 +305,7 @@ func _lines(delta: float) -> void:
 	g.hud.subtitle(who, text)
 	var a := g.person(who)
 	var radio: bool = a and a.is_visible_in_tree() == false and not step.get("cine", false) or a == null
+	radio = radio and not close_by(who)
 	if radio:
 		Sfx.play("radio", 0.5)
 	var spoken := Sfx.speak(take, radio)
@@ -316,6 +317,10 @@ func _lines(delta: float) -> void:
 			pass
 	if step.get("cine", false) and step.get("shot", "auto") == "auto":
 		g.frame(who)
+
+
+func close_by(_w: String) -> bool:
+	return false
 
 
 func quiet() -> bool:
@@ -519,7 +524,7 @@ func _action(n: String) -> void:
 
 
 func _picked(k: int) -> void:
-	if step.get("type", "") != "choice" or phase != "main":
+	if not running or step.get("type", "") != "choice" or phase != "main":
 		return
 	Sfx.play("tap")
 	g.hud.ask([])

@@ -10,6 +10,7 @@ signal retry
 signal restart
 signal to_title
 signal bench
+signal chapter(id: String)
 
 var root: Control
 var shade: ColorRect
@@ -66,11 +67,23 @@ func open(p: String) -> void:
 			if Save.has():
 				_button("UI_CONTINUE", resume_save.emit)
 			_button("UI_NEW_GAME", new_game.emit)
+			_button("UI_CHAPTERS", func() -> void: open("chapters"))
 			_button("UI_ROAM", free_roam.emit)
 			_button("UI_SETTINGS", func() -> void: _settings("title"))
 			_button("UI_NEWS", func() -> void: show_news(News.NEWS))
 			if not OS.has_feature("mobile"):
 				_button("UI_QUIT", get_tree().quit)
+		"chapters":
+			_text("UI_CHAPTERS", 40, 700)
+			for n in range(1, 6):
+				_button("STORY_CHAPTER_%d" % n, func() -> void: open("chapter%d" % n))
+			_button("UI_BACK", func() -> void: open("title"))
+		"chapter1", "chapter2", "chapter3", "chapter4", "chapter5":
+			_text("STORY_CHAPTER_" + p.right(1), 32, 700)
+			for m: String in Story.ORDER:
+				if m.begins_with(p.right(1)):
+					_button("STORY_M_" + m.replace(".", "_"), chapter.emit.bind(m))
+			_button("UI_BACK", func() -> void: open("chapters"))
 		"pause":
 			_text("UI_PAUSE", 48, 700)
 			_gap(8)

@@ -204,7 +204,7 @@
 
 **NOAH:** Julian.
 
-**VICTORIA:** He stops when Marcus says he stops. I'm not telling you so you'll forgive it. I'm telling you because you asked me once and I told you something true instead of the truth.
+**VICTORIA:** He stops when Marcus says he stops. I'm not telling you so you'll forgive it. I'm telling you because you asked me once, and I told you something true instead of the truth.
 
 *Noah holds up the back of his hand. Her name, almost washed off. NOT PROOF.*
 

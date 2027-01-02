@@ -17,7 +17,7 @@ func _ready() -> void:
 	g = load("res://main.tscn").instantiate()
 	add_child(g)
 	await get_tree().process_frame
-	g.menu.new_game.emit()
+	g.play("1.4")
 	for id: String in a.at.split(","):
 		var m := g.mission
 		if id == "roam":

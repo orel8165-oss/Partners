@@ -47,7 +47,7 @@ func _ready() -> void:
 	g = (load("res://main.tscn") as PackedScene).instantiate()
 	add_child(g)
 	await get_tree().create_timer(0.5).timeout
-	g.menu.new_game.emit()
+	g.play("1.4")
 	g.mission.finished.connect(func() -> void: _end(true))
 
 

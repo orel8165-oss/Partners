@@ -6,7 +6,7 @@ func _ready() -> void:
 	Controls.device = "touch"
 	var g: Game = load("res://main.tscn").instantiate()
 	add_child(g)
-	g.menu.new_game.emit()
+	g.play("1.4")
 	var m := g.mission
 	for z: float in [-260.0, -500.0, -700.0]:
 		m.restore({"step": m._ix("run"), "active": "ethan", "vars": {"j": 2, "life": 0.8, "called": false, "worse": 0}, "objectives": {"ethan": "", "noah": ""}, "ethan": [0, 0, z, PI], "noah": [400, 0, -25.4, PI], "car": [City.bend(z) + 1.9, 0, z, PI], "weather": 1.0})

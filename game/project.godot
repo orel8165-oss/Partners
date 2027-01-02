@@ -30,7 +30,7 @@ window/energy_saving/keep_screen_on=true
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://loc/lost_signal.he.translation", "res://loc/lost_signal.en.translation", "res://loc/ui.he.translation", "res://loc/ui.en.translation")
+locale/translations=PackedStringArray("res://loc/lost_signal.he.translation", "res://loc/lost_signal.en.translation", "res://loc/ui.he.translation", "res://loc/ui.en.translation", "res://loc/ch1.he.translation", "res://loc/ch1.en.translation", "res://loc/ch2.he.translation", "res://loc/ch2.en.translation", "res://loc/ch3.he.translation", "res://loc/ch3.en.translation", "res://loc/ch4.he.translation", "res://loc/ch4.en.translation", "res://loc/ch5.he.translation", "res://loc/ch5.en.translation")
 locale/fallback="he"
 
 [input_devices]

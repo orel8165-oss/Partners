@@ -384,6 +384,7 @@ func _physics_process(delta: float) -> void:
 				c.node.queue_free()
 				cars.remove_at(i)
 				continue
+		traffic._look_round(c, int(c.sign))
 		_drive(c, delta)
 
 

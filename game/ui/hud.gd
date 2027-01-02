@@ -95,6 +95,14 @@ class Pad:
 		custom_minimum_size = Vector2(r, r) * 2.0
 		size = custom_minimum_size
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+
+	## Sets what the button shows, and draws it again only when that is something new.
+	func show_as(values: Dictionary) -> void:
+		for key: String in values:
+			if get(key) != values[key]:
+				set(key, values[key])
+				queue_redraw()
 
 	func has(p: Vector2) -> bool:
 		return is_visible_in_tree() and p.distance_to(global_position + size * 0.5) < size.x * 0.62
@@ -103,30 +111,31 @@ class Pad:
 		var c := size * 0.5
 		var r := size.x * 0.5
 		if kind == "stick":
-			draw_circle(c, r, Color(0.02, 0.03, 0.04, 0.28), true, -1, true)
-			draw_arc(c, r, 0, TAU, 64, Color(1, 1, 1, 0.28), 2.0, true)
-			draw_circle(c + knob * r * 0.62, r * 0.42, Color(1, 1, 1, 0.5 if on else 0.3), true, -1, true)
+			Marks.put(self, Marks.DISC, c, r, Color(0.02, 0.03, 0.04, 0.28))
+			Marks.put(self, Marks.RING, c, r + 1.0, Color(1, 1, 1, 0.28))
+			Marks.put(self, Marks.DISC, c + knob * r * 0.62, r * 0.42, Color(1, 1, 1, 0.5 if on else 0.3))
 			return
-		draw_circle(c, r, Color(0.02, 0.03, 0.04, 0.55) if not on else Color(0.25, 0.2, 0.13, 0.8), true, -1, true)
+		Marks.put(self, Marks.DISC, c, r, Color(0.02, 0.03, 0.04, 0.55) if not on else Color(0.25, 0.2, 0.13, 0.8))
 		if picture:
 			draw_texture_rect(picture, Rect2(c - Vector2(r, r) * 0.93, Vector2(r, r) * 1.86), false)
-		draw_arc(c, r, 0, TAU, 72, (Color(1, 1, 1, 0.45) if kind != "face" else tint) if glow <= 0.0 else AMBER.lerp(Color.WHITE, 0.2) * Color(1, 1, 1, 0.5 + 0.5 * glow), 2.5 + glow * 3.0, true)
+		Marks.put(self, Marks.RING if kind != "face" and glow <= 0.0 else Marks.THICK, c, r + 1.5, (Color(1, 1, 1, 0.5) if kind != "face" else tint) if glow <= 0.0 else AMBER.lerp(Color.WHITE, 0.2) * Color(1, 1, 1, 0.5 + 0.5 * glow))
 		if fill > 0.0:
 			draw_arc(c, r - 5.0, -PI / 2, -PI / 2 + TAU * fill, 64, AMBER, 7.0, true)
 		if kind == "pause":
 			for x: float in [-6.0, 6.0]:
-				draw_rect(Rect2(c + Vector2(x - 2.5, -9), Vector2(5, 18)), Color(1, 1, 1, 0.9))
+				Marks.rect(self, Rect2(c + Vector2(x - 2.5, -9), Vector2(5, 18)), Color(1, 1, 1, 0.9))
 		if kind == "swap":
 			# two arrows, one each way
 			for s: float in [-1.0, 1.0]:
 				var y := c.y - 9.0 * s - 6.0
 				var x := 19.0 * s
-				draw_line(Vector2(c.x - x, y), Vector2(c.x + x * 0.7, y), Color.WHITE, 4.0, true)
-				draw_colored_polygon(PackedVector2Array([Vector2(c.x + x * 1.25, y), Vector2(c.x + x * 0.55, y - 8), Vector2(c.x + x * 0.55, y + 8)]), Color.WHITE)
+				Marks.line(self, Vector2(c.x - x, y), Vector2(c.x + x * 0.7, y), 4.0, Color.WHITE)
+				for e: float in [-8.0, 8.0]:
+					Marks.line(self, Vector2(c.x + x * 1.15, y), Vector2(c.x + x * 0.6, y + e), 4.0, Color.WHITE)
 		if kind == "sprint":
 			for i in 3:
 				var x := c.x - 15.0 + i * 12.0
-				draw_polyline(PackedVector2Array([Vector2(x - 4, c.y - 19), Vector2(x + 5, c.y - 8), Vector2(x - 4, c.y + 3)]), Color.WHITE if on else Color(1, 1, 1, 0.55 + 0.2 * i), 4.0, true)
+				Marks.way(self, PackedVector2Array([Vector2(x - 4, c.y - 19), Vector2(x + 5, c.y - 8), Vector2(x - 4, c.y + 3)]), 4.0, Color.WHITE if on else Color(0.62 + 0.14 * i, 0.62 + 0.14 * i, 0.62 + 0.14 * i))
 		if caption != "":
 			var cf := get_theme_default_font()
 			var low := kind in ["swap", "sprint"]
@@ -205,6 +214,7 @@ func _ready() -> void:
 	# full size: with no size, a right-to-left layout puts it at the right edge and draws the mark off the screen
 	marker.set_anchors_preset(Control.PRESET_FULL_RECT)
 	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	marker.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	marker.draw.connect(_draw_marker)
 	root.add_child(marker)
 	play = Control.new()
@@ -233,19 +243,14 @@ func _ready() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.draw.connect(_draw_bar)
 	play.add_child(bar)
-	# the small map is cut to a circle, and its ring is drawn on top
-	map_disc = Control.new()
-	map_disc.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	map_disc.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
-	map_disc.size = Vector2(164, 164)
-	map_disc.draw.connect(func() -> void: map_disc.draw_circle(map_disc.size * 0.5, 82, Color.WHITE, true, -1, true))
-	play.add_child(map_disc)
 	map = MapView.new()
-	map.size = map_disc.size
-	map_disc.add_child(map)
+	map.size = Vector2(164, 164)
+	play.add_child(map)
+	map_disc = map
 	map_ring = Control.new()
 	map_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	map_ring.size = map_disc.size
+	map_ring.size = map.size
+	map_ring.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	map_ring.draw.connect(func() -> void: map.draw_ring(map_ring))
 	play.add_child(map_ring)
 	hint_box = PanelContainer.new()
@@ -572,19 +577,14 @@ func _process(delta: float) -> void:
 	act.visible = act_label != "" and (not driving or roam)
 	act.position.y = safe().end.y - (300.0 if driving else 150.0)
 	# the picture is always the brother being played
-	portrait.picture = faces.get(active)
-	portrait.caption = tr(NAMES[active])
-	portrait.tint = COLORS[active]
-	portrait.glow = 1.0 if portrait_down > 0.35 else 0.0
-	portrait.queue_redraw()
+	portrait.show_as({"picture": faces.get(active), "caption": tr(NAMES[active]), "tint": COLORS[active], "glow": 1.0 if portrait_down > 0.35 else 0.0})
 	swap_t = swap_t + delta if can_switch else 0.0
 	swap.visible = can_switch
-	swap.glow = 0.5 + 0.5 * sin(clock * 5.0)
+	swap.show_as({"glow": snappedf(0.5 + 0.5 * sin(clock * 5.0), 0.05)} if can_switch else {})
 	# on foot nothing else uses the corner while the switch is waiting, and in the car it sits above the gas
 	var area := safe()
 	var edge := 26.0 if not driving else 24.0
 	swap.position = Vector2(area.position.x + edge if Settings.values.left_handed else area.end.x - edge - swap.size.x, area.end.y - (150.0 if not driving else 300.0))
-	swap.queue_redraw()
 	sprint.visible = touch and not driving and not board.visible and choices.get_child_count() == 0
 	if Controls.touch_sprint and (not sprint.visible or Controls.touch_move.length() < 0.15 and not _finger("sprint")):
 		sprint_idle += delta
@@ -599,15 +599,18 @@ func _process(delta: float) -> void:
 		sprint_t += delta
 	sweep_at = move_toward(sweep_at, sweep_to, delta * 3.5)
 	sweep_rect.visible = sweep_at > 0.0 and sweep_at < 2.0
-	sweep_rect.queue_redraw()
+	if sweep_rect.visible:
+		sweep_rect.queue_redraw()
 	if portrait_down > 0.0:
 		portrait_down += delta
 		if portrait_down > 0.35:
 			Controls.press("sense", true)
 	bar.visible = life >= 0.0
-	bar.queue_redraw()
+	if bar.visible:
+		bar.queue_redraw()
 	marker.visible = live and cine < 0.3 and mark != Vector3.INF
-	marker.queue_redraw()
+	if marker.visible:
+		marker.queue_redraw()
 	board.reset_size()
 	board.position = Vector2((v.x - board.size.x) * 0.5, v.y - board.size.y - 26)
 	if board.visible or sub_box.visible:
@@ -617,8 +620,9 @@ func _process(delta: float) -> void:
 	fps.visible = Settings.values.show_fps
 	fps_box.visible = fps.visible and not big_map.visible
 	if fps.visible:
-		fps.text = "FPS %d" % Engine.get_frames_per_second()
-		fps_box.reset_size()
+		if fps.text != Pace.report:
+			fps.text = Pace.report
+			fps_box.reset_size()
 		var s := safe()
 		# under the portrait, clear of the camera hole and the round corners
 		fps_box.position = Vector2(s.position.x + 4 if Settings.rtl() else s.end.x - fps_box.size.x - 4, s.position.y + 128)
@@ -637,10 +641,10 @@ func _draw_bar() -> void:
 	var rtl := Settings.rtl()
 	var hx := w - 20.0 if rtl else 20.0
 	for r: Rect2 in [Rect2(-3, -9, 6, 18), Rect2(-9, -3, 18, 6)]:
-		bar.draw_rect(Rect2(Vector2(hx, 15) + r.position * beat, r.size * beat), c)
+		Marks.rect(bar, Rect2(Vector2(hx, 15) + r.position * beat, r.size * beat), c)
 	var full := w - 58.0
-	bar.draw_rect(Rect2(16.0 if rtl else 42.0, 12, full, 6), Color(1, 1, 1, 0.16))
-	bar.draw_rect(Rect2(16.0 + full * (1.0 - k) if rtl else 42.0, 12, full * k, 6), c)
+	Marks.rect(bar, Rect2(16.0 if rtl else 42.0, 12, full, 6), Color(1, 1, 1, 0.16))
+	Marks.rect(bar, Rect2(16.0 + full * (1.0 - k) if rtl else 42.0, 12, full * k, 6), c)
 
 
 func _draw_marker() -> void:
@@ -657,9 +661,9 @@ func _draw_marker() -> void:
 	if behind and q.x > lim.position.x and q.x < lim.end.x:
 		q.x = lim.position.x if q.x < v.x * 0.5 else lim.end.x
 	var s := 9.0 + sin(clock * 3.0) * 1.2
-	marker.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -s - 2), q + Vector2(s, 0), q + Vector2(0, s + 2), q + Vector2(-s, 0)]), Color(0, 0, 0, 0.5))
+	Marks.put(marker, Marks.DIAMOND, q, s + 2.0, Color(0, 0, 0, 0.5))
 	s -= 2.5
-	marker.draw_colored_polygon(PackedVector2Array([q + Vector2(0, -s - 2), q + Vector2(s, 0), q + Vector2(0, s + 2), q + Vector2(-s, 0)]), AMBER)
+	Marks.put(marker, Marks.DIAMOND, q, s + 2.0, AMBER)
 	var d := int(cam.global_position.distance_to(mark))
 	if d > 7:
 		var far := tr("MAP_METRES").format({"n": d})
@@ -845,7 +849,7 @@ func _draw_sweep() -> void:
 	if a <= 0.0:
 		return
 	var c := v * 0.5 + Vector2((1.0 - a) * -60.0 * dir * (1.0 if sweep_at < 1.0 else -1.0), -34)
-	sweep_rect.draw_circle(c, 112, Color(tint, a), true, -1, true)
+	Marks.put(sweep_rect, Marks.DISC, c, 112, Color(tint, a))
 	if faces.has(sweep_who):
 		sweep_rect.draw_texture_rect(faces[sweep_who], Rect2(c - Vector2(106, 106), Vector2(212, 212)), false, Color(1, 1, 1, a))
 	sweep_rect.draw_string(font_bold(), c + Vector2(-300, 172), tr(NAMES[sweep_who]), HORIZONTAL_ALIGNMENT_CENTER, 600, 50, Color(1, 1, 1, a))

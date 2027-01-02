@@ -108,6 +108,7 @@ func _ready() -> void:
 	menu.resumed.connect(_unpause)
 	menu.retry.connect(func() -> void: _go(mission.retry))
 	menu.restart.connect(func() -> void: _go(mission.begin))
+	menu.bench.connect(func() -> void: Bench.start(self))
 	menu.to_title.connect(func() -> void:
 		mission.save()
 		_title())

@@ -150,3 +150,6 @@ NEWS_TRAFFIC,רכבים חכמים,Smarter traffic,,
 NEWS_TRAFFIC_TEXT,"רכבים עוצרים במעברי חצייה, ופגיעה של רכב מחזירה לנקודת השמירה האחרונה.","Cars stop at crossings, and being hit takes you back to the last checkpoint.",,
 NEWS_DRIVE,נהיגה אחרי התנגשות,Driving after a crash,,
 NEWS_DRIVE_TEXT,"הרכב לא שוקע יותר בכביש כשנתקעים בקיר, ואפשר לצאת מיד ברוורס.","The car no longer sinks into the road at a wall, and can reverse out at once.",,
+UI_BENCH,בדיקת מהירות (כדקה),Speed test (about a minute),,Settings
+BENCH_WAIT,"בודק את המהירות, לא לגעת במסך","Testing the speed, please don't touch the screen",,
+BENCH_DONE,צלמו את המסך ושלחו אותו. נגיעה סוגרת.,Take a screenshot and send it. Tap to close.,,

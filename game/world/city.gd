@@ -17,6 +17,7 @@ var sky: ShaderMaterial
 var sun: DirectionalLight3D
 var layout: Dictionary
 var mirror: SubViewport
+var mirror_off := false
 var mirror_cam: Camera3D
 var rain: Node3D
 var lamps: Array[OmniLight3D] = []
@@ -299,14 +300,14 @@ static func _slab(size: Vector3, pos: Vector3, c: Color, glow: float) -> MeshIns
 func _quality() -> void:
 	var q := Settings.quality()
 	var v := get_viewport()
-	v.scaling_3d_scale = [0.62, 0.78, 1.0][q]
+	Pace.restart()
 	v.mesh_lod_threshold = [4.0, 2.0, 1.0][q]
 	v.msaa_3d = [Viewport.MSAA_DISABLED, Viewport.MSAA_2X, Viewport.MSAA_4X][q]
 	sun.directional_shadow_max_distance = [40.0, 60.0, 130.0][q]
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if q < 2 else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	for m: MeshInstance3D in find_children("detail*", "MeshInstance3D", true, false):
 		m.visibility_range_end = [90.0, 170.0, 320.0][q]
-	rain.get_child(2).visible = q > 0
+	rain.get_child(2).visible = q > 1
 
 
 ## 0 is golden hour, 0.5 is dusk, 1 is rainy night.
@@ -393,7 +394,7 @@ func _process(delta: float) -> void:
 		lamp_wait = 5
 		_place_lamps(cam.global_position - cam.global_basis.z * 7.0)
 	var q := Settings.quality()
-	var on := q > 0 and is_visible_in_tree() and cam.global_position.y > 0.0 and weather > 0.1
+	var on := q > 0 and not mirror_off and is_visible_in_tree() and cam.global_position.y > 0.0 and weather > 0.1
 	mirror.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED
 	var k := clampf(weather * 3.0, 0.0, 1.0) if on else 0.0
 	for n: String in ["road", "walk"]:

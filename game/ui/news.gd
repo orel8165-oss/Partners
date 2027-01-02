@@ -7,6 +7,9 @@ extends Control
 signal closed
 
 const NEWS := [
+	{"version": "0.6", "date": "2.1.2027", "items": [
+		["run", "NEWS_SMOOTH", "NEWS_SMOOTH_TEXT"],
+		["star", "NEWS_BENCH", "NEWS_BENCH_TEXT"]]},
 	{"version": "0.5", "date": "2.1.2027", "items": [
 		["star", "NEWS_WINDOW", "NEWS_WINDOW_TEXT"],
 		["car", "NEWS_DRIVE", "NEWS_DRIVE_TEXT"]]},

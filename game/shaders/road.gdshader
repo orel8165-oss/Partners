@@ -75,7 +75,8 @@ void fragment() {
 	float dist = length(VERTEX);
 	float damp = wetness * (0.72 + 0.28 * t.a);
 	c *= mix(1.0, 0.5, damp);
-	vec2 rip = raining * rings(wp.xz, TIME) * smoothstep(16.0, 4.0, dist);
+	vec2 rip = vec2(0.0);
+	if (raining > 0.0 && dist < 16.0) rip = raining * rings(wp.xz, TIME) * smoothstep(16.0, 4.0, dist);
 	vec3 nm = mix(n, vec3(0.5, 0.5, 1.0), puddle * 0.97);
 	nm.xy += rip * 0.16 * max(puddle, damp * 0.35);
 	NORMAL_MAP = nm;
@@ -94,11 +95,11 @@ void fragment() {
 		float sm = mix(0.05, 0.0, puddle);
 		float jit = (fract(52.98 * fract(dot(floor(FRAGCOORD.xy), vec2(0.06711, 0.00584)))) - 0.5) * 0.5;
 		vec3 r = vec3(0.0);
-		for (int i = 0; i < 7; i++) {
-			float k = (float(i) - 3.0 + jit) * 0.34;
+		for (int i = 0; i < 5; i++) {
+			float k = (float(i) - 2.0 + jit) * 0.5;
 			r += textureLod(mirror_tex, clamp(m + vec2(wob.y * 0.3, wob.y * 0.6 + k * sm), 0.002, 0.998), 0.0).rgb;
 		}
-		r /= 7.0;
+		r /= 5.0;
 		float fres = 0.05 + 0.95 * pow(1.0 - clamp(dot(vec3(0, 1, 0), normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz)), 0.0, 1.0), 4.0);
 		float k = clamp(mix(damp * (0.18 + 0.5 * fres), 0.3 + 0.7 * fres, puddle), 0.0, 1.0) * mirror * smoothstep(0.9, 0.2, abs(wp.y));
 		em += r * k * 1.25;

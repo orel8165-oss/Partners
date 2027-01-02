@@ -38,6 +38,12 @@ func _ready() -> void:
 	f = Hud.font(500)
 	bold = Hud.font(700)
 	pic = load("res://assets/city/map.png")
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	if not full:
+		# cut to a circle in the shader: letting a parent cut it makes phones copy the whole screen in every frame
+		var m := ShaderMaterial.new()
+		m.shader = preload("res://shaders/disc.gdshader")
+		material = m
 	visibility_changed.connect(func() -> void:
 		if full and visible and g:
 			_open_at())
@@ -47,6 +53,10 @@ func _process(delta: float) -> void:
 	if is_visible_in_tree():
 		clock += delta
 		way_t -= delta
+		if not full:
+			var at := get_viewport().get_final_transform() * get_global_transform_with_canvas()
+			(material as ShaderMaterial).set_shader_parameter("middle", at * (size * 0.5))
+			(material as ShaderMaterial).set_shader_parameter("radius", size.x * 0.5 * at.get_scale().x)
 		queue_redraw()
 
 
@@ -190,7 +200,7 @@ func _draw() -> void:
 		return
 	mid = size * 0.5
 	var r := size.x * 0.5
-	draw_circle(mid, r, GROUND, true, -1, true)
+	Marks.put(self, Marks.DISC, mid, r, GROUND)
 	turn = g.rig.yaw if g.rig.shot.is_empty() else PI
 	if below():
 		k = 6.4
@@ -213,11 +223,11 @@ func _draw() -> void:
 ## The ring, the letter for north and nothing else, so they stay above whatever the circle cuts off.
 func draw_ring(on: Control) -> void:
 	var r := size.x * 0.5
-	on.draw_arc(size * 0.5, r, 0, TAU, 72, Color(1, 1, 1, 0.5), 2.5, true)
+	Marks.put(on, Marks.RING, size * 0.5, r + 1.0, Color(1, 1, 1, 0.5))
 
 
 func _picture() -> void:
-	draw_rect(Rect2(Vector2.ZERO, size), DEEP)
+	Marks.rect(self, Rect2(Vector2.ZERO, size), DEEP)
 	draw_set_transform(mid, turn + PI, Vector2(k, k))
 	draw_texture_rect(pic, Rect2(PICTURE.position - c, PICTURE.size), false)
 	draw_set_transform(Vector2.ZERO)
@@ -235,19 +245,19 @@ func _way(w: float) -> void:
 	var pts := PackedVector2Array()
 	for p in way:
 		pts.append(to_map(p))
-	draw_polyline(pts, Color(0.1, 0.06, 0.02, 0.75), w + 3.5, true)
-	draw_polyline(pts, GOAL, w, true)
+	Marks.way(self, pts, w + 3.5, Color(0.16, 0.13, 0.11))
+	Marks.way(self, pts, w, GOAL)
 
 
 func _lights(s: float) -> void:
 	for i in Signals.Z.size():
 		var st: int = g.signals.state[i]
 		var p := to_map(City.at(0, Signals.Z[i]))
-		draw_circle(p, 6.5 * s, Color(0.04, 0.05, 0.06), true, -1, true)
+		Marks.put(self, Marks.DISC, p, 6.5 * s, Color(0.04, 0.05, 0.06))
 		if st == Signals.GO:
-			draw_circle(p, 4.5 * s, Color("35d08a"), true, -1, true)
+			Marks.put(self, Marks.DISC, p, 4.5 * s, Color("35d08a"))
 		else:
-			draw_rect(Rect2(p - Vector2(5, 2) * s, Vector2(10, 4) * s), Color("e2603c") if st == Signals.STOP else Color(0.5, 0.53, 0.55))
+			Marks.rect(self, Rect2(p - Vector2(5, 2) * s, Vector2(10, 4) * s), Color("e2603c") if st == Signals.STOP else Color(0.5, 0.53, 0.55))
 
 
 func _cars() -> void:
@@ -256,15 +266,15 @@ func _cars() -> void:
 		for car: Dictionary in list:
 			var p: Vector3 = car.node.global_position
 			if Vector2(p.x - c.x, p.z - c.y).length_squared() < far * far:
-				draw_circle(to_map(p), 2.4, Color(0.16, 0.19, 0.24, 0.9))
+				Marks.put(self, Marks.DISC, to_map(p), 2.6, Color(0.16, 0.19, 0.24, 0.9))
 
 
 func _people() -> void:
 	if g.amb.visible and not g.amb_leave:
 		var p := to_map(g.amb.global_position)
-		draw_circle(p, 8.0, Color(0.95, 0.95, 0.95), true, -1, true)
-		draw_rect(Rect2(p - Vector2(1.6, 5), Vector2(3.2, 10)), Color("d2402c"))
-		draw_rect(Rect2(p - Vector2(5, 1.6), Vector2(10, 3.2)), Color("d2402c"))
+		Marks.put(self, Marks.DISC, p, 8.0, Color(0.95, 0.95, 0.95))
+		Marks.rect(self, Rect2(p - Vector2(1.6, 5), Vector2(3.2, 10)), Color("d2402c"))
+		Marks.rect(self, Rect2(p - Vector2(5, 1.6), Vector2(10, 3.2)), Color("d2402c"))
 	if g.roam.on and not g.in_car:
 		_car_mark(to_map(g.resp.global_position))
 	if not g.roam.on and (g.active == "noah" or full):
@@ -275,22 +285,21 @@ func _people() -> void:
 
 
 func _car_mark(p: Vector2) -> void:
-	draw_circle(p, 10.0, Color(0, 0, 0, 0.75), true, -1, true)
-	draw_circle(p, 8.0, ETHAN, true, -1, true)
-	draw_rect(Rect2(p - Vector2(5, 0), Vector2(10, 3.5)), Color(0.05, 0.07, 0.1))
-	draw_rect(Rect2(p - Vector2(3, 3.5), Vector2(6, 4)), Color(0.05, 0.07, 0.1))
+	Marks.put(self, Marks.DISC, p, 10.0, Color(0, 0, 0, 0.75))
+	Marks.put(self, Marks.DISC, p, 8.0, ETHAN)
+	Marks.rect(self, Rect2(p - Vector2(5, 0), Vector2(10, 3.5)), Color(0.05, 0.07, 0.1))
+	Marks.rect(self, Rect2(p - Vector2(3, 3.5), Vector2(6, 4)), Color(0.05, 0.07, 0.1))
 
 
 func _arrow(p: Vector2, yaw: float, col: Color, big: bool) -> void:
 	var s := 9.0 if big else 6.5
 	if is_nan(yaw):
-		draw_circle(p, s + 2.0, Color(0, 0, 0, 0.7), true, -1, true)
-		draw_circle(p, s, col, true, -1, true)
+		Marks.put(self, Marks.DISC, p, s + 2.0, Color(0, 0, 0, 0.7))
+		Marks.put(self, Marks.DISC, p, s, col)
 		return
-	var a := turn - yaw
-	var tip := func(x: float, y: float, m: float) -> Vector2: return p + Vector2(x, y).rotated(a) * m
+	# the picture of the arrow is 1.15 long in front of its middle
 	for m: Array in [[s + 2.5, Color(0, 0, 0, 0.75)], [s, Color.WHITE if big else col], [s * 0.72, col]]:
-		draw_colored_polygon(PackedVector2Array([tip.call(0.0, -1.15, m[0]), tip.call(0.85, 0.9, m[0]), tip.call(0.0, 0.5, m[0]), tip.call(-0.85, 0.9, m[0])]), m[1])
+		Marks.turned(self, Marks.ARROW, p, m[0] * 1.15, turn - yaw, m[1])
 
 
 func _vault() -> void:
@@ -304,7 +313,9 @@ func _vault() -> void:
 
 
 func _box(a: Vector3, b: Vector3, col: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([to_map(a), to_map(Vector3(b.x, 0, a.z)), to_map(b), to_map(Vector3(a.x, 0, b.z))]), col)
+	draw_set_transform(mid, turn + PI, Vector2(k, k))
+	Marks.rect(self, Rect2(Vector2(a.x, a.z) - c, Vector2(b.x - a.x, b.z - a.z)), col)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## The goal of whoever is on screen. On the small map it waits at the edge when it is further away.
@@ -317,9 +328,9 @@ func _goal(edge: float) -> void:
 		p = mid + (p - mid).limit_length(edge)
 	var s := 9.0 + sin(clock * 4.0) * 1.5
 	for m: Array in [[s + 3.0, Color(0, 0, 0, 0.8)], [s, GOAL]]:
-		draw_colored_polygon(PackedVector2Array([p + Vector2(0, -m[0]), p + Vector2(m[0], 0), p + Vector2(0, m[0]), p + Vector2(-m[0], 0)]), m[1])
+		Marks.put(self, Marks.DIAMOND, p, m[0], m[1])
 	if edge <= 0.0:
-		draw_arc(p, 19.0 + 5.0 * fposmod(clock, 1.0), 0, TAU, 40, Color(GOAL, 1.0 - fposmod(clock, 1.0)), 2.5, true)
+		Marks.put(self, Marks.THICK, p, 20.0 + 5.0 * fposmod(clock, 1.0), Color(GOAL, 1.0 - fposmod(clock, 1.0)))
 
 
 func _draw_full() -> void:
@@ -369,11 +380,8 @@ func _landmarks() -> void:
 	for p: Array in Roam.PLACES:
 		var q := to_map(p[1])
 		var known: bool = g.roam.found.has(p[0])
-		draw_circle(q, 12.0, Color(0.04, 0.06, 0.09, 0.9), true, -1, true)
-		var star := PackedVector2Array()
-		for i in 10:
-			star.append(q + Vector2.UP.rotated(i * PI / 5.0) * (9.0 if i % 2 == 0 else 4.0))
-		draw_colored_polygon(star, GOAL if known else Color(0.82, 0.87, 0.92))
+		Marks.put(self, Marks.DISC, q, 12.0, Color(0.04, 0.06, 0.09, 0.9))
+		Marks.put(self, Marks.STAR, q, 9.0, GOAL if known else Color(0.82, 0.87, 0.92))
 		if zoom > 0.9:
 			_label(tr(p[0]), q + Vector2(0, 26), 18, bold, Color.WHITE if not known else Color("ffe0b8"))
 
@@ -381,15 +389,15 @@ func _landmarks() -> void:
 func _buttons() -> void:
 	for i in 3:
 		var p := _button_at(i)
-		draw_circle(p, 31.0, Color(0.03, 0.045, 0.06, 0.88), true, -1, true)
-		draw_arc(p, 31.0, 0, TAU, 48, Color(1, 1, 1, 0.45), 2.0, true)
+		Marks.put(self, Marks.DISC, p, 31.0, Color(0.03, 0.045, 0.06, 0.88))
+		Marks.put(self, Marks.RING, p, 32.0, Color(1, 1, 1, 0.5))
 		if i == 0:
-			draw_line(p - Vector2(10, 10), p + Vector2(10, 10), Color.WHITE, 4.0, true)
-			draw_line(p + Vector2(-10, 10), p + Vector2(10, -10), Color.WHITE, 4.0, true)
+			Marks.line(self, p - Vector2(10, 10), p + Vector2(10, 10), 4.0, Color.WHITE)
+			Marks.line(self, p + Vector2(-10, 10), p + Vector2(10, -10), 4.0, Color.WHITE)
 		else:
-			draw_line(p - Vector2(12, 0), p + Vector2(12, 0), Color.WHITE, 4.0, true)
+			Marks.line(self, p - Vector2(12, 0), p + Vector2(12, 0), 4.0, Color.WHITE)
 			if i == 1:
-				draw_line(p - Vector2(0, 12), p + Vector2(0, 12), Color.WHITE, 4.0, true)
+				Marks.line(self, p - Vector2(0, 12), p + Vector2(0, 12), 4.0, Color.WHITE)
 
 
 ## What the marks mean, and where to go now, in a card on the reading side.
@@ -420,7 +428,7 @@ func _legend(rtl: bool) -> void:
 		dot.call(tr("MAP_CAR"), _car_mark)
 	else:
 		dot.call(tr("MAP_NOAH"), func(p: Vector2) -> void: _arrow(p, NAN, Hud.COLORS.noah, false))
-	dot.call(tr("MAP_GOAL"), func(p: Vector2) -> void: draw_colored_polygon(PackedVector2Array([p + Vector2(0, -9), p + Vector2(9, 0), p + Vector2(0, 9), p + Vector2(-9, 0)]), GOAL))
+	dot.call(tr("MAP_GOAL"), func(p: Vector2) -> void: Marks.put(self, Marks.DIAMOND, p, 9.0, GOAL))
 	put.call(tr("MAP_CLOSE"), 15, f, Color(1, 1, 1, 0.65), 0.0)
 	if g.roam.on:
 		put.call(tr("MAP_PICK"), 15, f, Color(1, 1, 1, 0.65), 0.0)

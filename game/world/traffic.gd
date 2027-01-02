@@ -24,6 +24,7 @@ var rng := RandomNumberGenerator.new()
 var n := 0
 var stalled: Array[Vector2] = []
 var miss_cool := 0.0
+var tick := 0
 
 ## The four routes through the crossing, by waypoints across and along the avenue. Flow 0 follows the avenue, flow 1 the cross street.
 ## Routes 0 and 1 turn at Market, the next junction north. s = 0 is the middle of the crossing.
@@ -37,6 +38,8 @@ const ROUTES := [
 const WALKS := [[Vector2(0, 8.5), Vector2(7, 1.6)], [Vector2(0, -8.5), Vector2(7, 1.6)], [Vector2(9.4, 0), Vector2(1.6, 6)], [Vector2(-9.4, 0), Vector2(1.6, 6)],
 	[Vector2(0, -106.5), Vector2(7, 1.6)], [Vector2(9.4, -115), Vector2(1.6, 6)], [Vector2(-9.4, -115), Vector2(1.6, 6)]]
 const STEP := 0.5
+## Cars further than this from everybody do not look for people. It is more than any car needs to see and stop.
+const CARE := 52.0
 ## Ordinary lights: how long each stage lasts, and who may go
 const CYCLE := [[12.0, true, false], [4.5, false, false], [10.0, false, true], [4.5, false, false]]
 
@@ -149,7 +152,7 @@ func _car(kind := "") -> Dictionary:
 	b.add_child(s)
 	b.add_child(m)
 	add_child(b)
-	return {"node": b, "mesh": m, "kind": k, "flow": -1, "speed": 0.0, "top": rng.randf_range(6.5, 8.5), "roll": 0.0, "s": 0.0, "line": -1, "boxed": false, "len": LEN[k], "horn": rng.randf_range(4, 12), "wait": 0.0, "see": 0.0}
+	return {"node": b, "mesh": m, "kind": k, "flow": -1, "speed": 0.0, "top": rng.randf_range(6.5, 8.5), "roll": 0.0, "s": 0.0, "line": -1, "boxed": false, "len": LEN[k], "horn": rng.randf_range(4, 12), "wait": 0.0, "see": 0.0, "near": true, "still": false, "nap": n % 4}
 
 
 func park(kind: String, p: Vector3, yaw: float) -> Dictionary:
@@ -218,6 +221,8 @@ func queue_crossing() -> void:
 		while s < last_s(l) - 10.0:
 			_join(l, s, 6.0)
 			s += rng.randf_range(28.0, 48.0)
+	# the first car of each route comes first in the list, and new ones join at the back, so it never needs sorting again
+	cars.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.s > b.s)
 
 
 func _join(l: int, s: float, speed := 0.0) -> void:
@@ -298,6 +303,8 @@ func open(j: int, now := false) -> void:
 
 ## How far the front of a car may still go before it reaches a person. path gives the point a number of metres ahead.
 func _person_ahead(c: Dictionary, path: Callable) -> float:
+	if not c.near:
+		return 1e9
 	var at: Vector3 = c.node.position
 	var nose: float = c.len * 0.5
 	var reach: float = nose + 4.0 + c.speed * 0.9 + c.speed * c.speed * 0.09
@@ -322,6 +329,18 @@ func _person_ahead(c: Dictionary, path: Callable) -> float:
 				break
 			d += 0.8
 	return best - nose - 1.1
+
+
+## Whether anybody is close enough to matter to this car. Looked up ten times a second, each car in its own turn.
+func _look_round(c: Dictionary, i: int) -> void:
+	if (tick + i) % 6 != 0 and c.has("looked"):
+		return
+	c["looked"] = true
+	c.near = false
+	for a in people:
+		if a.visible and a.solid and a.global_position.distance_squared_to(c.node.position) < CARE * CARE:
+			c.near = true
+			return
 
 
 ## Somebody on a crosswalk, or about to step on it, and not already clear of this car's lane.
@@ -362,6 +381,8 @@ func _mind_people(c: Dictionary, room: float, want: float, delta: float) -> floa
 
 
 func _touch(c: Dictionary) -> void:
+	if not c.near:
+		return
 	var fwd: Vector3 = c.node.basis.z
 	for a in people:
 		if not a.visible or not a.solid:
@@ -396,7 +417,11 @@ func _lights(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	miss_cool -= delta
+	tick += 1
 	_lights(delta)
+	for i in cars.size():
+		if cars[i].line >= 0 or cars[i].has("away"):
+			_look_round(cars[i], i)
 	_run_queues(delta)
 	for i in range(cars.size() - 1, -1, -1):
 		var c := cars[i]
@@ -425,6 +450,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _spin(c: Dictionary, delta: float) -> void:
+	# a car that stands still has nothing new to show
+	if c.speed == 0.0 and c.still:
+		return
+	c.still = c.speed == 0.0
 	c.roll = fposmod(c.roll + c.speed * delta / 0.34, TAU)
 	c.mesh.set_instance_shader_parameter("roll", c.roll)
 	c.mesh.set_instance_shader_parameter("brake", 1.0 if c.speed < 0.3 else 0.0)
@@ -463,13 +492,19 @@ func _run_queues(delta: float) -> void:
 		for c in cars:
 			if c.line == l:
 				line.append(c)
-		line.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.s > b.s)
 		var ahead := _beyond(l)
 		var slow_ahead := false
 		for c: Dictionary in line:
 			var gap: float = ahead - c.s - 1.6
 			if c.s < 0.0:
 				waiting += 1
+			# a car that stands in a queue looks up fifteen times a second instead of sixty
+			c.nap -= 1
+			if c.still and c.nap > 0:
+				ahead = c.s - c.len * 0.5
+				slow_ahead = true
+				continue
+			var step := delta * (4.0 if c.still else 1.0)
 			var stop := 1e9
 			if not go[c.flow] and c.s + c.len * 0.5 < -12.2:
 				stop = -12.4 - c.s - c.len * 0.5
@@ -482,13 +517,14 @@ func _run_queues(delta: float) -> void:
 				stop = minf(stop, -12.4 - c.s - c.len * 0.5)
 			for w: Array in walks[l]:
 				var far: float = w[1] - 1.4 - c.s - c.len * 0.5
-				if far > -0.6 and far < 22.0 and far > c.speed * c.speed * 0.055 - 0.6 and _walk_busy(w[0], at_s(l, w[1] + 1.5)):
+				if far > -0.6 and far < 22.0 and c.near and far > c.speed * c.speed * 0.055 - 0.6 and _walk_busy(w[0], at_s(l, w[1] + 1.5)):
 					stop = minf(stop, far)
 			var room := minf(gap - c.len * 0.5, stop)
 			var easy: float = minf(c.top, bends[l][clampi(int((c.s + zero[l] + 3.0) / STEP), 0, bends[l].size() - 1)])
 			var want := clampf(room * 1.1, 0.0, easy)
 			var s0: float = c.s
-			want = _mind_people(c, _person_ahead(c, func(d: float) -> Vector3: return at_s(l, s0 + d)), want, delta)
+			want = _mind_people(c, _person_ahead(c, func(d: float) -> Vector3: return at_s(l, s0 + d)), want, step)
+			c.nap = 4
 			c.speed = move_toward(c.speed, want, delta * (3.4 if want > c.speed else (13.0 if c.see <= 0.0 else 9.0)))
 			c.s += c.speed * delta
 			ahead = c.s - c.len * 0.5
@@ -496,10 +532,11 @@ func _run_queues(delta: float) -> void:
 			if not c.boxed and c.s > 9.0:
 				c.boxed = true
 				cleared.emit(c.flow)
-			_place(c)
+			if c.speed > 0.0 or not c.still:
+				_place(c)
 			_touch(c)
 			_spin(c, delta)
-			c.horn -= delta
+			c.horn -= step
 			if c.horn < 0.0:
 				c.horn = rng.randf_range(7.0, 16.0)
 				if patience[c.flow] > 9.0 and directing and c.node.is_visible_in_tree():

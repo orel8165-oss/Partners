@@ -9,6 +9,7 @@ signal resumed
 signal retry
 signal restart
 signal to_title
+signal bench
 
 var root: Control
 var shade: ColorRect
@@ -92,6 +93,8 @@ func open(p: String) -> void:
 			_row("SET_LEFT_HANDED", ["SET_OFF", "SET_ON"], "left_handed", [false, true])
 			_row("SET_REDUCED_MOTION", ["SET_OFF", "SET_ON"], "reduced_motion", [false, true])
 			_row("FPS", ["SET_OFF", "SET_ON"], "show_fps", [false, true])
+			if from == "title":
+				_button("UI_BENCH", bench.emit)
 			_button("UI_BACK", func() -> void: open(from))
 			_gap(14)
 			_text("UI_CREDITS", 20, 700)

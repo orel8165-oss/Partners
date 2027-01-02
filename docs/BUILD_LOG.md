@@ -94,3 +94,12 @@ Needs [Blender](https://www.blender.org/download/) and [uv](https://docs.astral.
 Claude Code then picks up `.mcp.json` when opened in this folder.
 
 **Undo:** disable and remove the add-on in Blender, delete `.mcp.json`, and run `uv cache clean mcp-for-blender`.
+
+## 0.6, 2027-01-02: frame rate
+
+- Reported from an S23 Ultra: about 15 FPS in play and 30 in cutscenes.
+- Likely cause, not yet measured on a phone: the HUD took 144 draws and 9,278 triangles a frame, all rebuilt each time, and the round map forced a copy of the screen. It is now 50 draws and 984 triangles, and nothing copies the screen.
+- `Pace` keeps the 3D picture within a pixel budget and lowers the resolution when the rate drops below 50.
+- Settings has a speed test that lists what each part costs on the phone. G is the graphics time, R the drawing code, C the game code, in milliseconds.
+- Shapes drawn every frame must use `Marks`, not polygons.
+- Tested: full, save, switch and retry runs, four traffic tests, free roam and touch. Traffic tests need speed 1.

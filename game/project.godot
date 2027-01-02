@@ -68,6 +68,10 @@ night={
 "type": "float",
 "value": 0.0
 }
+power={
+"type": "float",
+"value": 1.0
+}
 light_ground={
 "type": "sampler2D",
 "value": "res://assets/city/light_ground.png"

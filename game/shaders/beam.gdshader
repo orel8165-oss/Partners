@@ -20,5 +20,5 @@ void fragment() {
 	float streak = texture(noise_tex, vec2(wp.x * 0.9 + wp.z * 0.9, wp.y * 0.06 + TIME * 1.3)).b;
 	a *= mix(0.5, 0.35 + 1.3 * streak, raining);
 	float near = smoothstep(1.5, 8.0, length(VERTEX));
-	ALBEDO = color * a * night * (0.05 + 0.13 * raining) * near;
+	ALBEDO = color * a * night * power * (0.05 + 0.13 * raining) * near;
 }

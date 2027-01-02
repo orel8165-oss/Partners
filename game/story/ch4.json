@@ -201,14 +201,16 @@
 "g3"
 ],
 "eye": true,
-"sweep": 50.0
+"sweep": 50.0,
+"reach": 6.5
 },
 {
 "stops": [
 "g6"
 ],
 "eye": true,
-"sweep": 50.0
+"sweep": 50.0,
+"reach": 6.5
 }
 ],
 "places": [
@@ -1287,13 +1289,15 @@
 "stops": [
 "g1"
 ],
-"who": "guard"
+"who": "guard",
+"reach": 5.0
 },
 {
 "stops": [
 "g2"
 ],
-"who": "guard"
+"who": "guard",
+"reach": 5.0
 }
 ],
 "places": [

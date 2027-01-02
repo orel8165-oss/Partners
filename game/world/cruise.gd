@@ -35,6 +35,8 @@ func _ready() -> void:
 
 
 func wanted() -> int:
+	if dark:
+		return [6, 8, 10][Settings.quality()]
 	return [16, 24, 30][Settings.quality()] if free else [8, 12, 16][Settings.quality()]
 
 

@@ -4,7 +4,7 @@ go ethan -315,24 | ללכת בטיילת, כמו כולם | Walk the Esplanade, 
 fx put noah -313.3,24,200
 say
   1-8
-scene street rain=0 music=mus_run : ethan@-309,8,180 noah@-310.6,9,180 guard@-310,-28>-316,-28~6 guard@-316,-56>-310,-56~6
+scene street rain=0 music=mus_run : ethan@-309,8,180 noah@-310.6,9,180 guard@-311,-28>-316,-28~5 guard@-316,-56>-311,-56~4.5
 go ethan -309.4,-84 r=2.5 | לא בדרך הירוקה. לעבור בין השומרים | Not the green way. Get past the guards
 scene street rain=0.1 map=0 ride car=suv:7a5f42,-305,-108,180 music=mus_run : ethan@-309,-108 noah@-309,-110
 talk
@@ -17,7 +17,7 @@ scene street rain=0.1 map=0 ride car=ambulance:b3261e,-155,-360,180 with=daniel 
 talk
   daniel: אם זה שווה משהו, ההגה מושך שמאלה. | For what it's worth, she pulls to the left.
   ethan: גם אני. | So do I.
-drive -230,-575 r=24 time=100 | לברוח בכבאית לפלנטריום | Escape to the planetarium in the fire engine
+drive -230,-575 r=30 time=130 | לברוח בכבאית לפלנטריום | Escape to the planetarium in the fire engine
 
 == 5.2 | הזדמנות אחרונה | Last Chance | 2 בדצמבר 2042, לילה | 2 December 2042, night
 scene planet who=noah music=mus_home : ethan@a noah@b maya@maya owen@owen daniel@daniel victoria@vic

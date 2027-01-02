@@ -181,6 +181,7 @@ func _give_back() -> void:
 	own_resp.set_physics_process(true)
 	g.cruise.free = false
 	g.cruise.dark = false
+	g.city.power = 1.0
 	g.vault.process_mode = Node.PROCESS_MODE_PAUSABLE
 	g.street.process_mode = Node.PROCESS_MODE_PAUSABLE
 	g.ethan.reparent(g.street)
@@ -549,10 +550,12 @@ func _scene() -> void:
 		g.city.set_weather(s.get("rain", 0.0))
 		g.cruise.dark = s.get("dark", false)
 		g.signals.all(Signals.OFF if g.cruise.dark else Signals.GO)
+		g.city.power = 0.0 if g.cruise.dark else 1.0
 		g.cruise.clear()
 		if not s.get("empty", false):
 			g.cruise.fill.call_deferred()
 	else:
+		g.city.power = 1.0
 		places[s.place].dim(s.get("dim", 1.0))
 	_take_car(s.get("car", []))
 	for c: Dictionary in s.cast:
@@ -1346,6 +1349,7 @@ func fx(e: Array) -> void:
 		"signals":
 			g.signals.all(Signals.GO if e[1] == "on" else Signals.OFF)
 			g.cruise.dark = e[1] != "on"
+			g.city.power = 0.0 if g.cruise.dark else 1.0
 		"ride":
 			riding.clear()
 			for w: String in ["ethan", "noah", scene.get("with", "")]:
@@ -1418,6 +1422,14 @@ func fx(e: Array) -> void:
 			n.add_child(City._slab(Vector3(0.14, 0.14, 0.14), Vector3.ZERO, Color(e[2]), 3.0))
 			g.add_child(n)
 			n.global_position = spot(e[1]).at + Vector3(0, float(e[3]) if e.size() > 3 else 1.0, 0)
+			if scene.get("dark", false):
+				# a candle in a street without electricity
+				var l := OmniLight3D.new()
+				l.light_color = Color(e[2])
+				l.omni_range = 5.0
+				l.light_energy = 1.6
+				l.position.y = 0.3
+				n.add_child(l)
 			props.append(n)
 		"van", "sedan", "suv", "hatch", "bus", "ambulance", "responder":
 			var n := Mats.vehicle_node(e[0], Color(e[2]))

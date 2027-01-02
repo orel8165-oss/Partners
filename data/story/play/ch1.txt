@@ -18,7 +18,7 @@ use ethan car r=2.2 time=25 | אוטובוס בלי בלמים! לחזור לר�
 fx ride
 talk
   ethan: תחזיקו חזק! אני נצמד אליכם! | Hold on! I'm coming alongside!
-chase bus mode=pace speed=10 near=15 secs=5 ahead=25 roads paint=c9d2d6 path=-160,-262>-160,-116>-300,-114>-300,110 | להיצמד לאוטובוס לפני הים | Get beside the bus before the sea
+chase bus mode=pace speed=10 near=19 secs=4 ahead=25 roads paint=c9d2d6 path=-160,-262>-160,-116>-300,-114>-300,110 | להיצמד לאוטובוס לפני הים | Get beside the bus before the sea
 puzzle timing n=3 speed=0.8 | לתפוס את הדלת ואת ההגה | Grab the door, then the wheel
 scene street rain=0.15 car=suv:7a5f42,-305.2,52,0 : ethan@-328,60,90 daniel@-326.4,60,-90
 fx bus -335,52,-120 c9d2d6 ; sfx crash 0.4

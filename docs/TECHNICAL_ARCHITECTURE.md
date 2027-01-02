@@ -19,6 +19,17 @@ Godot 4.8, Mobile renderer on both phone and laptop. The game is in `game/`. `ma
 | Screen | `ui/hud.gd`, `ui/menu.gd` | Mirrors itself in Hebrew. Sticks, pedals and the junction map stay the same way round |
 | Shared | `core/` | Settings, save, sound, controls |
 
+## The story
+
+Mission 1.4 is its own code in `game/mission/`. The other 37 run on one engine, `game/story/story.gd`.
+
+- **Scripts:** `data/story/play/ch1.txt` to `ch5.txt` say what happens: scenes, tasks, lines, choices. The format is at the top of `tools/play.py`, which turns them into `game/story/chN.json` and `data/loc/chN.csv`. Lines marked only by number come from `docs/scripts/`. After a change run `python3 tools/play.py && python3 tools/sync_loc.py && python3 tools/check_loc.py`.
+- **Parts:** `nav.gd` finds a way around furniture, `guard.gd` is somebody or a camera that watches, `puzzle.gd` is the wires, order and timing tasks. A scene that is lost gets easier each time.
+- **Places:** the 26 rooms, roofs and tunnels are built by `tools/city/sets.py` into `game/assets/sets/`. `game/world/place.gd` loads only the ones a scene needs, far from the city, and the city stops while one is shown.
+- **Choices:** kept in `user://story.json`, apart from the save, so replaying a mission can change them. 0 is the honest answer. The third ending needs Julian's record to be public and at least four honest answers.
+- **Blackout:** `City.power` at 0 turns off every sign, window and street lamp through one shader value.
+- **Limits:** a room stays under 150 draws and about 250,000 triangles with its people. The widest view in the core is at 300,000.
+
 ## Saving
 
 The world always follows from the step number. Loading replays the world changes of earlier steps at once, then puts people, car and sky back where they were. A save holds the current moment and the last checkpoint. It is written to a temporary file first and the previous save is kept as a backup. When steps in a mission file change order, raise `VERSION` in `core/save.gd`.
@@ -60,6 +71,8 @@ Run from `game/`:
 - `godot --headless --fixed-fps 60 res://dev/roam_test.tscn` plays free roam. `--walk=1` walks to every landmark.
 - `res://dev/tour.tscn -- --views=all --w=1 --out=/tmp/t` takes a picture of every district.
 - `godot --rendering-method mobile res://dev/shoot.tscn -- --steps=run@4 --out=/tmp/s` takes pictures of any step. Pass the rendering method, because giving only a driver silently picks the desktop renderer.
+
+The story has two tests of its own. `dev/story_bot.tscn -- --from=2.1 --to=2.4 --pick=0` plays missions through the real controls (`--pick=final=2,record=1` sets choices, `--shots=dir` keeps pictures). `dev/story_test.tscn` checks mission order, saving, continuing and the title menu. Both need `--headless --fixed-fps 60`, except when taking pictures.
 
 ## Where assets come from
 

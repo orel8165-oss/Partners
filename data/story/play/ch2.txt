@@ -129,7 +129,7 @@ use noah ops.wall | לכבות את המסכים שמשקרים | Turn off the s
 fx sfx clunk
 say
   9
-scene street rain=1 music=mus_run : ethan@20,162,90 noah@ops.pens walker_b@58,150>58,170 guard@104,168>84,150
+scene street rain=1 music=mus_run : ethan@20,162,90 noah@ops.pens walker_b@58,150>58,170~5.5 guard@104,168>84,150~5.5
 find ethan | לתאר לנואה סימני דרך, בלי להיתפס במארב | Call out landmarks for Noah, and stay clear of the ambush | לתאר | Describe
   @47,155
   ethan(radio): מכולה כחולה. | Blue container.

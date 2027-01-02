@@ -25,7 +25,7 @@ quiz who=noah right=1
 scene ops who=noah : noah@desk daniel@desk_side
 say
   1-5
-scene floor13 dim=0.8 who=noah moth music=mus_run : noah@in eye@g3~50 eye@g6~50
+scene floor13 dim=0.8 who=noah moth music=mus_run : noah@in eye@g3~50~6.5 eye@g6~50~6.5
 find noah | להעתיק את יומני ההחלטות | Copy the decision logs | להעתיק | Copy
   @p2
   @p3
@@ -166,7 +166,7 @@ say
   5-7
   {sfx clunk}
   8-9
-scene greywater together music=mus_run : ethan@arc_e noah@arc2 guard@g1 guard@g2
+scene greywater together music=mus_run : ethan@arc_e noah@arc2 guard@g1~5 guard@g2~5
 use noah n_hall | נואה מושך אותם ימינה | Noah draws them to the right | לשרוק | Whistle
 fx lure g3 12 ; sfx ok 0.4
 go ethan exit | ואיתן שמאלה, ליציאה | And Ethan goes left, to the way out

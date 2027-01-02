@@ -1021,14 +1021,16 @@
 "58,150",
 "58,170"
 ],
-"who": "walker_b"
+"who": "walker_b",
+"reach": 5.5
 },
 {
 "stops": [
 "104,168",
 "84,150"
 ],
-"who": "guard"
+"who": "guard",
+"reach": 5.5
 }
 ],
 "places": [

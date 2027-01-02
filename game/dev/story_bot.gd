@@ -331,5 +331,6 @@ func _shot() -> void:
 	most[0] = maxi(most[0], i.get_rendering_info(i.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 	if s.shown != "street":
 		most[1] = maxi(most[1], i.get_rendering_info(i.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME))
+	print("  %s draws %d triangles %d" % [step_id, RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME), RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_PRIMITIVES_IN_FRAME)])
 	get_viewport().get_texture().get_image().save_jpg("%s/%s.jpg" % [a.shots, step_id.replace("#", "_").replace(".", "_")], 0.85)
 	RenderingServer.render_loop_enabled = false

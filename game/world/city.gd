@@ -19,6 +19,12 @@ var layout: Dictionary
 var mirror: SubViewport
 var mirror_off := false
 var mirror_cam: Camera3D
+## 0 while the whole city has no electricity.
+var power := 1.0:
+	set(v):
+		power = v
+		RenderingServer.global_shader_parameter_set("power", v)
+		settle = 3
 var rain: Node3D
 var lamps: Array[OmniLight3D] = []
 var lamp_points: PackedVector3Array = []
@@ -363,7 +369,7 @@ func _apply() -> void:
 	sky.set_shader_parameter("sun_amount", f.call("sun_sky"))
 	sky.set_shader_parameter("sun_dir", sun.global_basis.z if is_inside_tree() else Vector3.UP)
 	for l in lamps:
-		l.light_energy = 2.6 * f.call("night")
+		l.light_energy = 2.6 * f.call("night") * power
 
 
 func _process(delta: float) -> void:

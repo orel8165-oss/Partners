@@ -133,8 +133,8 @@
 ],
 "mode": "pace",
 "speed": 10,
-"near": 15,
-"secs": 5,
+"near": 19,
+"secs": 4,
 "ahead": 25,
 "paint": "c9d2d6",
 "path": [

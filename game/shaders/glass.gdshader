@@ -52,6 +52,6 @@ void fragment() {
 	ROUGHNESS = 0.07;
 	SPECULAR = 0.75;
 	METALLIC = 0.25;
-	float amount = on * lit * mix(0.22, 1.05, night);
+	float amount = on * lit * mix(0.22, 1.05, night) * mix(0.03, 1.0, power);
 	EMISSION = room * warm * amount + room * 0.035 * (1.0 - night * 0.8);
 }

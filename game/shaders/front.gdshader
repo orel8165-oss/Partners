@@ -106,7 +106,7 @@ void fragment() {
 		rough = mix(rough, 0.1, win);
 		metal = mix(metal, 0.2, win);
 		n = mix(n, vec3(0.5, 0.5, 1.0), win);
-		glow *= win;
+		glow *= win * mix(0.05, 1.0, power);
 		ao = mix(1.0, 0.8, trim);
 	}
 	float wet = wetness * 0.5 * (1.0 - win);

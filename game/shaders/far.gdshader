@@ -17,5 +17,5 @@ void fragment() {
 	ROUGHNESS = mix(0.85, 0.15, win);
 	SPECULAR = 0.5;
 	vec3 c = mix(vec3(1.0, 0.72, 0.4), vec3(0.7, 0.86, 1.0), step(0.86, r));
-	EMISSION = c * win * lit * mix(0.06, 0.62, night) + COLOR.rgb * wall_light(wp) * exp(-max(wp.y - 2.2, 0.0) * 0.17) * (1.0 - win) * 0.7;
+	EMISSION = c * win * lit * mix(0.06, 0.62, night) * power + COLOR.rgb * wall_light(wp) * exp(-max(wp.y - 2.2, 0.0) * 0.17) * (1.0 - win) * 0.7;
 }

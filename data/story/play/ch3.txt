@@ -72,7 +72,7 @@ say
   5
 scene print_shop dim=0.3 music=mus_run : ethan@up maya@coat guard@g1>g2~7 guard@g3~4.5
 use ethan press | להפעיל את מכונת הדפוס ולמשוך את הרעש אליה | Start the press and draw them to the noise | להפעיל | Start
-fx sfx creak ; lure press2 14
+fx sfx creak ; lure g1 14
 go ethan side bring=maya | להוציא את מאיה מהדלת הצדדית | Get Maya out by the side door
 scene flats music=mus_vault : ethan@skiff maya@skiff2
 say
@@ -110,7 +110,7 @@ say
   8-9
 
 == 3.6 | עיר חשוכה | Dark City | 30 באוקטובר 2042, חצות | 30 October 2042, midnight
-scene street dark rain=0.55 map=0 who=noah music=mus_vault : noah@150.4,-212,180 oyelaran@149.7,-268,60
+scene street dark rain=0.55 map=0 who=noah music=mus_vault : noah@150.4,-236,180 oyelaran@149.7,-268,60
 fx lights 149.2,-232 ffb050 0.4 ; lights 149.2,-246 ffa040 0.4 ; lights 149.2,-258 ffb050 0.4 ; lights 148.9,-266 ffb050 0.9 ; lights 149.1,-271 ffa040 0.9
 go noah 150.4,-266 | אין מפה ואין אור. ללכת לפי הנרות | No map and no light. Follow the candles
 say

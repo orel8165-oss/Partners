@@ -103,3 +103,9 @@ Claude Code then picks up `.mcp.json` when opened in this folder.
 - Settings has a speed test that lists what each part costs on the phone. G is the graphics time, R the drawing code, C the game code, in milliseconds.
 - Shapes drawn every frame must use `Marks`, not polygons.
 - Tested: full, save, switch and retry runs, four traffic tests, free roam and touch. Traffic tests need speed 1.
+
+## 0.7, 2027-01-02: the whole story
+
+- PR 10 on top of 0.6: 37 more missions and three endings.
+- Tested here: 1.1 to 1.3, 2.5 to 2.7, 3.4, 3.5, 5.7, the three endings of 5.8, the joints between missions, Lost Signal, touch, free roam and crossings. The story branch ran every mission.
+- Not measured on a phone. The new lines have no voices yet.

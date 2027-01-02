@@ -106,7 +106,7 @@ func _input(e: InputEvent) -> void:
 
 func _go(where: String) -> void:
 	g._go(func() -> void:
-		var m := g.mission
+		var m := g.signal_mission
 		if where == "crossing":
 			m.begin()
 			m._enter(m._ix("direct"))

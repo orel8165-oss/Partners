@@ -3,7 +3,7 @@ config_version=5
 [application]
 
 config/name="PARTNERS"
-config/version="0.4"
+config/version="0.5"
 run/main_scene="res://boot.tscn"
 config/features=PackedStringArray("4.8", "Mobile")
 boot_splash/bg_color=Color(0.02, 0.027, 0.04, 1)

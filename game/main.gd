@@ -260,7 +260,9 @@ func _notification(what: int) -> void:
 		if playing and not Controls.bot:
 			pause()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if hud.big_map.visible:
+		if menu.news:
+			menu.close_news()
+		elif hud.big_map.visible:
 			toggle_map()
 		elif playing and not get_tree().paused:
 			pause()
@@ -307,7 +309,10 @@ func _struck(who: Actor, push: Vector3, speed: float) -> void:
 
 
 func _action(n: String) -> void:
-	if n == "map" or (n == "pause" and hud.big_map.visible):
+	if menu.news:
+		if n == "pause":
+			menu.close_news()
+	elif n == "map" or (n == "pause" and hud.big_map.visible):
 		toggle_map()
 	elif n == "pause":
 		if get_tree().paused and playing:

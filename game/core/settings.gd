@@ -9,6 +9,7 @@ const LANGS := ["he", "en"]
 var values := {
 	"language": "he", "quality": 1, "subtitle_size": 1, "music": 0.7, "voices": 1.0, "effects": 0.9,
 	"camera_speed": 1.0, "invert": false, "left_handed": false, "reduced_motion": false, "show_fps": false,
+	"news_seen": "0",
 }
 
 

@@ -51,6 +51,10 @@ The numbers in tests 9 to 11 are starting proposals. Step 1 will confirm or chan
 
 After the traffic, map and run-over changes, five automatic play-throughs (full, retry, save, switch and listen) finished the mission with no problems, including 20 close-and-reopen cycles. The touch test and the four traffic tests also passed. Tests 9 and 10 still need the phone and the laptop.
 
+## Versions 0.4 and 0.5
+
+0.4 added the bigger city, the drawn map, free roam, recorded movement, sprint, 76 voiced lines and the locked switch button. 0.5 adds the "what's new" window (`game/ui/news.gd`). Every release adds an entry there. The automatic play-throughs and the touch test passed on both. Tests 9 and 10 still need the phone and the laptop.
+
 ## Not in the slice
 
-Crowds, other districts, a second car to drive, and voices for the other characters. Everyday traffic now drives on the whole grid.
+Crowds, a second car to drive, and voices for the other characters. Everyday traffic now drives on the whole grid.

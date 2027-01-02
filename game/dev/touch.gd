@@ -41,9 +41,17 @@ func _ready() -> void:
 	Save.path = "user://touch.json"
 	Save.clear()
 	Controls.device = "touch"
+	Settings.values.news_seen = "0"
 	g = load("res://main.tscn").instantiate()
 	add_child(g)
 	await _wait(0.6)
+	check(g.menu.news != null, "what's new opens by itself after an update")
+	await _tap(_mid(g.menu.news.ok))
+	check(g.menu.news == null and Settings.values.news_seen == News.NEWS[0].version, "Got it closes what's new")
+	g.menu.open("title")
+	check(g.menu.news == null, "what's new does not open twice")
+	check(News.NEWS[0].version == ProjectSettings.get_setting("application/config/version"), "what's new covers this version")
+	await _wait(0.1)
 	await _tap(_mid(g.menu.box.find_children("*", "Button", true, false)[0]))
 	check(g.playing, "tapping New game starts the game")
 	var m := g.mission

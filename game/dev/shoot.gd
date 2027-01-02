@@ -20,9 +20,11 @@ func _ready() -> void:
 		var id := s.get_slice("@", 0)
 		var secs := float(s.get_slice("@", 1))
 		g.hud.title.visible = id == "card"
-		if id in ["menu", "settings", "pause"]:
+		if id in ["menu", "settings", "pause", "news"]:
 			if id == "settings":
 				g.menu._settings("title")
+			elif id == "news":
+				g.menu.show_news(News.NEWS)
 			elif id == "pause":
 				g.pause()
 			elif g.menu.page != "title":

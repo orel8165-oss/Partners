@@ -17,6 +17,7 @@ var scroll: ScrollContainer
 var page := ""
 var from := "title"
 var roaming := false
+var news: News
 
 
 func _ready() -> void:
@@ -43,11 +44,13 @@ func _ready() -> void:
 
 func close() -> void:
 	page = ""
+	_drop_news()
 	root.hide()
 
 
 func open(p: String) -> void:
 	page = p
+	_drop_news()
 	root.show()
 	root.layout_direction = Control.LAYOUT_DIRECTION_RTL if Settings.rtl() else Control.LAYOUT_DIRECTION_LTR
 	for c in box.get_children():
@@ -64,6 +67,7 @@ func open(p: String) -> void:
 			_button("UI_NEW_GAME", new_game.emit)
 			_button("UI_ROAM", free_roam.emit)
 			_button("UI_SETTINGS", func() -> void: _settings("title"))
+			_button("UI_NEWS", func() -> void: show_news(News.NEWS))
 			if not OS.has_feature("mobile"):
 				_button("UI_QUIT", get_tree().quit)
 		"pause":
@@ -94,10 +98,35 @@ func open(p: String) -> void:
 			_credit("The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.")
 			_credit("Voices: ElevenLabs (elevenlabs.io)")
 	_place()
-	if Controls.device != "touch":
+	if p == "title" and not Controls.bot and not News.unseen().is_empty():
+		show_news(News.unseen())
+	elif Controls.device != "touch":
 		for c in box.find_children("*", "Button", true, false):
 			c.grab_focus()
 			break
+
+
+## The what's new window, over the title menu.
+func show_news(list: Array) -> void:
+	_drop_news()
+	scroll.hide()
+	news = News.new(list)
+	root.add_child(news)
+	if Controls.device != "touch":
+		news.ok.grab_focus()
+	news.closed.connect(close_news)
+
+
+func close_news() -> void:
+	News.mark_seen()
+	open("title")
+
+
+func _drop_news() -> void:
+	scroll.show()
+	if news:
+		news.queue_free()
+		news = null
 
 
 func _settings(f: String) -> void:

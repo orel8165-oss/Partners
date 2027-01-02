@@ -131,3 +131,20 @@ PLACE_LANTERNS,שדרת הפנסים,Lantern Row,,Landmark
 PLACE_CRANES,המנופים,The Cranes,,Landmark
 PLACE_PIER,"רציף 9, האנדרטה",Pier 9 Memorial,,Landmark
 PLACE_LIGHT,המגדלור,The Lighthouse,,Landmark
+UI_NEWS,מה חדש,What's new,,"Title menu, and heading of the window that opens after an update"
+UI_GOT_IT,הבנתי,Got it,,Closes the what's new window
+NEWS_VERSION,גרסה {version},Version {version},,
+NEWS_WINDOW,"חלון ""מה חדש""",What's new window,,
+NEWS_WINDOW_TEXT,אחרי כל עדכון תראו כאן מה נוסף. אפשר לפתוח אותו שוב מתפריט הפתיחה.,See what was added after every update. Open it again from the title menu.,,
+NEWS_CITY,עיר גדולה ושיטוט חופשי,Bigger city and free roam,,
+NEWS_CITY_TEXT,"רחובות חדשים, חוף, פארק ורובע ניאון, עם עשרה מקומות לגלות.","New streets, a beach, a park and a neon district, with ten places to find.",,
+NEWS_MAP,מפה עם בניינים,Map with buildings,,
+NEWS_MAP_TEXT,"גוררים, מתקרבים, ורואים איפה היעד.","Drag, zoom in and see where the goal is.",,
+NEWS_BROTHERS,מחליפים בין האחים,Switching brothers,,
+NEWS_BROTHERS_TEXT,התמונה מראה את מי משחקים עכשיו. כפתור ההחלפה מופיע כשהסיפור צריך אותו.,The portrait shows who you are playing. The switch button appears when the story needs it.,,
+NEWS_MOVE,תנועה טבעית וספרינט,Natural movement and sprint,,
+NEWS_MOVE_TEXT,"הליכה וריצה לפי הקלטות של אנשים אמיתיים, וכפתור ספרינט.","Walking and running recorded from real people, and a sprint button.",,
+NEWS_VOICES,קולות בעברית,Hebrew voices,,
+NEWS_VOICES_TEXT,איתן ונואה מדברים ברוב המשפטים שלהם.,Ethan and Noah speak most of their lines in Hebrew.,,
+NEWS_TRAFFIC,רכבים חכמים,Smarter traffic,,
+NEWS_TRAFFIC_TEXT,"רכבים עוצרים במעברי חצייה, ופגיעה של רכב מחזירה לנקודת השמירה האחרונה.","Cars stop at crossings, and being hit takes you back to the last checkpoint.",,

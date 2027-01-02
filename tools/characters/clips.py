@@ -15,6 +15,8 @@ MOVES = {
     "walker_a": (dict(take=("35_02", .9, 1.3), arms=3),), "walker_b": (dict(take=("02_01", .9, 1.3), arms=6),),
     "walker_c": (dict(take=("07_02", .9, 1.3), arms=3),), "walker_d": (dict(take=("37_01", 1., 1.4), arms=5),),
 }
+# the people of the story move like one of the people above
+LIKE = dict(marcus="walker_b", victoria="walker_c", daniel="luis", maya="walker_a", samuel="walker_d", samuel49="luis", ethan17="teen", julian="teen", owen="luis", isla="walker_a", oyelaran="walker_b", adeyemi="walker_c", nurse="walker_c", guard="walker_b")
 STEADY = lambda **k: lambda: recorded("18_08", 4.5, 6.5, 284, 1060, kind="standing", arms=5, curl=32, **k)
 EASY = lambda **k: lambda: recorded("77_02", 4, 7, kind="standing", arms=4, curl=32, **k)
 PLAIN = lambda **k: lambda: recorded("82_08", 3, 5, kind="standing", arms=4, curl=32, **k)
@@ -22,6 +24,7 @@ STAND = dict(ethan=STEADY(), noah=EASY(), luis=STEADY(flip=True), teen=EASY(flip
 
 
 def clips(style, who):
+    who = LIKE.get(who, who)
     e = style == "ethan"; n = style == "noah"
     stand = dict(ethan=dict(legl=(-1, 5, 9, 2, 0, 0), legr=(1, 5, 9, 2, 0, 0), arml=(-1, 6, 0, 17, 10, 0), armr=(-2, 6, 0, 15, 10, 0), cx=-2, curl=32),
                  noah=dict(legl=(3, 4, 12, 9, 3, 0), legr=(-3, 3, 4, 1, 1, 0), hz=-3, sz=3, cx=5, sx=2, nx=6, dx=-8, arml=(4, 5, 0, 20, 12, 0), armr=(8, 8, 10, 34, 20, 0), curl=30)).get(style,

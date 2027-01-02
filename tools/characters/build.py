@@ -341,6 +341,8 @@ def merge(parts):
     o["tri"] = np.concatenate([p["tri"] + k for p, k in zip(parts, off)])
     o["morphs"] = None
     if parts[0]["morphs"]:
+        for p in parts:  # clothes and hair stay still while the face moves
+            p["morphs"] = p["morphs"] or [(np.zeros_like(p["pos"]), np.zeros_like(p["pos"]))] * len(parts[0]["morphs"])
         o["morphs"] = [(np.concatenate([p["morphs"][i][0] for p in parts]), np.concatenate([p["morphs"][i][1] for p in parts])) for i in range(len(parts[0]["morphs"]))]
     return o
 
@@ -348,7 +350,7 @@ def merge(parts):
 MOVING = ("walk", "run", "sprint")
 
 
-def write(P, name, groups, style):
+def write(P, name, groups, style, face=False):
     g = Glb()
     J = P.rig
     n0 = len(g.j["nodes"])
@@ -404,7 +406,7 @@ def write(P, name, groups, style):
     if style == "npc":
         # city people are never seen as close as the brothers, so gltfpack (meshoptimizer) thins them out
         import subprocess
-        subprocess.run([os.environ.get("GLTFPACK", "gltfpack"), "-i", f"{OUT}/{name}.glb", "-o", f"{TMP}/{name}.glb", "-noq", "-kn", "-km", "-af", "0", "-ac", "-si", f"{12000 / total:.3f}", "-se", "0.004"], check=True, stdout=subprocess.DEVNULL)
+        subprocess.run([os.environ.get("GLTFPACK", "gltfpack"), "-i", f"{OUT}/{name}.glb", "-o", f"{TMP}/{name}.glb", "-noq", "-kn", "-km", "-ke", "-af", "0", "-ac", "-si", f"{min(1., (20000 if face else 12000) / total):.3f}", "-se", "0.004"], check=True, stdout=subprocess.DEVNULL)
         import shutil; shutil.copy(f"{TMP}/{name}.glb", f"{OUT}/{name}.glb")
     print(name, "triangles", total, "height %.2f" % (P.p[:13380, 1].max() * .1 - J.floor), {k: round(v, 2) for k, v in info.items()}, "%.1f MB" % (os.path.getsize(f"{OUT}/{name}.glb") / 1e6))
 
@@ -434,9 +436,9 @@ def hero(name, s):
 
 
 def extra(name, s):
-    """City people: one texture and one draw call each."""
+    """City people: one texture and one draw call each. With face=True they can also speak, and get a sharper picture."""
     P = Person(s)
-    size = 1024
+    size = 2048 if s.get("face") and not s.get("small") else 1024; h = size // 2; q_ = size // 4
     fit_ = P.pack("outfits", s["outfit"], s.get("grow", 0)); shoes = P.pack("shoes", s["shoes"])
     body = P.body()
     hair = P.pack("hair", s["hair"]); brow = P.pack("eyebrows", s["brows"]); eye = P.pack("eyeMesh", 0)
@@ -447,18 +449,21 @@ def extra(name, s):
         return x / size, y / size, z / size
     solid = [body, fit_, shoes, hair]
     c, _ = cloth(P, fit_, s["cloth"], 1024, shade(fit_, solid, 1024))
-    R = [put(skin_texture(P, body, s, 1024, hair, shade(body, solid, 1024)), 0, 0, 512), put(c, 512, 0, 512), put(dyed(hm.get("dye", hm["diffuse"]), s["hairc"], 1.3), 0, 512, 512),
-         put(arr(tex(sm["diffuse"]), 256), 512, 512, 256), put(dyed(item("eyebrows", s["brows"])["material"]["diffuse"], s["hairc"]), 768, 512, 256), put(arr(tex(s["eyes"]), 256), 512, 768, 256)]
+    R = [put(skin_texture(P, body, s, 1024, hair, shade(body, solid, 1024)), 0, 0, h), put(c, h, 0, h), put(dyed(hm.get("dye", hm["diffuse"]), s["hairc"], 1.3), 0, h, h),
+         put(arr(tex(sm["diffuse"]), q_), h, h, q_), put(dyed(item("eyebrows", s["brows"])["material"]["diffuse"], s["hairc"]), h + q_, h, q_), put(arr(tex(s["eyes"]), q_), h, h + q_, q_)]
     parts = [body, fit_, hair, shoes, brow, eye]
+    if s.get("face"):
+        parts += [P.pack("teeth", "teeth_base"), P.pack("eyelashes", "eyelashes01")]
+        R += [put(arr(tex("teeth_teeth_base.png"), q_ // 2), h + q_, h + q_, q_ // 2), put(dyed("eyelashes_eyelashes01.png", "#1a1412"), h + q_ + q_ // 2, h + q_, q_ // 2)]
     for q, (u, v, z) in zip(parts, R):
-        q["uv"] = np.clip(q["uv"], 0, 1) * z + [u, v]; q["morphs"] = None
+        q["uv"] = np.clip(q["uv"], 0, 1) * z + [u, v]
     p = f"{TMP}/{name}.png"; A.save(p)
     # one normal map for the same layout: the clothes' own folds, and strands for the hair
-    Nn = Image.new("RGB", (size, size), (128, 128, 255)); om = item("outfits", s["outfit"])["material"]
+    Nn = Image.new("RGB", (1024, 1024), (128, 128, 255)); om = item("outfits", s["outfit"])["material"]
     if om.get("normal"): Nn.paste(Image.open(DATA + "textures/" + om["normal"]).convert("RGB").resize((512, 512), Image.LANCZOS), (512, 0))
-    Nn.paste(Image.fromarray((bump(np.asarray(A.crop((0, 512, 512, 1024))).astype(float) / 255, 1.) * 255).astype("u1")), (0, 512))
+    Nn.paste(Image.fromarray((bump(np.asarray(A.crop((0, h, h, size)).resize((512, 512), Image.LANCZOS)).astype(float) / 255, 1.) * 255).astype("u1")), (0, 512))
     np_ = f"{TMP}/{name}_n.jpg"; Nn.save(np_, quality=93)
-    write(P, name, [("Body", [(merge(parts), dict(name="person", tex=p, normal=np_, rough=.7, mask=True, double=True, cutoff=.4))])], "npc")
+    write(P, name, [("Body", [(merge(parts), dict(name="person", tex=p, normal=np_, rough=.7, mask=True, double=True, cutoff=.4))])], "npc", bool(s.get("face")))
 
 
 SILVER = "#aeb6ba"
@@ -496,7 +501,36 @@ PEOPLE = {
     "walker_d": npc("male", "skin_old_caucasian_male.jpg", "short02", "#a9a6a2", "male_casualsuit03", "#54685f", "#4a4338", age=.65, weight=.6, paint=[("band", "#e0d8c8", .04, .012, "#3c4b44")]),
 }
 
+
+
+# ---- the people of the story. They speak, so their faces move ----
+def cast(*a, details=None, stubble=0, small=False, **k):
+    d = npc(*a, **k); d["face"] = True; d["small"] = small; d["body"]["details"] = details or {}
+    if stubble: d["stubble"] = stubble
+    return d
+
+
+MID = dict(race=dict(caucasian=.7, african=.15, asian=.15))
+LOWE = dict(race=dict(caucasian=.82, african=.1, asian=.08))
+CAST = {
+    "marcus": cast("male", "skin_middleage_caucasian_male.jpg", "short01", "#8d8a86", "toigo_male_double-breasted_suit", "#26303f", "#222a37", "shoes03", age=.42, muscle=.55, weight=.55, height=.58, tone=(.95, .9, .87), eyes="eyes_grey.png", details={"head/head-square": .3, "chin/chin-width-incr": .2}),
+    "victoria": cast("female", "skin_middleage_caucasian_female.jpg", "bob02", "#1d1817", "toigo_female_double-breasted_suit", "#4a2433", "#1f2026", "shoes03", age=.12, weight=.42, height=.55, tone=(.97, .93, .92), eyes="eyes_green.png", brows="eyebrow006", details={"head/head-oval": .4}),
+    "daniel": cast("male", "skin_middleage_african_male.jpg", "short02", "#6d6964", "male_casualsuit03", "#3d4a3f", "#252a2c", age=.42, muscle=.66, weight=.68, height=.56, stubble=.35, eyes="eyes_darkbrown.png", paint=[("yoke", "#2b332d", .085), ("band", SILVER, -.02, .014, "#c9a13a"), ("zip", "#8b8f92"), ("belt", "#14110f")], **AF),
+    "maya": cast("female", "skin_young_caucasian_female2.jpg", "ponytail01", "#1a1311", "female_casualsuit01", "#b06a2f", "#2b3442", "shoes02", age=.06, weight=.46, height=.56, tone=(.84, .74, .66), eyes="eyes_darkbrown.png", brows="eyebrow008", **MID),
+    "samuel": cast("male", "skin_old_caucasian_male.jpg", "short02", "#b9b4ac", "male_casualsuit02", "#a07a45", "#4b4640", "shoes02", age=.55, muscle=.3, weight=.25, height=.53, tone=(.97, .93, .9), stubble=.25, eyes="eyes_brown.png", paint=[("band", "#c9543a", .09, .012, "#efe2c4"), ("band", "#c9543a", .0, .012, "#efe2c4"), ("band", "#3f7f96", .045, .008, "#3a2a1c")], details={**{k: v for k, v in BROTHER.items()}}, **LOWE),
+    "samuel49": cast("male", "skin_middleage_caucasian_male.jpg", "short02", "#4a382c", "male_casualsuit02", "#b88a48", "#4b4640", "shoes02", small=True, age=.3, muscle=.42, weight=.42, height=.53, tone=(.95, .88, .83), stubble=.25, eyes="eyes_brown.png", paint=[("band", "#d85a3c", .09, .012, "#efe2c4"), ("band", "#d85a3c", .0, .012, "#efe2c4"), ("band", "#3f7f96", .045, .008, "#3a2a1c")], details={**BROTHER}, **LOWE),
+    "ethan17": cast("male", "skin_young_caucasian_male2.jpg", "short01", "#2b1e17", "male_casualsuit04", "#5b3b3b", "#26303c", "shoes02", small=True, age=0., muscle=.42, weight=.38, height=.47, tone=(.95, .88, .83), eyes="eyes_darkbrown.png", brows="eyebrow001", details={**BROTHER, "head/head-oval": .3}, **LOWE),
+    "julian": cast("male", "skin_young_caucasian_male.jpg", "short03", "#3a2a22", "male_casualsuit06", "#b9d2d6", "#8fa0a8", "shoes02", small=True, age=.1, muscle=.35, weight=.38, height=.52, eyes="eyes_green.png", tone=(.98, .94, .93)),
+    "owen": cast("male", "skin_middleage_caucasian_male.jpg", "short02", "#7a4e2c", "male_worksuit01", "#35506b", "#35506b", small=True, age=.3, muscle=.5, weight=.72, height=.5, stubble=.6, eyes="eyes_blue.png"),
+    "isla": cast("female", "skin_young_african_female.jpg", "afro01", "#191312", "female_casualsuit01", "#d0a032", "#37415a", "shoes02", small=True, age=0., weight=.4, height=.42, **AF),
+    "oyelaran": cast("male", "skin_middleage_african_male.jpg", "short01", "#2a2625", "male_casualsuit02", "#9a3f2b", "#2e2a28", small=True, age=.34, weight=.66, height=.5, paint=[("band", "#e9c15c", .06, .02, "#5a2013")], **AF),
+    "adeyemi": cast("female", "skin_old_african_female.jpg", "rehmanpolanski_hair_bun_brown", "#a8a29c", "female_casualsuit01", "#6b5a86", "#4c4650", small=True, age=.62, weight=.62, height=.4, **AF),
+    "nurse": cast("female", "skin_middleage_asian_female.jpg", "bob01", "#171314", "female_casualsuit01", "#4f8f93", "#4f8f93", "shoes02", small=True, age=.15, weight=.5, height=.64, **AS),
+    "guard": cast("male", "skin_middleage_caucasian_male.jpg", "short04", "#2a2421", "male_worksuit01", "#20262e", "#1a1f26", small=True, age=.2, muscle=.75, weight=.6, height=.6, stubble=.3, paint=[("band", SILVER, -.02, .012, "#45586b"), ("patch", "#dfe6ea", (.085, .1), .022, .007), ("belt", "#0c0d0f")]),
+}
+
 if __name__ == "__main__":
+    PEOPLE.update(CAST)
     todo = sys.argv[1:] or [*HEROES, *PEOPLE]
     for n in todo:
         (hero if n in HEROES else extra)(n, HEROES.get(n) or PEOPLE[n])

@@ -73,7 +73,7 @@ def fit(pack, p):
     m, a = pack
     r = a["refs"].reshape(-1, 3)
     w = a["weights"].reshape(-1, 3)
-    s = np.array([abs(p[i, k] - p[j, k]) / d for k, (i, j, d) in enumerate(m["scale"])])
+    s = np.array([1. if q is None else abs(p[q[0], k] - p[q[1], k]) / q[2] for k, q in enumerate(m["scale"])])
     return (p[r] * w[..., None]).sum(1) + a["offsets"].reshape(-1, 3) * s
 
 

@@ -19,6 +19,13 @@ static func city(n: String) -> Material:
 			m.set_shader_parameter("rough", {"metal": 0.42, "stone": 0.82, "cloth": 0.95}.get(n, 0.88))
 			m.set_shader_parameter("metallic", 0.55 if n == "metal" else 0.0)
 			m.set_shader_parameter("bump", 0.12 if t == "metal" else 1.0)
+		"wood", "plaster", "tile":
+			m.shader = preload("res://shaders/facade.gdshader")
+			m.set_shader_parameter("albedo_tex", load("res://assets/sets/%s.png" % n))
+			m.set_shader_parameter("normal_tex", load("res://assets/sets/%s_n.png" % n))
+			m.set_shader_parameter("scale", {"wood": 0.7, "tile": 0.45}.get(n, 0.4))
+			m.set_shader_parameter("rough", {"wood": 0.55, "tile": 0.45}.get(n, 0.95))
+			m.set_shader_parameter("bump", 0.6)
 		"glass":
 			m.shader = preload("res://shaders/glass.gdshader")
 			m.set_shader_parameter("rooms", load(C + "rooms.png"))

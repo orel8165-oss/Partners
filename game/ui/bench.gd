@@ -29,12 +29,20 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var root := Control.new()
 	root.theme = Hud.theme()
+	# the list is numbers and English names, and a right-to-left layout would push it off the screen
+	root.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(root)
 	box = PanelContainer.new()
 	box.add_theme_stylebox_override("panel", Hud.box(Color(0.03, 0.045, 0.06, 0.94), 14, 22, 14))
-	box.position = Vector2(60, 24)
-	root.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	box.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	var edge := MarginContainer.new()
+	edge.set_anchors_preset(Control.PRESET_FULL_RECT)
+	edge.add_theme_constant_override("margin_left", 60)
+	edge.add_theme_constant_override("margin_top", 24)
+	root.add_child(edge)
+	edge.add_child(box)
 	label = Label.new()
 	label.add_theme_font_size_override("font_size", 19)
 	label.text_direction = Control.TEXT_DIRECTION_LTR
@@ -52,7 +60,6 @@ func _run() -> void:
 	for r: Array in RUNS:
 		n += 1
 		label.text = "%s  %d/%d" % [tr("BENCH_WAIT"), n, RUNS.size()]
-		box.reset_size()
 		if r[0] != place:
 			place = r[0]
 			_go(place)
@@ -84,7 +91,6 @@ func _run() -> void:
 	var head := "PARTNERS %s   %s   %s\n%dx%d -> %dx%d   %s" % [ProjectSettings.get_setting("application/config/version"), OS.get_model_name(), RenderingServer.get_video_adapter_name(), v.x, v.y, v.x * get_viewport().scaling_3d_scale, v.y * get_viewport().scaling_3d_scale, ["low", "medium", "high"][Settings.quality()]]
 	label.text = head + "\n" + "\n".join(rows) + "\n" + tr("BENCH_DONE")
 	label.add_theme_font_size_override("font_size", 17)
-	box.reset_size()
 	print(label.text)
 	finished.emit()
 
